@@ -1,0 +1,351 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService, UserRole } from '../../core/services/auth.service';
+import { ToastService } from '../../core/services/toast.service';
+import { LangService } from '../../core/services/lang.service';
+import { BeachService, Beach } from '../../core/services/beach.service';
+import { AiService, AiAdviceResponse } from '../../core/services/ai.service';
+
+interface Incident {
+  id: string;
+  time: string;
+  location: string;
+  type: string;
+  wave: string;
+  wind: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  status: 'active' | 'accepted' | 'rejected' | 'resolved';
+}
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [CommonModule, TranslatePipe, FormsModule, RouterLink],
+  templateUrl: './dashboard.component.html',
+  styleUrls: ['./dashboard.component.scss']
+})
+export class DashboardComponent implements OnInit {
+  activeRole: UserRole = 'citizen';
+  activeTab = 'overview';
+  searchQuery = '';
+
+  // Lifeguard State
+  currentFlag: 'green' | 'yellow' | 'red' | 'double-red' = 'yellow';
+  dispatchingJetSki = false;
+  dispatchingAmbulance = false;
+
+  // Citizen Beach - API loaded
+  apiBeaches: Beach[] = [];
+  apiBeachesLoading = true;
+  selectedBeachSlug = '';
+  beachForecast: { level: string; score: number | null; reasons_ar: string[]; reasons_en: string[]; confidence: number; stale: boolean } | null = null;
+  beachForecastLoading = false;
+  beachForecastError = '';
+  aiAdvice: AiAdviceResponse | null = null;
+  aiAdviceLoading = false;
+
+  // Citizen State (legacy fallback when API unavailable)
+  selectedBeach = 'alexSidiBishr';
+  beachData: Record<string, { flag: string; flagColor: string; wave: string; temp: string; wind: string; safeForKids: boolean; ripRisk: string }> = {
+    alexSidiBishr:  { flag: '🟡', flagColor: 'yellow', wave: '1.8m', temp: '23°C', wind: '28 km/h', safeForKids: false, ripRisk: 'Medium' },
+    alexAgami:      { flag: '🔴', flagColor: 'red', wave: '2.2m', temp: '22°C', wind: '34 km/h', safeForKids: false, ripRisk: 'High' },
+    northAlamein:   { flag: '🟡', flagColor: 'yellow', wave: '1.9m', temp: '22°C', wind: '30 km/h', safeForKids: false, ripRisk: 'Medium' },
+    hurghadaMarina: { flag: '🟢', flagColor: 'green', wave: '0.6m', temp: '28°C', wind: '12 km/h', safeForKids: true,  ripRisk: 'Low' },
+    sharmNaama:     { flag: '🟢', flagColor: 'green', wave: '0.5m', temp: '27°C', wind: '10 km/h', safeForKids: true,  ripRisk: 'Low' },
+    portSaidWest:   { flag: '🔴🔴', flagColor: 'double-red', wave: '2.4m', temp: '21°C', wind: '40 km/h', safeForKids: false, ripRisk: 'Critical' }
+  };
+
+  myCitizenReports = [
+    {
+      id: 'SOS-9482X',
+      time: '11:20 AM',
+      location: 'Alexandria — Sidi Bishr (Tower 4)',
+      type: 'Rip Current Hazard Sighted',
+      status: 'en_route',
+      statusLabelEn: 'Rescue Unit En Route',
+      statusLabelAr: 'فريق الإنقاذ في الطريق',
+      eta: '2 mins'
+    }
+  ];
+
+  // Admin KPIs
+  stats = [
+    { labelKey: 'dashboard.statWaveAvg',         value: '1.4m',    color: '#22d3ee' },
+    { labelKey: 'dashboard.statSwellMax',         value: '2.1m',    color: '#60a5fa' },
+    { labelKey: 'dashboard.statWaterTemp',        value: '24.5°C',  color: '#34d399' },
+    { labelKey: 'dashboard.statActiveLifeguards', value: '127',     color: '#fbbf24' }
+  ];
+
+  tabs = [
+    { key: 'overview',   labelKey: 'dashboard.overviewTab' },
+    { key: 'analytics',  labelKey: 'dashboard.analyticsTab' },
+    { key: 'incidents',  labelKey: 'dashboard.incidentsTab' },
+    { key: 'sensors',    labelKey: 'dashboard.sensorsTab' }
+  ];
+
+  incidents: Incident[] = [
+    { id:'INC-01', time:'09:14', location:'Alexandria — Sidi Bishr', type:'Rip Current Warning', wave:'1.8m', wind:'28', severity:'medium', status:'active' },
+    { id:'INC-02', time:'08:52', location:'North Coast — Alamein', type:'High Swell Alert', wave:'1.9m', wind:'32', severity:'medium', status:'active' },
+    { id:'INC-03', time:'08:30', location:'Port Said — West Breakwater', type:'Rough Sea Closure', wave:'2.4m', wind:'40', severity:'high', status:'active' },
+    { id:'INC-04', time:'07:45', location:'Hurghada — Marina', type:'Telemetry Check', wave:'0.6m', wind:'12', severity:'low', status:'resolved' },
+    { id:'INC-05', time:'06:20', location:'Sharm El-Sheikh — Naama Bay', type:'System Calibration', wave:'0.5m', wind:'10', severity:'low', status:'resolved' },
+    { id:'INC-06', time:'05:10', location:'Alexandria — Agami', type:'Swimmer Rescue Dispatch', wave:'1.4m', wind:'22', severity:'critical', status:'accepted' }
+  ];
+
+  constructor(
+    public auth: AuthService,
+    private toast: ToastService,
+    private translate: TranslateService,
+    public lang: LangService,
+    private router: Router,
+    private beachService: BeachService,
+    private aiService: AiService
+  ) {}
+
+  ngOnInit() {
+    if (!this.auth.isLoggedIn) {
+      this.router.navigate(['/login']);
+      return;
+    }
+    this.activeRole = this.auth.currentUser!.role;
+    this.loadApiBeaches();
+  }
+
+  private loadApiBeaches() {
+    this.apiBeachesLoading = true;
+    this.beachService.getBeachList({ limit: 50 }).subscribe({
+      next: (resp) => {
+        this.apiBeaches = resp.data;
+        if (resp.data.length > 0) {
+          this.selectedBeachSlug = resp.data[0].slug;
+          this.loadBeachForecastFromApi(resp.data[0].slug);
+        }
+        this.apiBeachesLoading = false;
+      },
+      error: () => {
+        this.apiBeachesLoading = false;
+        // Backend not available; citizen section will fall back to static data
+      }
+    });
+  }
+
+  loadBeachForecastFromApi(slug: string) {
+    this.selectedBeachSlug = slug;
+    this.beachForecastLoading = true;
+    this.beachForecastError = '';
+    this.beachForecast = null;
+    this.aiAdvice = null;
+    const lang = this.lang.isRtl ? 'ar' : 'en';
+    this.beachService.getMapForecast({ lang }).subscribe({
+      next: (resp) => {
+        const found = resp.beaches.find(b => b.beach.slug === slug);
+        if (found) {
+          this.beachForecast = {
+            level: found.level,
+            score: found.score,
+            reasons_ar: found.reasons_ar,
+            reasons_en: found.reasons_en,
+            confidence: found.confidence,
+            stale: found.stale,
+          };
+        }
+        this.beachForecastLoading = false;
+        // Also load AI advice for this beach
+        this.loadAiAdvice(slug, lang as 'ar' | 'en');
+      },
+      error: () => {
+        this.beachForecastLoading = false;
+        this.beachForecastError = 'Could not load forecast.';
+      }
+    });
+  }
+
+  private loadAiAdvice(slug: string, lang: 'ar' | 'en') {
+    this.aiAdviceLoading = true;
+    this.aiService.getBeachAdvice({ beach: slug, lang }).subscribe({
+      next: (advice) => {
+        this.aiAdvice = advice;
+        this.aiAdviceLoading = false;
+      },
+      error: () => {
+        this.aiAdviceLoading = false;
+      }
+    });
+  }
+
+  getApiBeachName(beach: Beach): string {
+    return this.lang.isRtl ? beach.name.ar : beach.name.en;
+  }
+
+  getForecastReasons(): string[] {
+    if (!this.beachForecast) return [];
+    return this.lang.isRtl ? this.beachForecast.reasons_ar : this.beachForecast.reasons_en;
+  }
+
+  getRiskLevelColor(level: string): string {
+    const colors: Record<string, string> = {
+      green: '#10b981', yellow: '#f59e0b', orange: '#f97316', red: '#ef4444', unknown: '#94a3b8'
+    };
+    return colors[level] ?? '#94a3b8';
+  }
+
+  getRiskLevelEmoji(level: string): string {
+    const emojis: Record<string, string> = {
+      green: '🟢', yellow: '🟡', orange: '🟠', red: '🔴', unknown: '⚫'
+    };
+    return emojis[level] ?? '⚫';
+  }
+
+  get isRealAdmin(): boolean {
+    return this.auth.currentUser?.role === 'admin';
+  }
+
+  get isRealLifeguard(): boolean {
+    return this.auth.currentUser?.role === 'lifeguard';
+  }
+
+  get isRealCitizen(): boolean {
+    return this.auth.currentUser?.role === 'citizen';
+  }
+
+  setRolePreview(role: UserRole) {
+    if (this.isRealAdmin) {
+      this.activeRole = role;
+    }
+  }
+
+  // Lifeguard Actions
+  updateBeachFlag(flag: 'green' | 'yellow' | 'red' | 'double-red') {
+    if (!this.isRealLifeguard && !this.isRealAdmin) {
+      this.toast.danger(
+        this.lang.isRtl ? 'غير مصرح: هذا الإجراء مخصص لطاقم المنقذين فقط' : 'Unauthorized: Lifeguard access only',
+        ''
+      );
+      return;
+    }
+    this.currentFlag = flag;
+    this.toast.success(
+      this.translate.instant('dashboard.flagUpdatedSuccess'),
+      ''
+    );
+  }
+
+  requestDispatch(type: 'jetski' | 'ambulance') {
+    if (!this.isRealLifeguard && !this.isRealAdmin) {
+      this.toast.danger(
+        this.lang.isRtl ? 'غير مصرح: طلب الإسناد متاح للمنقذين الميدانيين فقط' : 'Unauthorized: Lifeguards only',
+        ''
+      );
+      return;
+    }
+
+    if (type === 'jetski') {
+      this.dispatchingJetSki = true;
+      setTimeout(() => {
+        this.dispatchingJetSki = false;
+        this.toast.danger(
+          this.translate.instant('dashboard.dispatchSent'),
+          'Jet-Ski #JS-04 deployed from Sidi Bishr Marine Hub'
+        );
+      }, 1000);
+    } else {
+      this.dispatchingAmbulance = true;
+      setTimeout(() => {
+        this.dispatchingAmbulance = false;
+        this.toast.danger(
+          this.translate.instant('dashboard.dispatchSent'),
+          'Egyptian Ambulance Service (123) notified for Tower #04'
+        );
+      }, 1000);
+    }
+  }
+
+  // Admin Operational Actions
+  acceptIncident(inc: Incident) {
+    if (!this.isRealAdmin) {
+      this.toast.danger(this.lang.isRtl ? 'صلاحيات القيادة المركزية فقط' : 'Admin only', '');
+      return;
+    }
+    inc.status = 'accepted';
+    this.toast.success(
+      this.translate.instant('dashboard.incidentAccepted'),
+      `${inc.id} • ${inc.location}`
+    );
+  }
+
+  rejectIncident(inc: Incident) {
+    if (!this.isRealAdmin) {
+      this.toast.danger(this.lang.isRtl ? 'صلاحيات القيادة المركزية فقط' : 'Admin only', '');
+      return;
+    }
+    inc.status = 'rejected';
+    this.toast.warning(
+      this.translate.instant('dashboard.incidentRejected'),
+      `${inc.id} • ${inc.location}`
+    );
+  }
+
+  resolveIncident(inc: Incident) {
+    if (!this.isRealAdmin) {
+      this.toast.danger(this.lang.isRtl ? 'صلاحيات القيادة المركزية فقط' : 'Admin only', '');
+      return;
+    }
+    inc.status = 'resolved';
+    this.toast.success(
+      this.translate.instant('dashboard.incidentResolved'),
+      `${inc.location} — ${inc.type}`
+    );
+  }
+
+  exportCSV() {
+    if (!this.isRealAdmin) {
+      this.toast.danger(this.lang.isRtl ? 'تصدير البيانات متاح للقيادة فقط' : 'Admin only', '');
+      return;
+    }
+    const headers = 'ID,Time,Location,Type,Wave_m,Wind_kmh,Severity,Status\n';
+    const rows = this.incidents.map(i => `${i.id},${i.time},"${i.location}","${i.type}",${i.wave},${i.wind},${i.severity},${i.status}`).join('\n');
+    const blob = new Blob([headers + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `mawja_telemetry_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    this.toast.info(
+      this.lang.isRtl ? 'تم تصدير التقرير' : 'Export Complete',
+      'mawja_telemetry.csv'
+    );
+  }
+
+  get filteredIncidents() {
+    if (!this.searchQuery) return this.incidents;
+    return this.incidents.filter(i =>
+      i.location.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+      i.type.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+      i.id.toLowerCase().includes(this.searchQuery.toLowerCase())
+    );
+  }
+
+  severityClass(s: string): string {
+    const map: Record<string, string> = { critical:'badge-danger', high:'badge-danger', medium:'badge-warning', low:'badge-success' };
+    return map[s] || '';
+  }
+
+  statusClass(status: string): string {
+    const map: Record<string, string> = {
+      active: 'badge-warning',
+      accepted: 'badge-cyan',
+      resolved: 'badge-success',
+      rejected: 'badge-danger'
+    };
+    return map[status] || '';
+  }
+
+  get currentBeachInfo() {
+    return this.beachData[this.selectedBeach] || this.beachData['alexSidiBishr'];
+  }
+}

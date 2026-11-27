@@ -1,0 +1,2085 @@
+openapi: 3.0.3
+info:
+  title: Mawja Backend API
+  version: 1.0.0
+  description: >-
+    Bilingual public API for beach metadata, sea conditions, deterministic risk
+    forecasts, nearby emergency services, and safety announcements in Egypt.
+    All timestamps are ISO 8601 UTC. Forecast source requests use Africa/Cairo.
+    Send Accept-Language or the lang query parameter to select the preferred
+    language; bilingual ar and en text fields are always returned.
+servers:
+  - url: /api/v1
+    description: Version 1 API
+tags:
+  - name: Health
+  - name: Forecast
+  - name: Beaches
+  - name: Help
+  - name: Alerts
+  - name: Meta
+  - name: AI
+  - name: Auth
+  - name: Citizen
+  - name: Lifeguard
+  - name: Admin
+paths:
+  /:
+    get:
+      tags: [Health]
+      summary: API version information
+      responses:
+        '200':
+          description: API name and version
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [name, version]
+                properties:
+                  name: { type: string, example: Mawja API }
+                  version: { type: string, example: v1 }
+  /health:
+    servers:
+      - url: /
+        description: Health route is outside the versioned API.
+    get:
+      tags: [Health]
+      summary: Check MySQL and Redis availability
+      servers:
+        - url: /
+      responses:
+        '200':
+          description: Both dependencies are available
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, timestamp, checks]
+                properties:
+                  status: { type: string, enum: [ok] }
+                  timestamp: { type: string, format: date-time }
+                  checks:
+                    type: object
+                    properties:
+                      database: { type: string, enum: [ok] }
+                      redis: { type: string, enum: [ok] }
+        '503':
+          description: One or more dependencies are unavailable
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, timestamp, checks]
+                properties:
+                  status: { type: string, enum: [degraded] }
+                  timestamp: { type: string, format: date-time }
+                  checks:
+                    type: object
+                    additionalProperties: { type: string, enum: [ok, error] }
+  /forecast:
+    get:
+      tags: [Forecast]
+      summary: Risk levels for map beaches
+      description: Returns one risk result per active matching beach at the requested hourly offset.
+      parameters:
+        - $ref: '#/components/parameters/Sea'
+        - $ref: '#/components/parameters/Governorate'
+        - name: hour
+          in: query
+          description: Offset from the start of the forecast series, from now through 72 hours.
+          schema: { type: integer, minimum: 0, maximum: 72, default: 0 }
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      responses:
+        '200':
+          description: Beach risk levels for the map
+          headers:
+            Cache-Control: { schema: { type: string } }
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, hour, beaches]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  hour: { type: integer }
+                  beaches:
+                    type: array
+                    items: { $ref: '#/components/schemas/MapRisk' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /beaches:
+    get:
+      tags: [Beaches]
+      summary: List active beaches
+      parameters:
+        - $ref: '#/components/parameters/Sea'
+        - $ref: '#/components/parameters/Governorate'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      responses:
+        '200':
+          description: Paginated beach metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, data, pagination]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Beach' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /beaches/safest:
+    get:
+      tags: [Beaches, Forecast]
+      summary: Safest beaches right now
+      description: Sorts by risk level and score, then by distance when coordinates are supplied.
+      parameters:
+        - name: lat
+          in: query
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - name: lng
+          in: query
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      responses:
+        '200':
+          description: Risk-ranked beaches
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, data, pagination]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SafestBeach' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /beaches/{slug}:
+    get:
+      tags: [Beaches]
+      summary: Get beach metadata
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      responses:
+        '200':
+          description: Beach metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, data]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  data: { $ref: '#/components/schemas/Beach' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /beaches/{slug}/forecast:
+    get:
+      tags: [Beaches, Forecast]
+      summary: Beach conditions, risk forecast, and swimming outlook
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      responses:
+        '200':
+          description: Current conditions and up to seven days of risk outlook
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, data]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  data: { $ref: '#/components/schemas/BeachForecast' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /help/nearest:
+    get:
+      tags: [Help]
+      summary: Find nearby lifeguard, ambulance, and hospital services
+      description: Provide either a beach slug or both latitude and longitude.
+      parameters:
+        - name: beach
+          in: query
+          schema: { type: string }
+        - name: lat
+          in: query
+          schema: { type: number, minimum: -90, maximum: 90 }
+        - name: lng
+          in: query
+          schema: { type: number, minimum: -180, maximum: 180 }
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      responses:
+        '200':
+          description: Nearest listed services and Egyptian emergency numbers
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, services, emergencyNumbers]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  services:
+                    type: array
+                    items: { $ref: '#/components/schemas/NearbyService' }
+                  emergencyNumbers: { $ref: '#/components/schemas/EmergencyNumbers' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /alerts/feed:
+    get:
+      tags: [Alerts]
+      summary: Latest risk-level changes and active announcements
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+        - $ref: '#/components/parameters/Since'
+      responses:
+        '200':
+          description: Paginated safety updates
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, alerts, announcements, pagination]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  alerts:
+                    type: array
+                    items: { $ref: '#/components/schemas/AlertChange' }
+                  announcements:
+                    type: array
+                    items: { $ref: '#/components/schemas/Announcement' }
+                  pagination: { $ref: '#/components/schemas/FeedPagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /alerts/subscribe:
+    post:
+      tags: [Alerts]
+      summary: Subscribe to per-beach email or web-push risk alerts
+      description: May be called anonymously; verified citizens with a bearer token are linked to their account and saved language/preferences.
+      security:
+        - BearerAuth: []
+        - {}
+      parameters:
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [beach_id, channel, language, min_level, user_type]
+              properties:
+                beach_id: { type: integer, minimum: 1 }
+                channel: { type: string, enum: [email, webpush] }
+                email: { type: string, format: email, maxLength: 254 }
+                push_subscription:
+                  type: object
+                  required: [endpoint, keys]
+                  properties:
+                    endpoint: { type: string, format: uri }
+                    keys:
+                      type: object
+                      required: [p256dh, auth]
+                      properties:
+                        p256dh: { type: string }
+                        auth: { type: string }
+                language: { $ref: '#/components/schemas/LanguageCode' }
+                min_level: { $ref: '#/components/schemas/RiskLevel' }
+                user_type:
+                  type: string
+                  enum: [family_with_kids, swimmer, diver_snorkeler, fisherman, kitesurfer]
+              description: >-
+                For channel=email provide email only. For channel=webpush provide
+                push_subscription only. Duplicate active subscriptions return 409.
+                A verified signed-in citizen is linked to their account and the
+                stored email (for email delivery), language, and user type
+                preferences override request values.
+      responses:
+        '201':
+          description: Subscription created or reactivated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, unsubscribeToken, reactivated]
+                properties:
+                  id: { type: integer }
+                  unsubscribeToken: { type: string, minLength: 64, maxLength: 64 }
+                  reactivated: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Active duplicate subscription
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /alerts/unsubscribe/{token}:
+    parameters:
+      - name: token
+        in: path
+        required: true
+        schema: { type: string, pattern: '^[a-f0-9]{64}$' }
+    delete:
+      tags: [Alerts]
+      summary: Deactivate an alert subscription
+      responses:
+        '200':
+          description: Subscription deactivated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unsubscribed] }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Alerts]
+      summary: RFC one-click email unsubscribe action
+      responses:
+        '200':
+          description: Subscription deactivated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unsubscribed] }
+        '404': { $ref: '#/components/responses/NotFound' }
+    get:
+      tags: [Alerts]
+      summary: One-click unsubscribe link for email clients
+      responses:
+        '200':
+          description: Subscription deactivated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [unsubscribed] }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /alerts/vapid-public-key:
+    get:
+      tags: [Alerts]
+      summary: Get the public VAPID key for web-push registration
+      responses:
+        '200':
+          description: Public VAPID key, or null when web-push is not configured
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [publicKey]
+                properties:
+                  publicKey: { type: string, nullable: true }
+  /cron/refresh:
+    post:
+      tags: [Forecast]
+      summary: Trigger a refresh cycle from an external scheduler
+      security: [{ CronSecret: [] }]
+      parameters:
+        - name: X-Cron-Secret
+          in: header
+          required: true
+          schema: { type: string, minLength: 32 }
+      responses:
+        '202':
+          description: Refresh was started or skipped because a cycle is already running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [accepted, result]
+                properties:
+                  accepted: { type: boolean }
+                  result: { type: object, additionalProperties: true }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503':
+          description: External refresh secret is not configured
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /meta/risk-model:
+    get:
+      tags: [Meta]
+      summary: Current risk weights, thresholds, and safety floors
+      parameters:
+        - $ref: '#/components/parameters/Language'
+        - $ref: '#/components/parameters/LanguageHeader'
+      responses:
+        '200':
+          description: Editable deterministic risk configuration used by the API
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, model]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  model:
+                    type: object
+                    additionalProperties: true
+        '500': { $ref: '#/components/responses/ServerError' }
+  /ai/advice:
+    post:
+      tags: [AI]
+      summary: Bilingual beach safety advisory
+      description: Public, per-IP rate-limited. Uses deterministic fallback when Claude is unavailable.
+      security:
+        - BearerAuth: []
+        - {}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [beach, lang]
+              properties:
+                beach: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+                userType:
+                  type: string
+                  enum: [family_with_kids, swimmer, diver_snorkeler, fisherman, kitesurfer]
+                lang: { $ref: '#/components/schemas/LanguageCode' }
+      responses:
+        '200':
+          description: Validated AI advisory or deterministic fallback
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiAdvice' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /ai/brief:
+    get:
+      tags: [AI]
+      summary: Admin operational risk brief
+      description: Code computes and ranks beaches; Claude supplies narrative only.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: hours
+          in: query
+          schema: { type: integer, minimum: 6, maximum: 48, default: 24 }
+      responses:
+        '200':
+          description: Code-ranked operational priorities and bilingual narrative
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiBrief' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /ai/brief/beach/{slug}:
+    get:
+      tags: [AI]
+      summary: Operational brief for one beach
+      description: Admins or lifeguards assigned to the beach may access this brief.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - name: hours
+          in: query
+          schema: { type: integer, minimum: 6, maximum: 48, default: 24 }
+      responses:
+        '200':
+          description: One beach's code-ranked priority and bilingual narrative
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiBrief' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a citizen account
+      description: Role is always citizen. A role field is rejected. Duplicate email responses are generic.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password, display_name, lang]
+              properties:
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 12, maxLength: 128 }
+                display_name: { type: string, minLength: 1, maxLength: 150 }
+                lang: { $ref: '#/components/schemas/LanguageCode' }
+      responses:
+        '202':
+          description: Generic registration response; verification email may be queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthMessage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/verify-email:
+    post:
+      tags: [Auth]
+      summary: Verify an email with a single-use token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, minLength: 32, maxLength: 128 }
+      responses:
+        '200': { description: Email verified }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/resend-verification:
+    post:
+      tags: [Auth]
+      summary: Resend email verification instructions
+      description: Returns the same response whether the account exists or needs verification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '202': { description: Generic verification response }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Authenticate and create a refresh-token family
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        '200':
+          description: Short-lived bearer access token; refresh and CSRF cookies are set
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate the refresh token and detect reuse
+      security:
+        - RefreshCookieAuth: []
+          CsrfCookieAuth: []
+          CsrfHeaderAuth: []
+      responses:
+        '200':
+          description: New access token and rotated refresh/CSRF cookies
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current refresh token
+      security:
+        - RefreshCookieAuth: []
+          CsrfCookieAuth: []
+          CsrfHeaderAuth: []
+      responses:
+        '204': { description: Session ended and cookies cleared }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get the authenticated user's profile
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: Profile without password hash or tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthProfileResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Auth]
+      summary: Update the authenticated user's profile
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfilePatch' }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthProfileResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Auth]
+      summary: Delete the authenticated citizen account and personal data
+      security: [{ BearerAuth: [] }]
+      responses:
+        '204': { description: Account deleted and cookies cleared }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request a password reset
+      description: Identical response whether or not the email exists.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '202':
+          description: Generic reset response
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthMessage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Consume a single-use password reset token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, password]
+              properties:
+                token: { type: string, minLength: 32, maxLength: 128 }
+                password: { type: string, minLength: 12, maxLength: 128 }
+      responses:
+        '200': { description: Password changed and refresh tokens revoked }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /me/favorites:
+    get:
+      tags: [Citizen]
+      summary: List the citizen's favorite beaches
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Favorite beach list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Citizen]
+      summary: Save a favorite beach
+      description: Requires a verified citizen account.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [beach]
+              properties:
+                beach: { type: string }
+      responses:
+        '201': { description: Favorite saved }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /me/favorites/{slug}:
+    delete:
+      tags: [Citizen]
+      summary: Remove a favorite beach
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+      responses:
+        '204': { description: Favorite removed }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /me/favorites/forecast:
+    get:
+      tags: [Citizen]
+      summary: Get current risk for every favorite beach
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Bilingual risk summary per favorite beach }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /me/subscriptions:
+    get:
+      tags: [Citizen]
+      summary: List the citizen's linked alert subscriptions
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Linked subscription list; raw unsubscribe tokens are not returned }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Citizen]
+      summary: Create a verified citizen alert subscription
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [beach, channel, min_level]
+              properties:
+                beach: { type: string }
+                channel: { type: string, enum: [email, webpush] }
+                min_level: { type: string, enum: [green, yellow, orange, red] }
+                push_subscription: { type: object }
+      responses:
+        '201': { description: Linked subscription created }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /me/subscriptions/{id}:
+    delete:
+      tags: [Citizen]
+      summary: Delete one of the citizen's linked subscriptions
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '204': { description: Subscription deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /density-reports:
+    post:
+      tags: [Lifeguard]
+      summary: Report beach crowd density
+      description: Lifeguards may report only beaches assigned to their account.
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [beach_slug, crowd_level]
+              properties:
+                beach_slug: { type: string }
+                crowd_level: { type: string, enum: [low, moderate, high, very_high] }
+      responses:
+        '201': { description: Density report recorded }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /incidents:
+    get:
+      tags: [Lifeguard, Admin]
+      summary: List the authenticated lifeguard's own incidents
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Own incident list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Lifeguard]
+      summary: Report an incident with the nearest risk snapshot
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [beach_slug, type, severity]
+              properties:
+                beach_slug: { type: string }
+                occurred_at: { type: string, format: date-time }
+                type: { type: string, enum: [near_drowning, injury, missing_person, rescue, other] }
+                severity: { type: string, enum: [low, medium, high, critical] }
+                description: { type: string, maxLength: 2000 }
+      responses:
+        '201': { description: Incident recorded with risk_snapshot_id or null }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /lifeguard/my-beaches:
+    get:
+      tags: [Lifeguard]
+      summary: Get assigned beaches, current risk, trends, help, and density history
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Current information for assigned beaches only }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/deployment:
+    get:
+      tags: [Admin]
+      summary: Coastline-wide rescue deployment priorities and AI narrative
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - name: hours
+          in: query
+          schema: { type: integer, minimum: 6, maximum: 48, default: 24 }
+      responses:
+        '200': { description: Code-ranked beach priorities plus narrative-only AI brief }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List users without password hashes
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated user list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Create a citizen or assigned lifeguard account
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, display_name, role]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 12 }
+                display_name: { type: string }
+                role: { type: string, enum: [citizen, lifeguard] }
+                preferred_lang: { $ref: '#/components/schemas/LanguageCode' }
+                assigned_beaches:
+                  type: array
+                  items: { type: string }
+      responses:
+        '201': { description: User created; password hash is never returned }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/users/{userId}:
+    get:
+      tags: [Admin]
+      summary: Get a user and assigned beaches
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200': { description: User profile without password hash }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin]
+      summary: Deactivate a user
+      description: The last active admin cannot be deactivated.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204': { description: User deactivated and refresh tokens revoked }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/users/{userId}/profile:
+    patch:
+      tags: [Admin]
+      summary: Update a managed user's profile
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfilePatch' }
+      responses:
+        '200': { description: Updated profile and audit record }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/users/{userId}/role:
+    patch:
+      tags: [Admin]
+      summary: Change a user's role and lifeguard assignments
+      description: Admin promotion requires a verified email; last active admin protection applies.
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string, enum: [admin, citizen, lifeguard] }
+                assigned_beaches:
+                  type: array
+                  items: { type: string }
+      responses:
+        '200': { description: Role changed and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /admin/users/{userId}/force-reset:
+    post:
+      tags: [Admin]
+      summary: Queue a password reset for a user
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '202': { description: Reset email queued and sessions revoked }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/incidents:
+    get:
+      tags: [Admin]
+      summary: List incidents from all beaches
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated incident list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/incidents/analysis:
+    get:
+      tags: [Admin]
+      summary: Compare incidents against risk levels at event time
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Incident counts grouped by severity and computed risk level }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/announcements:
+    get:
+      tags: [Admin]
+      summary: List announcements
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated announcement list }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Create a bilingual announcement
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminAnnouncementInput' }
+      responses:
+        '201': { description: Announcement created and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/announcements/{id}:
+    put:
+      tags: [Admin]
+      summary: Update an announcement
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminAnnouncementPatch' }
+      responses:
+        '200': { description: Announcement updated and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin]
+      summary: Delete an announcement
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '204': { description: Announcement deleted and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/risk-config:
+    get:
+      tags: [Admin]
+      summary: Get the active risk configuration
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200': { description: Active version and validated configuration }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Admin]
+      summary: Create a new validated risk configuration version
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RiskConfiguration' }
+      responses:
+        '200': { description: New active version created and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/risk-config/history:
+    get:
+      tags: [Admin]
+      summary: List risk configuration versions
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated configuration history }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/risk-config/rollback:
+    post:
+      tags: [Admin]
+      summary: Activate a copy of a previous risk configuration
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: A new active version copied from history }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/audit-log:
+    get:
+      tags: [Admin]
+      summary: Read the administrative audit log
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated audit records }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/beaches:
+    get:
+      tags: [Admin]
+      summary: List beaches including inactive records
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated beach records }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Create a beach
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminBeachInput' }
+      responses:
+        '201': { description: Beach created and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/beaches/{id}:
+    get:
+      tags: [Admin]
+      summary: Get an admin beach record
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200': { description: Beach record }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Admin]
+      summary: Update a beach
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminBeachPatch' }
+      responses:
+        '200': { description: Beach updated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin]
+      summary: Deactivate a beach without deleting its history
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '204': { description: Beach deactivated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/lifeguard-stations:
+    get:
+      tags: [Admin]
+      summary: List lifeguard stations
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated station records }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Create a lifeguard station
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminSafetyPointInput' }
+      responses:
+        '201': { description: Station created and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/lifeguard-stations/{id}:
+    get:
+      tags: [Admin]
+      summary: Get a lifeguard station
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200': { description: Station record }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Admin]
+      summary: Update a lifeguard station
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminSafetyPointPatch' }
+      responses:
+        '200': { description: Station updated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin]
+      summary: Deactivate a lifeguard station
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '204': { description: Station deactivated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/ambulance-points:
+    get:
+      tags: [Admin]
+      summary: List ambulance points
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated ambulance point records }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Create an ambulance point
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminSafetyPointInput' }
+      responses:
+        '201': { description: Ambulance point created and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/ambulance-points/{id}:
+    get:
+      tags: [Admin]
+      summary: Get an ambulance point
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200': { description: Ambulance point record }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Admin]
+      summary: Update an ambulance point
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminSafetyPointPatch' }
+      responses:
+        '200': { description: Ambulance point updated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin]
+      summary: Deactivate an ambulance point
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '204': { description: Ambulance point deactivated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/hospitals:
+    get:
+      tags: [Admin]
+      summary: List hospitals
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200': { description: Paginated hospital records }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Admin]
+      summary: Create a hospital
+      security: [{ BearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminSafetyPointInput' }
+      responses:
+        '201': { description: Hospital created and audited }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/hospitals/{id}:
+    get:
+      tags: [Admin]
+      summary: Get a hospital
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200': { description: Hospital record }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Admin]
+      summary: Update a hospital
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdminSafetyPointPatch' }
+      responses:
+        '200': { description: Hospital updated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Admin]
+      summary: Deactivate a hospital
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '204': { description: Hospital deactivated and audited }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  parameters:
+    Sea:
+      name: sea
+      in: query
+      schema:
+        type: string
+        enum: [mediterranean, red_sea, gulf_suez, gulf_aqaba]
+    Governorate:
+      name: governorate
+      in: query
+      schema: { type: string, maxLength: 100 }
+    Language:
+      name: lang
+      in: query
+      description: Preferred language. Both Arabic and English text fields remain present.
+      schema: { $ref: '#/components/schemas/LanguageCode' }
+    LanguageHeader:
+      name: Accept-Language
+      in: header
+      description: Preferred language. Both Arabic and English text fields remain present.
+      schema: { type: string, example: ar-EG }
+    Since:
+      name: since
+      in: query
+      description: Return alert and announcement changes after this UTC timestamp.
+      schema: { type: string, format: date-time }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+  schemas:
+    LanguageCode:
+      type: string
+      enum: [ar, en]
+    BilingualText:
+      type: object
+      required: [ar, en]
+      properties:
+        ar: { type: string }
+        en: { type: string }
+    Pagination:
+      type: object
+      required: [limit, offset, total, hasMore]
+      properties:
+        limit: { type: integer }
+        offset: { type: integer }
+        total: { type: integer }
+        hasMore: { type: boolean }
+    AuthMessage:
+      type: object
+      required: [message]
+      properties:
+        message: { $ref: '#/components/schemas/BilingualText' }
+    AuthUser:
+      type: object
+      required:
+        [
+          id,
+          email,
+          role,
+          display_name,
+          preferred_lang,
+          default_user_type,
+          email_verified,
+          is_active,
+        ]
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        role: { type: string, enum: [admin, citizen, lifeguard] }
+        display_name: { type: string, nullable: true }
+        preferred_lang: { $ref: '#/components/schemas/LanguageCode' }
+        default_user_type:
+          type: string
+          enum: [family_with_kids, swimmer, diver_snorkeler, fisherman, kitesurfer]
+        email_verified: { type: boolean }
+        is_active: { type: boolean }
+    AuthSession:
+      type: object
+      required: [accessToken, tokenType, expiresIn, user]
+      properties:
+        accessToken: { type: string }
+        tokenType: { type: string, enum: [Bearer] }
+        expiresIn: { type: integer, description: Access token lifetime in seconds }
+        user: { $ref: '#/components/schemas/AuthUser' }
+    AuthProfileResponse:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: '#/components/schemas/AuthUser' }
+    ProfilePatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 150 }
+        preferred_lang: { $ref: '#/components/schemas/LanguageCode' }
+        default_user_type:
+          type: string
+          enum: [family_with_kids, swimmer, diver_snorkeler, fisherman, kitesurfer]
+    AdminAnnouncementInput:
+      type: object
+      additionalProperties: false
+      required: [title_ar, title_en, body_ar, body_en, severity]
+      properties:
+        title_ar: { type: string, maxLength: 200 }
+        title_en: { type: string, maxLength: 200 }
+        body_ar: { type: string }
+        body_en: { type: string }
+        beach_slug: { type: string, nullable: true }
+        severity: { type: string, enum: [info, warning, danger] }
+        expires_at: { type: string, format: date-time, nullable: true }
+    AdminAnnouncementPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title_ar: { type: string, maxLength: 200 }
+        title_en: { type: string, maxLength: 200 }
+        body_ar: { type: string }
+        body_en: { type: string }
+        beach_slug: { type: string, nullable: true }
+        severity: { type: string, enum: [info, warning, danger] }
+        expires_at: { type: string, format: date-time, nullable: true }
+    AdminBeachInput:
+      type: object
+      additionalProperties: false
+      required:
+        [
+          slug,
+          name_ar,
+          name_en,
+          sea,
+          governorate_ar,
+          governorate_en,
+          lat,
+          lng,
+          facing_direction_deg,
+        ]
+      properties:
+        slug: { type: string }
+        name_ar: { type: string }
+        name_en: { type: string }
+        sea: { type: string, enum: [mediterranean, red_sea, gulf_suez, gulf_aqaba] }
+        governorate_ar: { type: string }
+        governorate_en: { type: string }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        facing_direction_deg: { type: integer, minimum: 0, maximum: 359 }
+        has_lifeguard: { type: boolean }
+        lifeguard_hours_open: { type: string, nullable: true }
+        lifeguard_hours_close: { type: string, nullable: true }
+        is_active: { type: boolean }
+    AdminBeachPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        slug: { type: string }
+        name_ar: { type: string }
+        name_en: { type: string }
+        sea: { type: string, enum: [mediterranean, red_sea, gulf_suez, gulf_aqaba] }
+        governorate_ar: { type: string }
+        governorate_en: { type: string }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        facing_direction_deg: { type: integer, minimum: 0, maximum: 359 }
+        has_lifeguard: { type: boolean }
+        lifeguard_hours_open: { type: string, nullable: true }
+        lifeguard_hours_close: { type: string, nullable: true }
+        is_active: { type: boolean }
+    AdminSafetyPointInput:
+      type: object
+      additionalProperties: false
+      required: [name_ar, name_en, lat, lng]
+      properties:
+        name_ar: { type: string }
+        name_en: { type: string }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        phone: { type: string, nullable: true }
+        beach_id: { type: integer, minimum: 1, nullable: true }
+        is_active: { type: boolean }
+    AdminSafetyPointPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name_ar: { type: string }
+        name_en: { type: string }
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        phone: { type: string, nullable: true }
+        beach_id: { type: integer, minimum: 1, nullable: true }
+        is_active: { type: boolean }
+    RiskConfiguration:
+      type: object
+      additionalProperties: false
+      required: [levels, missing, daylight, alerting, factors, modifiers, ripCurrent]
+      properties:
+        version: { type: integer, minimum: 1 }
+        levels:
+          type: array
+          minItems: 4
+          maxItems: 4
+          items:
+            type: object
+            required: [level, min, max]
+            properties:
+              level: { type: string, enum: [green, yellow, orange, red] }
+              min: { type: integer, minimum: 0, maximum: 100 }
+              max: { type: integer, minimum: 0, maximum: 100 }
+        missing: { type: object, additionalProperties: true }
+        daylight: { type: object, additionalProperties: true }
+        alerting: { type: object, additionalProperties: true }
+        factors:
+          type: object
+          required: [waveHeight, waveSteepness, wind, current, swell, visibility, storm, heatUv]
+          properties:
+            waveHeight: { type: object, additionalProperties: true }
+            waveSteepness: { type: object, additionalProperties: true }
+            wind: { type: object, additionalProperties: true }
+            current: { type: object, additionalProperties: true }
+            swell: { type: object, additionalProperties: true }
+            visibility: { type: object, additionalProperties: true }
+            storm: { type: object, additionalProperties: true }
+            heatUv: { type: object, additionalProperties: true }
+        modifiers: { type: object, additionalProperties: true }
+        ripCurrent: { type: object, additionalProperties: true }
+    FeedPagination:
+      type: object
+      required: [limit, offset, alertsTotal, announcementsTotal]
+      properties:
+        limit: { type: integer }
+        offset: { type: integer }
+        alertsTotal: { type: integer }
+        announcementsTotal: { type: integer }
+    Beach:
+      type: object
+      required: [id, slug, name, sea, governorate, location, facingDirectionDeg, lifeguard]
+      properties:
+        id: { type: integer }
+        slug: { type: string }
+        name: { $ref: '#/components/schemas/BilingualText' }
+        sea:
+          type: string
+          enum: [mediterranean, red_sea, gulf_suez, gulf_aqaba]
+        governorate: { $ref: '#/components/schemas/BilingualText' }
+        location:
+          type: object
+          required: [lat, lng]
+          properties:
+            lat: { type: number, nullable: true }
+            lng: { type: number, nullable: true }
+        facingDirectionDeg: { type: number, nullable: true }
+        lifeguard:
+          type: object
+          properties:
+            available: { type: boolean }
+            hours:
+              type: object
+              properties:
+                open: { type: string, nullable: true }
+                close: { type: string, nullable: true }
+    Factor:
+      type: object
+      required: [key, value, points, max, reason_ar, reason_en]
+      properties:
+        key: { type: string }
+        value: {}
+        points: { type: number }
+        max: { type: number }
+        reason_ar: { type: string }
+        reason_en: { type: string }
+    Risk:
+      type: object
+      required:
+        [score, level, factors, flags, reasons_ar, reasons_en, missing, confidence, ripCurrent]
+      properties:
+        score: { type: integer, minimum: 0, maximum: 100, nullable: true }
+        level:
+          $ref: '#/components/schemas/RiskLevel'
+        factors:
+          type: array
+          items: { $ref: '#/components/schemas/Factor' }
+        flags:
+          type: array
+          items: { type: string }
+        reasons_ar:
+          type: array
+          items: { type: string }
+        reasons_en:
+          type: array
+          items: { type: string }
+        missing:
+          type: array
+          items: { type: string }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+        ripCurrent:
+          type: object
+          required: [possible, estimated, reason_ar, reason_en]
+          properties:
+            possible: { type: boolean }
+            estimated: { type: boolean, enum: [true] }
+            reason_ar: { type: string }
+            reason_en: { type: string }
+    MapRisk:
+      type: object
+      required:
+        [
+          beach,
+          forecastTime,
+          score,
+          level,
+          factors,
+          reasons_ar,
+          reasons_en,
+          missing,
+          confidence,
+          stale,
+        ]
+      properties:
+        beach: { $ref: '#/components/schemas/Beach' }
+        forecastTime: { type: string, format: date-time, nullable: true }
+        score: { type: integer, nullable: true }
+        level: { $ref: '#/components/schemas/RiskLevel' }
+        factors:
+          type: array
+          items: { $ref: '#/components/schemas/Factor' }
+        reasons_ar:
+          type: array
+          items: { type: string }
+        reasons_en:
+          type: array
+          items: { type: string }
+        missing:
+          type: array
+          items: { type: string }
+        confidence: { type: number }
+        stale: { type: boolean }
+        snapshotAgeSeconds: { type: integer, nullable: true }
+    SafestBeach:
+      type: object
+      required: [beach, score, level, reasons_ar, reasons_en, stale, distanceKm]
+      properties:
+        beach: { $ref: '#/components/schemas/Beach' }
+        score: { type: integer, nullable: true }
+        level: { $ref: '#/components/schemas/RiskLevel' }
+        reasons_ar:
+          type: array
+          items: { type: string }
+        reasons_en:
+          type: array
+          items: { type: string }
+        stale: { type: boolean }
+        distanceKm: { type: number, nullable: true }
+    HourlyConditions:
+      type: object
+      properties:
+        time: { type: string, format: date-time }
+        waveHeight: { type: number, nullable: true }
+        wavePeriod: { type: number, nullable: true }
+        waveDir: { type: number, nullable: true }
+        swellHeight: { type: number, nullable: true }
+        swellPeriod: { type: number, nullable: true }
+        swellDir: { type: number, nullable: true }
+        currentVelocity: { type: number, nullable: true }
+        currentDir: { type: number, nullable: true }
+        sst: { type: number, nullable: true }
+        windSpeed: { type: number, nullable: true }
+        windGust: { type: number, nullable: true }
+        windDir: { type: number, nullable: true }
+        precipitation: { type: number, nullable: true }
+        weatherCode: { type: integer, nullable: true }
+        visibility: { type: number, nullable: true }
+        uv: { type: number, nullable: true }
+        airTemperature: { type: number, nullable: true }
+    RiskHour:
+      allOf:
+        - $ref: '#/components/schemas/Risk'
+        - type: object
+          properties:
+            time: { type: string, format: date-time }
+            waveHeight: { type: number, nullable: true }
+    TrendWarning:
+      type: object
+      required: [time, level, message_ar, message_en]
+      properties:
+        time: { type: string, format: date-time }
+        level: { type: string, enum: [orange, red] }
+        message_ar: { type: string }
+        message_en: { type: string }
+    BeachForecast:
+      type: object
+      required:
+        [
+          beach,
+          currentConditions,
+          currentRisk,
+          hourly,
+          outlook,
+          bestSwimmingWindow,
+          trendWarnings,
+          lifeguardStatus,
+          stale,
+          snapshotAgeSeconds,
+        ]
+      properties:
+        beach: { $ref: '#/components/schemas/Beach' }
+        currentConditions:
+          allOf:
+            - $ref: '#/components/schemas/HourlyConditions'
+          nullable: true
+        currentRisk:
+          allOf:
+            - $ref: '#/components/schemas/RiskHour'
+          nullable: true
+        hourly:
+          type: array
+          maxItems: 72
+          items: { $ref: '#/components/schemas/RiskHour' }
+        outlook:
+          type: array
+          maxItems: 168
+          items: { $ref: '#/components/schemas/RiskHour' }
+        bestSwimmingWindow:
+          type: object
+          nullable: true
+          properties:
+            start: { type: string, format: date-time }
+            end: { type: string, format: date-time }
+            hours: { type: integer }
+            averageScore: { type: integer }
+        trendWarnings:
+          type: array
+          items: { $ref: '#/components/schemas/TrendWarning' }
+        lifeguardStatus:
+          type: string
+          enum: [not_available, unknown, on_duty, off_duty]
+        stale: { type: boolean }
+        snapshotAgeSeconds: { type: integer, nullable: true }
+    NearbyService:
+      type: object
+      required: [id, type, name, location, phone, tel, distance_km]
+      properties:
+        id: { type: integer }
+        type:
+          type: string
+          enum: [lifeguard_station, ambulance_point, hospital]
+        name: { $ref: '#/components/schemas/BilingualText' }
+        location:
+          type: object
+          properties:
+            lat: { type: number }
+            lng: { type: number }
+        phone: { type: string, nullable: true }
+        tel: { type: string, nullable: true, example: 'tel:+201001234567' }
+        distance_km: { type: number }
+    EmergencyNumbers:
+      type: object
+      required: [ambulance, police, tourismPolice]
+      properties:
+        ambulance:
+          $ref: '#/components/schemas/EmergencyEntry'
+        police:
+          $ref: '#/components/schemas/EmergencyEntry'
+        tourismPolice:
+          $ref: '#/components/schemas/EmergencyEntry'
+    EmergencyEntry:
+      type: object
+      required: [number, label]
+      properties:
+        number: { type: string }
+        label: { $ref: '#/components/schemas/BilingualText' }
+    AlertChange:
+      type: object
+      required: [id, beach, fromLevel, toLevel, score, createdAt]
+      properties:
+        id: { type: integer }
+        beach:
+          type: object
+          properties:
+            slug: { type: string }
+            name: { $ref: '#/components/schemas/BilingualText' }
+        fromLevel: { type: string }
+        toLevel: { type: string }
+        score: { type: integer }
+        createdAt: { type: string, format: date-time }
+    Announcement:
+      type: object
+      required: [id, title, body, severity, beach, expiresAt, createdAt]
+      properties:
+        id: { type: integer }
+        title: { $ref: '#/components/schemas/BilingualText' }
+        body: { $ref: '#/components/schemas/BilingualText' }
+        severity: { type: string, enum: [info, warning, danger] }
+        beach:
+          type: object
+          nullable: true
+          properties:
+            slug: { type: string }
+            name: { $ref: '#/components/schemas/BilingualText' }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            details: {}
+    RiskLevel:
+      type: string
+      enum: [green, yellow, orange, red, unknown]
+    AiAdviceItem:
+      type: object
+      required: [ar, en]
+      properties:
+        ar: { type: string }
+        en: { type: string }
+    AiAdvice:
+      type: object
+      required: [summary_ar, summary_en, advice, disclaimer, generated_at, source, stale]
+      properties:
+        summary_ar: { type: string, description: Exactly two plain sentences }
+        summary_en: { type: string, description: Exactly two plain sentences }
+        advice:
+          type: array
+          items: { $ref: '#/components/schemas/AiAdviceItem' }
+        disclaimer: { $ref: '#/components/schemas/BilingualText' }
+        generated_at: { type: string, format: date-time }
+        source: { type: string, enum: [ai, fallback] }
+        stale: { type: boolean }
+    BriefPriority:
+      type: object
+      required:
+        [
+          rank,
+          beach,
+          score,
+          level,
+          forecastTime,
+          priorityScore,
+          trend,
+          crowdLevel,
+          lifeguard,
+          stale,
+          reasons_ar,
+          reasons_en,
+        ]
+      properties:
+        rank: { type: integer }
+        beach:
+          type: object
+          required: [slug, name]
+          properties:
+            slug: { type: string }
+            name: { $ref: '#/components/schemas/BilingualText' }
+        score: { type: integer, nullable: true }
+        level: { $ref: '#/components/schemas/RiskLevel' }
+        forecastTime: { type: string, format: date-time, nullable: true }
+        priorityScore: { type: integer, minimum: 0, maximum: 100 }
+        trend:
+          type: object
+          properties:
+            rising: { type: boolean }
+            scoreChange: { type: number }
+            currentScore: { type: integer, nullable: true }
+            outlookScore: { type: integer, nullable: true }
+        crowdLevel: { type: string, nullable: true }
+        lifeguard:
+          type: object
+          properties:
+            available: { type: boolean }
+            onDuty: { type: boolean }
+        stale: { type: boolean }
+        reasons_ar:
+          type: array
+          items: { type: string }
+        reasons_en:
+          type: array
+          items: { type: string }
+    AiBrief:
+      type: object
+      required: [generated_at, hours, ranking, narrative_ar, narrative_en, source, stale]
+      properties:
+        generated_at: { type: string, format: date-time }
+        hours: { type: integer, minimum: 6, maximum: 48 }
+        ranking:
+          type: array
+          items: { $ref: '#/components/schemas/BriefPriority' }
+        narrative_ar: { type: string }
+        narrative_en: { type: string }
+        source: { type: string, enum: [ai, fallback] }
+        stale: { type: boolean }
+  responses:
+    BadRequest:
+      description: Invalid query or path parameters
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Rate limit exceeded
+      headers:
+        Retry-After: { schema: { type: integer } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Authentication token or cron secret is invalid
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Authenticated user does not have the required role or assignment
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: Request conflicts with current state or security policy
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    ServerError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    CronSecret:
+      type: apiKey
+      in: header
+      name: X-Cron-Secret
+    RefreshCookieAuth:
+      type: apiKey
+      in: cookie
+      name: mawja_refresh
+    CsrfCookieAuth:
+      type: apiKey
+      in: cookie
+      name: mawja_csrf
+    CsrfHeaderAuth:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token

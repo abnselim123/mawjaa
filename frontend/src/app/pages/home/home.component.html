@@ -1,0 +1,216 @@
+<!-- 1. Hero Section -->
+<section class="ocean-home-hero">
+  <div class="container" style="position:relative;z-index:5;">
+    <div class="hero-grid">
+      <!-- Hero Copy -->
+      <div class="hero-text-col">
+        <div class="hero-badge-wrap">
+          <span class="badge badge-cyan">
+            <span>🇪🇬</span>
+            <span>{{ 'hero.badge' | translate }}</span>
+          </span>
+        </div>
+
+        <h1 class="hero-headline">
+          {{ 'hero.title' | translate }}
+        </h1>
+
+        <p class="hero-lead">
+          {{ 'hero.subtitle' | translate }}
+        </p>
+
+        <div class="hero-cta-group">
+          <a [routerLink]="['/map']" class="btn btn-primary btn-lg">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/>
+            </svg>
+            <span>{{ 'hero.ctaExplore' | translate }}</span>
+          </a>
+
+          <a [routerLink]="['/login']" class="btn btn-login-hero btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+            </svg>
+            <span>{{ 'nav.loginToPortal' | translate }}</span>
+          </a>
+
+          <a [routerLink]="['/emergency']" class="btn btn-sos btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            <span>{{ 'hero.ctaEmergency' | translate }}</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Card (Real API data) -->
+      <div class="hero-telemetry-col">
+        <div class="glass-card telemetry-hero-card">
+          <div class="telemetry-card-top">
+            <span class="live-pulse"></span>
+            <span class="telemetry-card-title">● LIVE COASTAL TELEMETRY</span>
+          </div>
+          <div class="telemetry-rows-list">
+            @if (telemetryLoading) {
+              <div style="text-align:center;color:#94a3b8;padding:1rem;font-size:0.85rem;">⏳ Loading live data...</div>
+            }
+            @if (!telemetryLoading && apiUnavailable) {
+              <div style="text-align:center;color:#f59e0b;padding:0.5rem;font-size:0.8rem;">⚠️ Backend offline — start the server to see live data.</div>
+            }
+            @for (item of liveTelemetry; track item.beach.slug) {
+              <div class="telemetry-row-item">
+                <div class="item-loc">
+                  <span class="item-flag">{{ getLevelEmoji(item.level) }}</span>
+                  <span>{{ getBeachName(item) }}</span>
+                </div>
+                <div class="item-stats">
+                  <span class="wave-val" style="font-size:0.75rem;">{{ getLevelLabel(item.level) }}</span>
+                  <span class="dot-indicator" [style.background]="getLevelColor(item.level)"></span>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. نبذة شاملة عن منصة موجة (About Section) -->
+<section class="section-about">
+  <div class="container">
+    <div class="section-header-center">
+      <div class="section-tag">{{ 'about.tag' | translate }}</div>
+      <h2 class="section-title">{{ 'about.title' | translate }}</h2>
+      <p class="section-desc">{{ 'about.desc' | translate }}</p>
+    </div>
+
+    <div class="about-pillars-grid">
+      <div class="glass-card pillar-card">
+        <div class="pillar-icon">📡</div>
+        <h3 class="pillar-title">{{ 'about.p1Title' | translate }}</h3>
+        <p class="pillar-desc">{{ 'about.p1Desc' | translate }}</p>
+      </div>
+
+      <div class="glass-card pillar-card">
+        <div class="pillar-icon">🤖</div>
+        <h3 class="pillar-title">{{ 'about.p2Title' | translate }}</h3>
+        <p class="pillar-desc">{{ 'about.p2Desc' | translate }}</p>
+      </div>
+
+      <div class="glass-card pillar-card">
+        <div class="pillar-icon">🚤</div>
+        <h3 class="pillar-title">{{ 'about.p3Title' | translate }}</h3>
+        <p class="pillar-desc">{{ 'about.p3Desc' | translate }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. كيف تعمل المنظومة؟ (How It Works) -->
+<section class="section-how">
+  <div class="container">
+    <div class="section-header-center">
+      <div class="section-tag">{{ 'howItWorks.tag' | translate }}</div>
+      <h2 class="section-title">{{ 'howItWorks.title' | translate }}</h2>
+    </div>
+
+    <div class="how-steps-grid">
+      <div class="how-step-card">
+        <div class="step-num">{{ 'howItWorks.step1Num' | translate }}</div>
+        <h3 class="step-title">{{ 'howItWorks.step1Title' | translate }}</h3>
+        <p class="step-desc">{{ 'howItWorks.step1Desc' | translate }}</p>
+      </div>
+
+      <div class="step-arrow-divider">➔</div>
+
+      <div class="how-step-card highlight-step">
+        <div class="step-num">{{ 'howItWorks.step2Num' | translate }}</div>
+        <h3 class="step-title">{{ 'howItWorks.step2Title' | translate }}</h3>
+        <p class="step-desc">{{ 'howItWorks.step2Desc' | translate }}</p>
+      </div>
+
+      <div class="step-arrow-divider">➔</div>
+
+      <div class="how-step-card">
+        <div class="step-num">{{ 'howItWorks.step3Num' | translate }}</div>
+        <h3 class="step-title">{{ 'howItWorks.step3Title' | translate }}</h3>
+        <p class="step-desc">{{ 'howItWorks.step3Desc' | translate }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. KPI Section -->
+<section class="section-kpis">
+  <div class="container">
+    <div class="kpi-grid">
+      @for (kpi of kpis; track kpi.key) {
+        <div class="kpi-card">
+          <div class="kpi-value">{{ kpi.valKey | translate }}</div>
+          <div class="kpi-label">{{ kpi.key | translate }}</div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 5. Features Section -->
+<section class="section-features">
+  <div class="container">
+    <div class="section-header-center">
+      <div class="section-tag">{{ 'features.tag' | translate }}</div>
+      <h2 class="section-title">{{ 'features.title' | translate }}</h2>
+      <p class="section-desc">{{ 'features.desc' | translate }}</p>
+    </div>
+    <div class="feature-grid">
+      @for (f of features; track f.titleKey) {
+        <div class="glass-card feature-item-card">
+          <div class="feature-icon">{{ f.icon }}</div>
+          <h3 class="feature-title">{{ f.titleKey | translate }}</h3>
+          <p class="feature-desc">{{ f.descKey | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 6. Regions Section -->
+<section class="section-regions">
+  <div class="container">
+    <div class="section-header-center">
+      <div class="section-tag">{{ 'regions.tag' | translate }}</div>
+      <h2 class="section-title">{{ 'regions.title' | translate }}</h2>
+    </div>
+    <div class="region-grid">
+      @for (r of regions; track r.titleKey) {
+        <div class="glass-card region-item-card">
+          <div class="region-icon">{{ r.icon }}</div>
+          <h3 class="region-title">{{ r.titleKey | translate }}</h3>
+          <p class="region-desc">{{ r.descKey | translate }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 7. Call To Action (CTA Banner) -->
+<section class="section-cta-banner">
+  <div class="container">
+    <div class="cta-banner-card glass-card">
+      <div class="cta-content">
+        <h2>جاهز لتجربة ساحلية آمنة وذكية؟</h2>
+        <p>انضم الآن لمنظومة «موجة» للتحقق من أمان شاطئك المفضل والتواصل الفوري مع فرق الإنقاذ الساحلية في مصر.</p>
+      </div>
+      <div class="cta-buttons">
+        <a [routerLink]="['/login']" class="btn btn-primary btn-lg">
+          <span>تسجيل الدخول للمنظومة</span>
+          <span>←</span>
+        </a>
+        <a [routerLink]="['/map']" class="btn btn-secondary btn-lg">
+          <span>استعراض الخريطة الحية</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

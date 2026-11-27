@@ -1,0 +1,39 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div style="font-weight:800;font-size:1.1rem;color:#f0f9ff;">
+          {{ 'brand.name' | translate }} <span style="color:#06b6d4">{{ 'brand.subname' | translate }}</span>
+        </div>
+        <p class="footer-about">{{ 'footer.about' | translate }}</p>
+      </div>
+      <div>
+        <div class="footer-heading">{{ 'footer.quickLinks' | translate }}</div>
+        <ul class="footer-links">
+          <li><a [routerLink]="['/home']">{{ 'nav.home' | translate }}</a></li>
+          <li><a [routerLink]="['/map']">{{ 'nav.map' | translate }}</a></li>
+          <li><a [routerLink]="['/dashboard']">{{ 'nav.dashboard' | translate }}</a></li>
+          <li><a [routerLink]="['/safety']">{{ 'nav.safety' | translate }}</a></li>
+          <li><a [routerLink]="['/emergency']">{{ 'nav.emergency' | translate }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">{{ 'footer.emergencyHotlines' | translate }}</div>
+        <ul class="footer-hotlines">
+          <li>{{ 'footer.hotlineCoastGuard' | translate }}</li>
+          <li>{{ 'footer.hotlineAmbulance' | translate }}</li>
+          <li>{{ 'footer.hotlinePolice' | translate }}</li>
+          <li>{{ 'footer.hotlineCivilDefense' | translate }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>{{ 'footer.copyright' | translate }}</span>
+      <div style="display:flex;gap:1rem;">
+        <a href="#">{{ 'footer.privacy' | translate }}</a>
+        <a href="#">{{ 'footer.terms' | translate }}</a>
+      </div>
+    </div>
+  </div>
+</footer>
+

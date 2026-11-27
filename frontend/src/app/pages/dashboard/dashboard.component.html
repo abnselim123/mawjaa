@@ -1,0 +1,632 @@
+<div class="dashboard-wrapper">
+  <!-- Role Preview Switcher Bar: ONLY visible to System Administrator (Admin Mode) -->
+  @if (isRealAdmin) {
+    <div class="role-switcher-banner admin-exclusive-bar">
+      <div class="role-info">
+        <span class="role-icon">🛡️</span>
+        <div>
+          <div class="role-label">وضع المحاكاة المتقدم (صلاحيات القيادة المركزية)</div>
+          <div class="current-role-badge" [ngClass]="'badge-' + activeRole">
+            @if (activeRole === 'admin') { {{ 'dashboard.roleAdminBadge' | translate }} }
+            @if (activeRole === 'lifeguard') { {{ 'dashboard.roleLifeguardBadge' | translate }} }
+            @if (activeRole === 'citizen') { {{ 'dashboard.roleCitizenBadge' | translate }} }
+          </div>
+        </div>
+      </div>
+
+      <div class="role-switcher-controls">
+        <span class="switcher-prompt">{{ 'dashboard.switchRolePrompt' | translate }}</span>
+        <div class="switcher-buttons">
+          <button type="button" 
+                  class="switcher-btn" 
+                  [class.active]="activeRole === 'admin'" 
+                  (click)="setRolePreview('admin')">
+            <span class="btn-dot admin-dot"></span>
+            {{ 'dashboard.roleAdminBadge' | translate }}
+          </button>
+          <button type="button" 
+                  class="switcher-btn" 
+                  [class.active]="activeRole === 'lifeguard'" 
+                  (click)="setRolePreview('lifeguard')">
+            <span class="btn-dot lifeguard-dot"></span>
+            {{ 'dashboard.roleLifeguardBadge' | translate }}
+          </button>
+          <button type="button" 
+                  class="switcher-btn" 
+                  [class.active]="activeRole === 'citizen'" 
+                  (click)="setRolePreview('citizen')">
+            <span class="btn-dot citizen-dot"></span>
+            {{ 'dashboard.roleCitizenBadge' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- 1. LIFEGUARD DASHBOARD VIEW                -->
+  <!-- ========================================== -->
+  @if (activeRole === 'lifeguard') {
+    <div class="lifeguard-view">
+      <!-- Tower Profile Header Card -->
+      <div class="glass-card tower-header-card">
+        <div class="tower-details">
+          <div class="tower-badge">T-04</div>
+          <div>
+            <h2 class="tower-title">{{ 'dashboard.lifeguardTower' | translate }}</h2>
+            <div class="tower-status">
+              <span class="pulse-indicator"></span>
+              {{ 'dashboard.lifeguardStatus' | translate }}
+            </div>
+          </div>
+        </div>
+        <div class="tower-quick-stats">
+          <div class="quick-stat">
+            <span class="stat-num">45</span>
+            <span class="stat-lbl">{{ 'dashboard.swimmersInWater' | translate }}</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-num text-amber">1.8m</span>
+            <span class="stat-lbl">{{ 'map.waveHeight' | translate }}</span>
+          </div>
+          <div class="quick-stat">
+            <span class="stat-num text-cyan">28 km/h</span>
+            <span class="stat-lbl">{{ 'map.windSpeed' | translate }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Operational Row: Flag Controller + SOS Dispatch -->
+      <div class="lifeguard-ops-grid">
+        <!-- Interactive Flag Controller -->
+        <div class="glass-card flag-controller-card">
+          <div class="card-header-styled">
+            <div class="header-icon">🚩</div>
+            <div>
+              <h3>{{ 'dashboard.flagControlTitle' | translate }}</h3>
+              <p>{{ 'dashboard.flagControlDesc' | translate }}</p>
+            </div>
+          </div>
+
+          <div class="current-flag-display" [ngClass]="'flag-glow-' + currentFlag">
+            <div class="flag-icon-large">
+              @if (currentFlag === 'green') { 🟢 }
+              @if (currentFlag === 'yellow') { 🟡 }
+              @if (currentFlag === 'red') { 🔴 }
+              @if (currentFlag === 'double-red') { 🔴🔴 }
+            </div>
+            <div class="flag-info">
+              <div class="flag-caption-label">{{ 'map.flagStatus' | translate }}</div>
+              <div class="flag-caption-title">
+                @if (currentFlag === 'green') { {{ 'dashboard.flagGreen' | translate }} }
+                @if (currentFlag === 'yellow') { {{ 'dashboard.flagYellow' | translate }} }
+                @if (currentFlag === 'red') { {{ 'dashboard.flagRed' | translate }} }
+                @if (currentFlag === 'double-red') { {{ 'dashboard.flagDoubleRed' | translate }} }
+              </div>
+            </div>
+          </div>
+
+          <div class="flag-selector-grid">
+            <button type="button" 
+                    class="flag-select-btn btn-flag-green"
+                    [class.selected]="currentFlag === 'green'"
+                    (click)="updateBeachFlag('green')">
+              <span class="flag-bullet">🟢</span>
+              <span class="flag-name">{{ 'dashboard.flagGreen' | translate }}</span>
+            </button>
+
+            <button type="button" 
+                    class="flag-select-btn btn-flag-yellow"
+                    [class.selected]="currentFlag === 'yellow'"
+                    (click)="updateBeachFlag('yellow')">
+              <span class="flag-bullet">🟡</span>
+              <span class="flag-name">{{ 'dashboard.flagYellow' | translate }}</span>
+            </button>
+
+            <button type="button" 
+                    class="flag-select-btn btn-flag-red"
+                    [class.selected]="currentFlag === 'red'"
+                    (click)="updateBeachFlag('red')">
+              <span class="flag-bullet">🔴</span>
+              <span class="flag-name">{{ 'dashboard.flagRed' | translate }}</span>
+            </button>
+
+            <button type="button" 
+                    class="flag-select-btn btn-flag-doublered"
+                    [class.selected]="currentFlag === 'double-red'"
+                    (click)="updateBeachFlag('double-red')">
+              <span class="flag-bullet">🔴🔴</span>
+              <span class="flag-name">{{ 'dashboard.flagDoubleRed' | translate }}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Emergency Urgent Dispatch Actions -->
+        <div class="glass-card dispatch-ops-card">
+          <div class="card-header-styled">
+            <div class="header-icon sos-icon">🚨</div>
+            <div>
+              <h3>{{ 'dashboard.emergencyDispatch' | translate }}</h3>
+              <p>{{ 'emergency.bannerText' | translate }}</p>
+            </div>
+          </div>
+
+          <div class="dispatch-actions-list">
+            <button type="button" 
+                    class="dispatch-action-btn jetski-btn" 
+                    [disabled]="dispatchingJetSki"
+                    (click)="requestDispatch('jetski')">
+              <div class="dispatch-btn-icon">🚤</div>
+              <div class="dispatch-btn-text">
+                <span class="title">{{ 'dashboard.dispatchJetSki' | translate }}</span>
+                <span class="sub">سيدي بشر • زورق #JS-04 • جاهز للإقلاع الميداني</span>
+              </div>
+              <div class="dispatch-btn-badge">
+                @if (dispatchingJetSki) {
+                  <span class="spinner-small"></span>
+                } @else {
+                  <span>إرسال فوري</span>
+                }
+              </div>
+            </button>
+
+            <button type="button" 
+                    class="dispatch-action-btn ambulance-btn" 
+                    [disabled]="dispatchingAmbulance"
+                    (click)="requestDispatch('ambulance')">
+              <div class="dispatch-btn-icon">🚑</div>
+              <div class="dispatch-btn-text">
+                <span class="title">{{ 'dashboard.dispatchAmbulance' | translate }}</span>
+                <span class="sub">هيئة الإسعاف المصرية (123) • نقطة شاطئ سيدي بشر</span>
+              </div>
+              <div class="dispatch-btn-badge">
+                @if (dispatchingAmbulance) {
+                  <span class="spinner-small"></span>
+                } @else {
+                  <span>طلب إسناد</span>
+                }
+              </div>
+            </button>
+          </div>
+
+          <!-- Sector Marine Telemetry Strip -->
+          <div class="tower-conditions-card">
+            <h4>{{ 'dashboard.waterConditions' | translate }}</h4>
+            <div class="conditions-pills">
+              <div class="pill-item">
+                <span class="pill-label">{{ 'map.hazardLevel' | translate }}:</span>
+                <span class="pill-val badge-warning">{{ 'dashboard.ripCurrentRisk' | translate }} (معتدل)</span>
+              </div>
+              <div class="pill-item">
+                <span class="pill-label">{{ 'map.waterTemp' | translate }}:</span>
+                <span class="pill-val">23.2°C</span>
+              </div>
+              <div class="pill-item">
+                <span class="pill-label">{{ 'map.swellPeriod' | translate }}:</span>
+                <span class="pill-val">8.4s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- 2. CITIZEN DASHBOARD VIEW                  -->
+  <!-- ========================================== -->
+  @if (activeRole === 'citizen') {
+    <div class="citizen-view">
+      <!-- Citizen Header Greeting -->
+      <div class="citizen-hero-card glass-card">
+        <div class="citizen-hero-content">
+          <div class="tag-badge">🇪🇬 {{ 'brand.slogan' | translate }}</div>
+          <h2>{{ 'dashboard.citizenWelcome' | translate }}</h2>
+          <p>{{ 'dashboard.lifeguardOnDuty' | translate }}</p>
+        </div>
+
+        <div class="beach-selector-wrapper">
+          <label for="beachSelect">{{ 'dashboard.selectBeach' | translate }}</label>
+          @if (apiBeaches.length > 0) {
+            <select
+              id="beachSelect"
+              class="form-control beach-select"
+              [ngModel]="selectedBeachSlug"
+              (ngModelChange)="loadBeachForecastFromApi($event)">
+              @for (beach of apiBeaches; track beach.slug) {
+                <option [value]="beach.slug">{{ getApiBeachName(beach) }}</option>
+              }
+            </select>
+          } @else {
+            <select id="beachSelect" class="form-control beach-select" [(ngModel)]="selectedBeach">
+              <option value="alexSidiBishr">{{ 'locations.alexSidiBishr' | translate }}</option>
+              <option value="alexAgami">{{ 'locations.alexAgami' | translate }}</option>
+              <option value="northAlamein">{{ 'locations.northAlamein' | translate }}</option>
+              <option value="hurghadaMarina">{{ 'locations.hurghadaMarina' | translate }}</option>
+              <option value="sharmNaama">{{ 'locations.sharmNaama' | translate }}</option>
+              <option value="portSaidWest">{{ 'locations.portSaidWest' | translate }}</option>
+            </select>
+          }
+        </div>
+      </div>
+
+      <!-- Live Beach Safety Advisory Card -->
+      @if (apiBeaches.length > 0) {
+        <div class="glass-card beach-advisory-card" [ngClass]="'advisory-' + (beachForecast?.level || 'yellow')">
+          @if (beachForecastLoading) {
+            <div style="text-align:center;padding:2rem;color:#94a3b8;">⏳ {{ 'common.loading' | translate }}</div>
+          } @else if (beachForecast) {
+            <div class="advisory-top">
+              <div class="advisory-flag-badge">
+                <span class="advisory-flag-icon">{{ getRiskLevelEmoji(beachForecast.level) }}</span>
+                <div>
+                  <span class="advisory-sub">{{ 'dashboard.swimAdvisory' | translate }}</span>
+                  <h3 class="advisory-title" [style.color]="getRiskLevelColor(beachForecast.level)">
+                    {{ beachForecast.level | uppercase }}
+                    @if (beachForecast.score !== null) {
+                      ({{ beachForecast.score | number:'1.0-1' }})
+                    }
+                  </h3>
+                </div>
+              </div>
+              @if (beachForecast.confidence > 0) {
+                <div class="kids-badge-wrapper">
+                  <div class="kids-badge badge-kids-safe">
+                    <span>{{ 'safety.confidence' | translate }}: {{ beachForecast.confidence | number:'1.0-0' }}%</span>
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (getForecastReasons().length > 0) {
+              <div style="margin-block:1rem;padding:0.75rem;border-radius:8px;background:rgba(15,23,42,0.4);">
+                @for (reason of getForecastReasons(); track reason) {
+                  <div style="font-size:0.85rem;color:#e2e8f0;padding:0.15rem 0;">• {{ reason }}</div>
+                }
+              </div>
+            }
+
+            @if (aiAdviceLoading) {
+              <div style="font-size:0.85rem;color:#94a3b8;padding:0.5rem 0;">🤖 {{ 'safety.analyzingText' | translate }}</div>
+            } @else if (aiAdvice) {
+              <div style="margin-block-start:1rem;padding:1rem;border-radius:8px;background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.25);">
+                <div style="font-size:0.75rem;color:#22d3ee;margin-block-end:0.35rem;font-weight:700;">
+                  🤖 {{ 'safety.aiRecommendation' | translate }} ({{ aiAdvice.source === 'ai' ? 'Claude AI' : 'Fallback' }})
+                </div>
+                <p style="font-size:0.9rem;line-height:1.6;color:#e2e8f0;margin:0;">
+                  {{ lang.isRtl ? aiAdvice.advice_ar : aiAdvice.advice_en }}
+                </p>
+              </div>
+            }
+          } @else if (beachForecastError) {
+            <div style="color:#ef4444;padding:1rem;">⚠️ {{ beachForecastError }}</div>
+          }
+        </div>
+      } @else {
+      <div class="glass-card beach-advisory-card" [ngClass]="'advisory-' + currentBeachInfo.flagColor">
+        <div class="advisory-top">
+          <div class="advisory-flag-badge">
+            <span class="advisory-flag-icon">{{ currentBeachInfo.flag }}</span>
+            <div>
+              <span class="advisory-sub">{{ 'dashboard.swimAdvisory' | translate }}</span>
+              <h3 class="advisory-title">
+                @if (currentBeachInfo.flagColor === 'green') { {{ 'dashboard.flagGreen' | translate }} }
+                @if (currentBeachInfo.flagColor === 'yellow') { {{ 'dashboard.flagYellow' | translate }} }
+                @if (currentBeachInfo.flagColor === 'red') { {{ 'dashboard.flagRed' | translate }} }
+                @if (currentBeachInfo.flagColor === 'double-red') { {{ 'dashboard.flagDoubleRed' | translate }} }
+              </h3>
+            </div>
+          </div>
+
+          <div class="kids-badge-wrapper">
+            @if (currentBeachInfo.safeForKids) {
+              <div class="kids-badge badge-kids-safe">
+                <span>👶 ✅</span>
+                <span>{{ 'dashboard.safeForKids' | translate }}</span>
+              </div>
+            } @else {
+              <div class="kids-badge badge-kids-caution">
+                <span>⚠️</span>
+                <span>{{ 'dashboard.cautionForKids' | translate }}</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Telemetry Data Grid -->
+        <div class="beach-telemetry-row">
+          <div class="telemetry-box">
+            <span class="box-icon">🌊</span>
+            <span class="box-val">{{ currentBeachInfo.wave }}</span>
+            <span class="box-lbl">{{ 'map.waveHeight' | translate }}</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-icon">💨</span>
+            <span class="box-val">{{ currentBeachInfo.wind }}</span>
+            <span class="box-lbl">{{ 'map.windSpeed' | translate }}</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-icon">🌡️</span>
+            <span class="box-val">{{ currentBeachInfo.temp }}</span>
+            <span class="box-lbl">{{ 'map.waterTemp' | translate }}</span>
+          </div>
+          <div class="telemetry-box">
+            <span class="box-icon">⚠️</span>
+            <span class="box-val">{{ currentBeachInfo.ripRisk }}</span>
+            <span class="box-lbl">{{ 'dashboard.ripCurrentRisk' | translate }}</span>
+          </div>
+        </div>
+      </div>
+      }
+
+      <!-- My SOS Reports Tracking Section -->
+      <div class="glass-card my-reports-card">
+        <div class="card-header-flex">
+          <div>
+            <h3>{{ 'dashboard.myReportsTitle' | translate }}</h3>
+            <p style="color:#94a3b8;font-size:0.85rem;">متابعة حالة بلاغات الاستغاثة الصادرة من حسابك الشخصي (قراءة فقط)</p>
+          </div>
+          <a routerLink="/emergency" class="btn btn-danger-action">
+            <span>🚨</span>
+            <span>{{ 'dashboard.reportNewIncident' | translate }}</span>
+          </a>
+        </div>
+
+        @if (myCitizenReports.length > 0) {
+          <div class="reports-list">
+            @for (rep of myCitizenReports; track rep.id) {
+              <div class="report-item">
+                <div class="report-meta">
+                  <span class="report-id">{{ rep.id }}</span>
+                  <span class="report-time">{{ rep.time }}</span>
+                </div>
+                <div class="report-content">
+                  <div class="report-location">📍 {{ rep.location }}</div>
+                  <div class="report-type">{{ rep.type }}</div>
+                </div>
+                <div class="report-tracker-status">
+                  <div class="status-pill status-enroute">
+                    <span class="pulse-indicator"></span>
+                    <span>{{ lang.isRtl ? rep.statusLabelAr : rep.statusLabelEn }}</span>
+                  </div>
+                  <span class="eta-tag">ETA: {{ rep.eta }}</span>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-reports">
+            <p>{{ 'dashboard.noActiveReports' | translate }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- 3. CENTRAL ADMIN DASHBOARD VIEW            -->
+  <!-- ========================================== -->
+  @if (activeRole === 'admin') {
+    <div class="admin-view">
+      <div class="admin-header-flex">
+        <div>
+          <h1 class="dash-title">{{ 'dashboard.title' | translate }}</h1>
+          <p class="dash-subtitle">{{ 'dashboard.subtitle' | translate }}</p>
+        </div>
+        <div class="admin-actions">
+          <button type="button" class="btn btn-secondary-action" (click)="exportCSV()">
+            <span>📥</span>
+            <span>{{ 'dashboard.exportData' | translate }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat Cards -->
+      <div class="stat-cards-row">
+        @for (stat of stats; track stat.labelKey) {
+          <div class="stat-card">
+            <div class="stat-value" [style.color]="stat.color">{{ stat.value }}</div>
+            <div class="stat-label">{{ stat.labelKey | translate }}</div>
+          </div>
+        }
+      </div>
+
+      <!-- Dash Tabs -->
+      <div class="dash-tabs">
+        @for (tab of tabs; track tab.key) {
+          <button type="button" class="dash-tab" [class.active]="activeTab === tab.key" (click)="activeTab = tab.key">
+            {{ tab.labelKey | translate }}
+          </button>
+        }
+      </div>
+
+      <!-- Tab 1: Overview & Incidents -->
+      @if (activeTab === 'overview' || activeTab === 'incidents') {
+        <div class="glass-card table-card">
+          <div class="table-toolbar">
+            <h3 class="table-heading">{{ 'dashboard.tableTitle' | translate }}</h3>
+            <div class="table-search-box">
+              <input class="form-control" [(ngModel)]="searchQuery" [placeholder]="'dashboard.tableSearchPlaceholder' | translate">
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="incident-table">
+              <thead>
+                <tr>
+                  <th>{{ 'dashboard.colTimestamp' | translate }}</th>
+                  <th>{{ 'dashboard.colLocation' | translate }}</th>
+                  <th>{{ 'dashboard.colType' | translate }}</th>
+                  <th>{{ 'dashboard.colWave' | translate }}</th>
+                  <th>{{ 'dashboard.colWind' | translate }}</th>
+                  <th>{{ 'dashboard.colSeverity' | translate }}</th>
+                  <th>{{ 'dashboard.colStatus' | translate }}</th>
+                  <th style="min-width:180px;">{{ 'dashboard.colAction' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (inc of filteredIncidents; track inc.id) {
+                  <tr>
+                    <td class="cell-time">{{ inc.time }}</td>
+                    <td class="cell-location">{{ inc.location }}</td>
+                    <td class="cell-type">{{ inc.type }}</td>
+                    <td class="cell-wave">{{ inc.wave }}</td>
+                    <td class="cell-wind">{{ inc.wind }} km/h</td>
+                    <td>
+                      <span class="badge" [ngClass]="severityClass(inc.severity)">{{ inc.severity }}</span>
+                    </td>
+                    <td>
+                      <span class="badge" [ngClass]="statusClass(inc.status)">
+                        @if (inc.status === 'active') { {{ 'dashboard.statusActive' | translate }} }
+                        @if (inc.status === 'accepted') { {{ 'dashboard.statusAccepted' | translate }} }
+                        @if (inc.status === 'rejected') { {{ 'dashboard.statusRejected' | translate }} }
+                        @if (inc.status === 'resolved') { {{ 'dashboard.statusResolved' | translate }} }
+                      </span>
+                    </td>
+                    <td>
+                      <div class="table-action-btns">
+                        @if (inc.status === 'active') {
+                          <button type="button" class="btn-action-accept" (click)="acceptIncident(inc)" title="قبول البلاغ وتوجيه فرقة إنقاذ">
+                            <span>✓</span>
+                            <span>{{ 'dashboard.btnAccept' | translate }}</span>
+                          </button>
+                          <button type="button" class="btn-action-reject" (click)="rejectIncident(inc)" title="رفض البلاغ">
+                            <span>✕</span>
+                            <span>{{ 'dashboard.btnReject' | translate }}</span>
+                          </button>
+                        }
+                        @if (inc.status === 'accepted') {
+                          <button type="button" class="btn-action-resolve" (click)="resolveIncident(inc)" title="إنهاء البلاغ وتأمين الموقع">
+                            <span>✓</span>
+                            <span>{{ 'dashboard.btnResolve' | translate }}</span>
+                          </button>
+                        }
+                        @if (inc.status === 'resolved') {
+                          <span class="resolved-check">✓ تم الإنهاء</span>
+                        }
+                        @if (inc.status === 'rejected') {
+                          <span class="rejected-cross">✕ تم الرفض</span>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- Tab 2: Hydrodynamic Analytics -->
+      @if (activeTab === 'analytics') {
+        <div class="glass-card analytics-card">
+          <div class="analytics-header">
+            <div>
+              <h3>{{ 'dashboard.chartWaveTitle' | translate }}</h3>
+              <p class="analytics-sub">{{ 'dashboard.chartWaveSub' | translate }}</p>
+            </div>
+          </div>
+          
+          <div class="wave-chart-mock">
+            <svg viewBox="0 0 800 240" class="chart-svg" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="waveGradientAlex" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.0"/>
+                </linearGradient>
+                <linearGradient id="waveGradientNorth" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#60a5fa" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid lines -->
+              <line x1="0" y1="40" x2="800" y2="40" stroke="rgba(255,255,255,0.06)" />
+              <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(255,255,255,0.06)" />
+              <line x1="0" y1="160" x2="800" y2="160" stroke="rgba(255,255,255,0.06)" />
+              <line x1="0" y1="220" x2="800" y2="220" stroke="rgba(255,255,255,0.06)" />
+
+              <!-- North Coast Area & Line -->
+              <path d="M 0,180 Q 200,90 400,140 T 800,100 L 800,240 L 0,240 Z" fill="url(#waveGradientNorth)" />
+              <path d="M 0,180 Q 200,90 400,140 T 800,100" fill="none" stroke="#60a5fa" stroke-width="3" />
+
+              <!-- Alexandria Area & Line -->
+              <path d="M 0,140 Q 180,60 380,110 T 800,70 L 800,240 L 0,240 Z" fill="url(#waveGradientAlex)" />
+              <path d="M 0,140 Q 180,60 380,110 T 800,70" fill="none" stroke="#22d3ee" stroke-width="3" />
+            </svg>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-color legend-cyan"></span> {{ 'locations.alexandria' | translate }} (1.8m)</span>
+              <span class="legend-item"><span class="legend-color legend-blue"></span> {{ 'locations.alamein' | translate }} (1.9m)</span>
+              <span class="legend-item"><span class="legend-color legend-emerald"></span> {{ 'locations.hurghada' | translate }} (0.6m)</span>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Tab 3: Sensors Status -->
+      @if (activeTab === 'sensors') {
+        <div class="glass-card sensors-card">
+          <div class="sensors-header">
+            <div>
+              <h3>{{ 'dashboard.sensorsTab' | translate }}</h3>
+              <p class="sensors-sub">{{ 'dashboard.systemHealthy' | translate }}</p>
+            </div>
+            <div class="health-pill">
+              <span class="pulse-indicator"></span>
+              <span>54 / 54 محطة متصلة</span>
+            </div>
+          </div>
+
+          <div class="sensors-grid">
+            <div class="sensor-box">
+              <div class="sensor-top">
+                <span class="sensor-id">MB-01</span>
+                <span class="sensor-status-online">Online</span>
+              </div>
+              <div class="sensor-name">{{ 'locations.alexSidiBishr' | translate }}</div>
+              <div class="sensor-meta">
+                <span>Solar: 98%</span>
+                <span>Ping: 24ms</span>
+              </div>
+            </div>
+
+            <div class="sensor-box">
+              <div class="sensor-top">
+                <span class="sensor-id">MB-02</span>
+                <span class="sensor-status-online">Online</span>
+              </div>
+              <div class="sensor-name">{{ 'locations.alexAgami' | translate }}</div>
+              <div class="sensor-meta">
+                <span>Solar: 94%</span>
+                <span>Ping: 31ms</span>
+              </div>
+            </div>
+
+            <div class="sensor-box">
+              <div class="sensor-top">
+                <span class="sensor-id">MB-03</span>
+                <span class="sensor-status-online">Online</span>
+              </div>
+              <div class="sensor-name">{{ 'locations.northAlamein' | translate }}</div>
+              <div class="sensor-meta">
+                <span>Solar: 100%</span>
+                <span>Ping: 19ms</span>
+              </div>
+            </div>
+
+            <div class="sensor-box">
+              <div class="sensor-top">
+                <span class="sensor-id">MB-04</span>
+                <span class="sensor-status-online">Online</span>
+              </div>
+              <div class="sensor-name">{{ 'locations.hurghadaMarina' | translate }}</div>
+              <div class="sensor-meta">
+                <span>Solar: 99%</span>
+                <span>Ping: 42ms</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

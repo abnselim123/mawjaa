@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Command Dashboard — Mawja (موجة)</title>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/rtl.css">
+
+  <style>
+    .dashboard-layout {
+      display: flex;
+      min-height: calc(100vh - var(--navbar-height));
+      position: relative;
+    }
+
+    /* Dashboard Sidebar using Logical Inset */
+    .dashboard-sidebar {
+      width: var(--sidebar-width);
+      background: rgba(6, 18, 34, 0.95);
+      backdrop-filter: blur(14px);
+      border-inline-end: 1px solid var(--border-glass);
+      padding: 1.75rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      flex-shrink: 0;
+      position: sticky;
+      inset-block-start: var(--navbar-height);
+      height: calc(100vh - var(--navbar-height));
+      overflow-y: auto;
+      transition: width var(--transition-normal), transform var(--transition-normal);
+    }
+
+    .sidebar-nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      font-weight: 500;
+      transition: all var(--transition-fast);
+      text-decoration: none;
+    }
+
+    .sidebar-link:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+
+    .sidebar-link.active {
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--color-cyan-300);
+      font-weight: 600;
+      border-inline-start: 3px solid var(--color-cyan-400);
+    }
+
+    .sidebar-link svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .dashboard-main {
+      flex: 1;
+      padding: 2rem 2.25rem;
+      min-width: 0;
+      background: radial-gradient(circle at 100% 0%, rgba(14, 165, 233, 0.04) 0%, transparent 60%);
+    }
+
+    .dashboard-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-block-end: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .live-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--color-safe-400);
+    }
+
+    #liveStreamPing {
+      width: 8px;
+      height: 8px;
+      background-color: var(--color-safe-400);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--color-safe-400);
+      transition: transform 0.3s ease;
+    }
+
+    .chart-container-card {
+      background: var(--bg-surface-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      margin-block-end: 2rem;
+      position: relative;
+    }
+
+    .chart-svg-render {
+      width: 100%;
+      height: 240px;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .dashboard-layout {
+        flex-direction: column;
+      }
+      .dashboard-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        inset-block-start: auto;
+        border-inline-end: none;
+        border-block-end: 1px solid var(--border-glass);
+      }
+      .dashboard-main {
+        padding: 1.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Global Header & Navbar -->
+  <header class="site-header">
+    <div class="container-wide navbar">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-link" aria-label="Mawja Home">
+        <div class="brand-icon-wrapper">
+          <img src="assets/images/mawja-logo.svg" alt="Mawja Wave Logo" class="brand-logo-img">
+        </div>
+        <div class="brand-title-group">
+          <span class="brand-name">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+          <span class="brand-badge" data-i18n="brand.tagline">Egyptian Coastal Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+        <a href="map.html" class="nav-link" data-i18n="nav.map">Coastal Map</a>
+        <a href="dashboard.html" class="nav-link active" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="safety.html" class="nav-link" data-i18n="nav.safety">Safety Guide</a>
+        <a href="emergency.html" class="nav-link" data-i18n="nav.emergency">Report Emergency</a>
+      </nav>
+
+      <!-- Actions & Language Switcher: EN | AR -->
+      <div class="nav-actions">
+        <!-- Auth Slot -->
+        <div class="nav-auth-slot"></div>
+
+        <!-- Professional Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang-switch="en" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-divider"></span>
+          <button type="button" class="lang-btn" data-lang-switch="ar" data-lang="ar" aria-pressed="false">AR</button>
+        </div>
+
+        <!-- Emergency Quick SOS Action -->
+        <a href="emergency.html" class="btn-emergency-quick">
+          <svg class="sos-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span data-i18n="nav.emergencySos">SOS Emergency</span>
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button type="button" class="mobile-nav-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dashboard App Layout -->
+  <div class="dashboard-layout">
+    
+    <!-- Collapsible / Docked Sidebar -->
+    <aside class="dashboard-sidebar" aria-label="Dashboard Sidebar Navigation">
+      <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.05em;" data-i18n="dashboard.overviewTab">Command Navigation</div>
+      
+      <ul class="sidebar-nav-list">
+        <li>
+          <a href="#overview" class="sidebar-link active">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+            <span data-i18n="dashboard.overviewTab">Overview</span>
+          </a>
+        </li>
+        <li>
+          <a href="map.html" class="sidebar-link">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+            <span data-i18n="nav.map">Coastal Map</span>
+          </a>
+        </li>
+        <li>
+          <a href="#incidents" class="sidebar-link">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <span data-i18n="dashboard.incidentsTab">Active Incidents</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sensors" class="sidebar-link">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+            <span data-i18n="dashboard.sensorsTab">Buoy Health</span>
+          </a>
+        </li>
+        <li>
+          <a href="safety.html" class="sidebar-link">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>
+            <span data-i18n="nav.safety">Safety Guide</span>
+          </a>
+        </li>
+      </ul>
+
+      <div style="margin-block-start: auto; padding-block-start: 1rem; border-block-start: 1px solid var(--border-glass);">
+        <a href="emergency.html" class="btn btn-sos btn-block btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          <span data-i18n="nav.emergencySos">SOS Emergency</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Area -->
+    <main class="dashboard-main">
+      
+      <!-- Top Title & Live Status -->
+      <div class="dashboard-topbar">
+        <div>
+          <h1 style="font-size: 1.85rem; font-weight: 800; margin-block-end: 0.25rem;" data-i18n="dashboard.title">Coastal Command & Control Dashboard</h1>
+          <p style="font-size: 0.95rem; color: var(--text-secondary);" data-i18n="dashboard.subtitle">Real-time surveillance across 54 automated buoy stations and 12 Egyptian coastal sectors.</p>
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <div class="live-status-badge">
+            <span id="liveStreamPing"></span>
+            <span data-i18n="common.online">Live Telemetry Active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Statistics Grid -->
+      <div class="kpi-grid" style="margin-block: 0 2rem;">
+        
+        <div class="kpi-card reveal">
+          <div class="kpi-header">
+            <span class="kpi-title" data-i18n="dashboard.statWaveAvg">Mean Wave Height</span>
+            <div class="kpi-icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value"><span class="stat-counter" data-counter-target="1.3">1.3</span> <small style="font-size: 1.1rem; color: var(--color-cyan-400);">m</small></div>
+          <div class="kpi-trend" style="color: var(--color-safe-400);">
+            <span>&darr; 0.2m vs yesterday</span>
+          </div>
+        </div>
+
+        <div class="kpi-card reveal reveal-delay-1">
+          <div class="kpi-header">
+            <span class="kpi-title" data-i18n="dashboard.statSwellMax">Peak Swell Height</span>
+            <div class="kpi-icon-wrapper danger">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value"><span class="stat-counter" data-counter-target="2.1">2.1</span> <small style="font-size: 1.1rem; color: var(--color-danger-400);">m</small></div>
+          <div class="kpi-trend" style="color: var(--color-danger-400);">
+            <span data-i18n="locations.agamiSurge">Agami Sector Surge</span>
+          </div>
+        </div>
+
+        <div class="kpi-card reveal reveal-delay-2">
+          <div class="kpi-header">
+            <span class="kpi-title" data-i18n="dashboard.statWaterTemp">Avg. Sea Temperature</span>
+            <div class="kpi-icon-wrapper safe">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value"><span class="stat-counter" data-counter-target="24.2">24.2</span> <small style="font-size: 1.1rem; color: var(--color-cyan-400);">°C</small></div>
+          <div class="kpi-trend" style="color: var(--color-safe-400);">
+            <span data-i18n="locations.medRedSea">Mediterranean & Red Sea</span>
+          </div>
+        </div>
+
+        <div class="kpi-card reveal reveal-delay-3">
+          <div class="kpi-header">
+            <span class="kpi-title" data-i18n="dashboard.statActiveLifeguards">Active Lifeguard Towers</span>
+            <div class="kpi-icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/></svg>
+            </div>
+          </div>
+          <div class="kpi-value"><span class="stat-counter" data-counter-target="48">48</span> / 52</div>
+          <div class="kpi-trend">
+            <span class="ticker-indicator safe"></span>
+            <span>92% Operational</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Hydrodynamic Forecast SVG Chart -->
+      <div class="chart-container-card reveal">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-block-end: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <h3 style="font-size: 1.2rem; color: #ffffff;" data-i18n="dashboard.chartWaveTitle">24-Hour Wave Dynamics & Swell Trends (m)</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="dashboard.chartWaveSub">Sensor telemetry comparison across Alexandria, Alamein & Hurghada</p>
+          </div>
+          <div style="display: flex; gap: 1rem; font-size: 0.82rem; font-weight: 600;">
+            <span style="display: flex; align-items: center; gap: 0.35rem; color: #ef4444;">
+              <span style="width: 10px; height: 3px; background: #ef4444; border-radius: 2px;"></span> <span data-i18n="locations.alexandria">Alexandria</span>
+            </span>
+            <span style="display: flex; align-items: center; gap: 0.35rem; color: #22d3ee;">
+              <span style="width: 10px; height: 3px; background: #22d3ee; border-radius: 2px;"></span> <span data-i18n="locations.alamein">Alamein</span>
+            </span>
+            <span style="display: flex; align-items: center; gap: 0.35rem; color: #10b981;">
+              <span style="width: 10px; height: 3px; background: #10b981; border-radius: 2px;"></span> <span data-i18n="locations.hurghada">Hurghada</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Rendered SVG Chart -->
+        <div id="waveTrendSvgChart"></div>
+      </div>
+
+      <!-- Live Incident & Sensor Telemetry Table Section -->
+      <div id="incidents" class="glass-card reveal" style="padding: 1.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h3 style="font-size: 1.25rem; color: #ffffff;" data-i18n="dashboard.tableTitle">Live Coastal Event & Telemetry Stream</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="dashboard.subtitle">Filterable real-time incident notifications and sensor warnings.</p>
+          </div>
+
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            <input type="text" id="tableSearchInput" class="form-control" style="width: 240px; padding: 0.5rem 0.85rem; font-size: 0.85rem;" placeholder="Search zone or incident..." data-i18n-attr="placeholder:dashboard.tableSearchPlaceholder">
+            
+            <select id="tableStatusFilter" class="form-control" style="width: 150px; padding: 0.5rem 0.85rem; font-size: 0.85rem;">
+              <option value="all" data-i18n="dashboard.tableFilterStatus">All Statuses</option>
+              <option value="active" data-i18n="common.active">Active</option>
+              <option value="resolved" data-i18n="common.resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="dashboard.colTimestamp">Timestamp</th>
+                <th data-i18n="dashboard.colLocation">Location / Zone</th>
+                <th data-i18n="dashboard.colType">Sensor Event / Alert</th>
+                <th data-i18n="dashboard.colWave">Wave (m)</th>
+                <th data-i18n="dashboard.colWind">Wind (km/h)</th>
+                <th data-i18n="dashboard.colSeverity">Severity</th>
+                <th data-i18n="dashboard.colStatus">Status</th>
+                <th data-i18n="dashboard.colAction">Action</th>
+              </tr>
+            </thead>
+            <tbody id="incidentTableBody">
+              <!-- Dynamically populated by dashboard.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Incident Details Modal Dialog -->
+  <div id="modalIncidentDetails" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4 id="modalIncidentTitle" class="modal-title">Incident Details</h4>
+        <button type="button" class="modal-close-btn" onclick="closeModal('modalIncidentDetails')" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div id="modalIncidentBody" class="modal-body">
+        <!-- Content injected dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalIncidentDetails')" data-close-modal data-i18n="common.close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/translations-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
+

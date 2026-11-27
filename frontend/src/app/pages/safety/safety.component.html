@@ -1,0 +1,218 @@
+<div class="safety-wrapper">
+  <div style="margin-block-end:3rem;">
+    <h1 style="font-size:clamp(1.5rem,2.5vw,2.2rem);font-weight:800;">{{ 'safety.pageTitle' | translate }}</h1>
+    <p style="color:#94a3b8;margin-block-start:0.5rem;">{{ 'safety.pageSubtitle' | translate }}</p>
+  </div>
+
+  <!-- ============================================================
+       AI BEACH ADVISORY PANEL (Real Backend API)
+       ============================================================ -->
+  <section style="margin-block-end:4rem;">
+    <h2 style="font-weight:800;margin-block-end:0.5rem;font-size:1.3rem;">
+      🤖 {{ 'safety.aiAdvisoryTitle' | translate }}
+    </h2>
+    <p style="color:#94a3b8;font-size:0.9rem;margin-block-end:1.5rem;">
+      {{ 'safety.aiAdvisorySubtitle' | translate }}
+    </p>
+
+    <div class="glass-card" style="padding:1.5rem;">
+      <!-- Input Form -->
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+
+        <!-- Beach Selector -->
+        <div>
+          <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-block-end:0.4rem;">
+            {{ 'safety.selectBeach' | translate }}
+          </label>
+          @if (beachesLoading) {
+            <div style="color:#94a3b8;font-size:0.85rem;">⏳ {{ 'safety.loadingBeaches' | translate }}</div>
+          } @else if (beaches.length === 0) {
+            <div style="color:#ef4444;font-size:0.85rem;">⚠️ {{ 'safety.noBeachesAvailable' | translate }}</div>
+          } @else {
+            <select
+              [(ngModel)]="selectedBeachSlug"
+              style="width:100%;padding:0.65rem 1rem;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:0.9rem;">
+              @for (beach of beaches; track beach.slug) {
+                <option [value]="beach.slug">{{ getBeachName(beach) }}</option>
+              }
+            </select>
+          }
+        </div>
+
+        <!-- User Type Selector -->
+        <div>
+          <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-block-end:0.4rem;">
+            {{ 'safety.userType' | translate }}
+          </label>
+          <select
+            [(ngModel)]="selectedUserType"
+            style="width:100%;padding:0.65rem 1rem;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;font-size:0.9rem;">
+            @for (ut of userTypes; track ut.value) {
+              <option [value]="ut.value">{{ getUserTypeLabel(ut) }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Analyze Button -->
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="analyzeBeach()"
+          [disabled]="isAnalyzing || beachesLoading || beaches.length === 0"
+          style="align-self:flex-start;min-width:160px;">
+          @if (isAnalyzing) {
+            <span>⏳ {{ 'safety.analyzing' | translate }}</span>
+          } @else {
+            <span>🤖 {{ 'safety.analyzeBtn' | translate }}</span>
+          }
+        </button>
+      </div>
+
+      <!-- Error State -->
+      @if (adviceError) {
+        <div style="margin-block-start:1.5rem;padding:1rem;background:rgba(239,68,68,0.1);border:1px solid #ef4444;border-radius:8px;color:#ef4444;font-size:0.88rem;">
+          ⚠️ {{ adviceError }}
+        </div>
+      }
+
+      <!-- Loading State -->
+      @if (isAnalyzing) {
+        <div style="margin-block-start:1.5rem;text-align:center;padding:2rem;color:#94a3b8;">
+          <div style="font-size:2rem;margin-block-end:0.75rem;">🌊</div>
+          <p>{{ 'safety.analyzingText' | translate }}</p>
+        </div>
+      }
+
+      <!-- Result -->
+      @if (adviceResult && !isAnalyzing) {
+        <div style="margin-block-start:1.5rem;display:flex;flex-direction:column;gap:1rem;">
+
+          <!-- Beach Name + Source -->
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <h3 style="font-weight:800;font-size:1.1rem;color:#22d3ee;">
+              {{ lang.isRtl ? adviceResult.beach.name.ar : adviceResult.beach.name.en }}
+            </h3>
+            <span style="font-size:0.75rem;padding:0.2rem 0.6rem;border-radius:999px;background:rgba(34,211,238,0.1);color:#22d3ee;border:1px solid #22d3ee;">
+              {{ adviceResult.source === 'ai' ? '🤖 Claude AI' : '📋 Fallback' }}
+            </span>
+          </div>
+
+          <!-- Risk Level Card -->
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+            <div class="glass-card" style="padding:1rem;flex:1;min-width:140px;">
+              <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.3rem;">{{ 'safety.riskLevel' | translate }}</div>
+              <div style="font-size:1.6rem;font-weight:800;" [style.color]="getRiskLevelColor(adviceResult.risk.level)">
+                {{ getRiskLevelEmoji(adviceResult.risk.level) }} {{ adviceResult.risk.level | uppercase }}
+              </div>
+            </div>
+
+            @if (adviceResult.risk.score !== null) {
+              <div class="glass-card" style="padding:1rem;flex:1;min-width:140px;">
+                <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.3rem;">{{ 'safety.riskScore' | translate }}</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#22d3ee;">{{ adviceResult.risk.score | number:'1.0-1' }}</div>
+              </div>
+            }
+
+            @if (adviceResult.risk.confidence > 0) {
+              <div class="glass-card" style="padding:1rem;flex:1;min-width:140px;">
+                <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.3rem;">{{ 'safety.confidence' | translate }}</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#34d399;">{{ adviceResult.risk.confidence | number:'1.0-0' }}%</div>
+              </div>
+            }
+          </div>
+
+          <!-- Rip Current Status -->
+          @if (adviceResult.risk.ripCurrent) {
+            <div class="glass-card" style="padding:1rem;">
+              <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.4rem;">{{ 'safety.ripCurrentStatus' | translate }}</div>
+              <div style="font-weight:700;" [style.color]="adviceResult.risk.ripCurrent.possible ? '#ef4444' : '#10b981'">
+                {{ adviceResult.risk.ripCurrent.possible ? '⚠️ ' + ('safety.ripPossible' | translate) : '✅ ' + ('safety.ripUnlikely' | translate) }}
+              </div>
+              <p style="font-size:0.8rem;color:#94a3b8;margin-block-start:0.3rem;">
+                {{ lang.isRtl ? adviceResult.risk.ripCurrent.reason_ar : adviceResult.risk.ripCurrent.reason_en }}
+              </p>
+            </div>
+          }
+
+          <!-- Risk Reasons -->
+          @if (getRiskReasons(adviceResult).length > 0) {
+            <div class="glass-card" style="padding:1rem;">
+              <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.5rem;">{{ 'safety.riskFactors' | translate }}</div>
+              @for (reason of getRiskReasons(adviceResult); track reason) {
+                <div style="font-size:0.85rem;color:#e2e8f0;line-height:1.6;padding:0.2rem 0;">• {{ reason }}</div>
+              }
+            </div>
+          }
+
+          <!-- AI Advice Text -->
+          <div class="glass-card" style="padding:1rem;">
+            <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.5rem;">🤖 {{ 'safety.aiRecommendation' | translate }}</div>
+            <p style="font-size:0.9rem;line-height:1.7;color:#e2e8f0;">{{ getAdviceText(adviceResult) }}</p>
+          </div>
+
+          <!-- Disclaimer -->
+          <p style="font-size:0.75rem;color:#64748b;padding:0.5rem;border-left:2px solid #334155;padding-inline-start:0.75rem;">
+            {{ adviceResult.disclaimer }}
+          </p>
+
+          <!-- Stale data notice -->
+          @if (adviceResult.stale) {
+            <div style="font-size:0.8rem;color:#f59e0b;padding:0.5rem;border:1px solid #f59e0b;border-radius:6px;text-align:center;">
+              ⚠️ {{ 'safety.staleDataNotice' | translate }}
+            </div>
+          }
+
+          <!-- Generated at -->
+          <p style="font-size:0.72rem;color:#475569;">
+            {{ 'safety.generatedAt' | translate }}: {{ adviceResult.generated_at | date:'medium' }}
+          </p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Beach Flags -->
+  <section style="margin-block-end:4rem;">
+    <h2 style="font-weight:800;margin-block-end:1.5rem;font-size:1.3rem;">{{ 'safety.flagsTitle' | translate }}</h2>
+    <div class="flag-grid">
+      @for (flag of flags; track flag.colorClass) {
+        <div class="flag-card" [ngClass]="flag.colorClass">
+          <div style="font-size:2rem;">{{ flag.emoji }}</div>
+          <h3 class="flag-title">{{ flag.titleKey | translate }}</h3>
+          <p class="flag-desc">{{ flag.descKey | translate }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Rip Current Guide -->
+  <section style="margin-block-end:4rem;">
+    <div style="margin-block-end:2rem;">
+      <h2 style="font-weight:800;font-size:1.3rem;">{{ 'safety.ripTitle' | translate }}</h2>
+      <p style="color:#94a3b8;margin-block-start:0.5rem;">{{ 'safety.ripSubtitle' | translate }}</p>
+    </div>
+    <div class="rip-steps">
+      @for (step of ripSteps; track step.num) {
+        <div class="rip-step">
+          <div class="step-num">{{ step.num }}</div>
+          <h3 class="step-title">{{ step.titleKey | translate }}</h3>
+          <p class="step-desc">{{ step.descKey | translate }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- Tips -->
+  <section>
+    <h2 style="font-weight:800;margin-block-end:1.5rem;font-size:1.3rem;">{{ 'safety.tipsTitle' | translate }}</h2>
+    <div class="feature-grid">
+      @for (tip of tips; track tip.titleKey) {
+        <div class="glass-card">
+          <div style="font-size:1.8rem;margin-block-end:0.75rem;">{{ tip.icon }}</div>
+          <h3 style="font-weight:700;margin-block-end:0.4rem;">{{ tip.titleKey | translate }}</h3>
+          <p style="font-size:0.85rem;color:#94a3b8;line-height:1.55;">{{ tip.descKey | translate }}</p>
+        </div>
+      }
+    </div>
+  </section>
+</div>

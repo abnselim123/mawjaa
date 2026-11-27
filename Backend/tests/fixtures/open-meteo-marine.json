@@ -1,0 +1,18 @@
+[
+  {
+    "latitude": 31.0936,
+    "longitude": 29.7681,
+    "hourly": {
+      "time": ["2026-11-21T12:00", "2026-11-21T13:00", "2026-11-21T14:00"],
+      "wave_height": [2.1, null, 1.8],
+      "wave_period": [8.2, null, 7.9],
+      "wave_direction": [310, null, 305],
+      "swell_wave_height": [1.4, null, 1.2],
+      "swell_wave_period": [11, null, 10],
+      "swell_wave_direction": [300, null, 298],
+      "ocean_current_velocity": [0.5, null, 0.4],
+      "ocean_current_direction": [220, null, 215],
+      "sea_surface_temperature": [24.1, null, 24.0]
+    }
+  }
+]

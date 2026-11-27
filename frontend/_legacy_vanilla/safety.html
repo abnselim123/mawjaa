@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safety Guide — Mawja (موجة)</title>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/rtl.css">
+
+  <style>
+    .flag-guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-block: 2rem;
+    }
+
+    .flag-card {
+      background: var(--bg-surface-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+      transition: all var(--transition-fast);
+    }
+
+    .flag-card::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block: 0;
+      width: 6px;
+      background: var(--flag-color, #10b981);
+    }
+
+    .flag-card:hover {
+      border-color: var(--flag-color, #10b981);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .flag-pill-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--flag-color, #10b981);
+      align-self: flex-start;
+    }
+
+    .rip-current-diagram-card {
+      background: rgba(7, 21, 39, 0.85);
+      border: 1px solid var(--border-glass-hover);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem 2rem;
+      margin-block: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rip-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.5rem;
+      margin-block-start: 2rem;
+    }
+
+    .rip-step-card {
+      background: rgba(16, 41, 75, 0.5);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .rip-step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--color-cyan-500);
+      color: #030a16;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Global Header & Navbar -->
+  <header class="site-header">
+    <div class="container-wide navbar">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-link" aria-label="Mawja Home">
+        <div class="brand-icon-wrapper">
+          <img src="assets/images/mawja-logo.svg" alt="Mawja Wave Logo" class="brand-logo-img">
+        </div>
+        <div class="brand-title-group">
+          <span class="brand-name">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+          <span class="brand-badge" data-i18n="brand.tagline">Egyptian Coastal Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+        <a href="map.html" class="nav-link" data-i18n="nav.map">Coastal Map</a>
+        <a href="dashboard.html" class="nav-link" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="safety.html" class="nav-link active" data-i18n="nav.safety">Safety Guide</a>
+        <a href="emergency.html" class="nav-link" data-i18n="nav.emergency">Report Emergency</a>
+      </nav>
+
+      <!-- Actions & Language Switcher: EN | AR -->
+      <div class="nav-actions">
+        <!-- Auth Slot -->
+        <div class="nav-auth-slot"></div>
+
+        <!-- Professional Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang-switch="en" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-divider"></span>
+          <button type="button" class="lang-btn" data-lang-switch="ar" data-lang="ar" aria-pressed="false">AR</button>
+        </div>
+
+        <!-- Emergency Quick SOS Action -->
+        <a href="emergency.html" class="btn-emergency-quick">
+          <svg class="sos-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span data-i18n="nav.emergencySos">SOS Emergency</span>
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button type="button" class="mobile-nav-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" style="padding-block: 4rem;">
+    <div class="container">
+      
+      <!-- Page Header -->
+      <div style="text-align: center; max-width: 720px; margin-inline: auto; margin-block-end: 3.5rem;" class="reveal">
+        <span class="badge badge-cyan" data-i18n="nav.safety">Safety Guide</span>
+        <h1 style="font-size: 2.4rem; margin-block: 0.75rem;" data-i18n="safety.pageTitle">Egyptian Coastal Safety Guide & Beach Protocols</h1>
+        <p style="font-size: 1.1rem; line-height: 1.7;" data-i18n="safety.pageSubtitle">Master coastal awareness: understand beach warning flags, survive rip currents, and respect marine environments.</p>
+      </div>
+
+      <!-- Section 1: Beach Warning Flag System -->
+      <section style="margin-block-end: 4rem;">
+        <h2 style="font-size: 1.8rem; margin-block-end: 1.5rem;" class="reveal" data-i18n="safety.flagsTitle">International Beach Warning Flag System</h2>
+
+        <div class="flag-guide-grid">
+          <!-- Green Flag -->
+          <div class="flag-card reveal" style="--flag-color: #10b981;">
+            <div class="flag-pill-header">
+              <span style="width: 10px; height: 10px; background: #ffffff; border-radius: 50%;"></span>
+              <span data-i18n="safety.flagGreenTitle">Green Flag — Low Hazard</span>
+            </div>
+            <p data-i18n="safety.flagGreenDesc">Calm sea conditions. Water is safe for swimming. Always maintain basic vigilance and heed lifeguard instructions.</p>
+          </div>
+
+          <!-- Yellow Flag -->
+          <div class="flag-card reveal reveal-delay-1" style="--flag-color: #f59e0b;">
+            <div class="flag-pill-header">
+              <span style="width: 10px; height: 10px; background: #ffffff; border-radius: 50%;"></span>
+              <span data-i18n="safety.flagYellowTitle">Yellow Flag — Medium Hazard</span>
+            </div>
+            <p data-i18n="safety.flagYellowDesc">Moderate surf and/or currents. Swimming is permitted only for confident swimmers; children and weak swimmers must stay shallow.</p>
+          </div>
+
+          <!-- Red Flag -->
+          <div class="flag-card reveal reveal-delay-2" style="--flag-color: #ef4444;">
+            <div class="flag-pill-header">
+              <span style="width: 10px; height: 10px; background: #ffffff; border-radius: 50%;"></span>
+              <span data-i18n="safety.flagRedTitle">Red Flag — High Hazard</span>
+            </div>
+            <p data-i18n="safety.flagRedDesc">Rough sea, strong waves, and dangerous undertow. Swimming is strongly discouraged or prohibited. High risk of rip currents.</p>
+          </div>
+
+          <!-- Double Red Flag -->
+          <div class="flag-card reveal reveal-delay-3" style="--flag-color: #991b1b;">
+            <div class="flag-pill-header">
+              <span style="width: 10px; height: 10px; background: #ffffff; border-radius: 50%;"></span>
+              <span data-i18n="safety.flagDoubleRedTitle">Double Red Flag — Water Closed</span>
+            </div>
+            <p data-i18n="safety.flagDoubleRedDesc">Strict prohibition. Beach and water are strictly closed to the public due to extreme surf, severe storm surge, or water hazards.</p>
+          </div>
+
+          <!-- Purple Flag -->
+          <div class="flag-card reveal" style="--flag-color: #a855f7;">
+            <div class="flag-pill-header">
+              <span style="width: 10px; height: 10px; background: #ffffff; border-radius: 50%;"></span>
+              <span data-i18n="safety.flagPurpleTitle">Purple Flag — Marine Pests</span>
+            </div>
+            <p data-i18n="safety.flagPurpleDesc">Dangerous marine life present in the area (e.g., Portuguese man o' war, toxic jellyfish swarms, stingrays). Exercise caution.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Rip Current Survival Guide & Diagram -->
+      <section class="rip-current-diagram-card reveal">
+        <div style="max-width: 680px; margin-block-end: 2rem;">
+          <span class="badge badge-danger">LIFESAVING PROTOCOL</span>
+          <h2 style="font-size: 2rem; margin-block: 0.75rem;" data-i18n="safety.ripTitle">How to Survive a Rip Current</h2>
+          <p style="font-size: 1.05rem;" data-i18n="safety.ripSubtitle">Rip currents are powerful, narrow channels of fast-moving water that pull swimmers offshore. They do NOT pull you under — they pull you out.</p>
+        </div>
+
+        <!-- SVG Rip Current Escape Diagram -->
+        <div style="background: rgba(4, 13, 26, 0.7); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.5rem; margin-block-end: 2rem;">
+          <svg viewBox="0 0 700 240" style="width: 100%; height: auto; max-height: 260px; display: block;" preserveAspectRatio="xMidYMid meet">
+            <!-- Shoreline -->
+            <rect x="0" y="200" width="700" height="40" fill="#d97706" opacity="0.3"/>
+            <text x="350" y="225" fill="#fef3c7" font-size="13" font-weight="700" text-anchor="middle" font-family="inherit">BEACH & SHORELINE (شاطئ الأمان)</text>
+
+            <!-- Rip Current Outward Arrow Channel -->
+            <path d="M 320 190 Q 320 80 300 30 M 380 190 Q 380 80 400 30" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="4,4"/>
+            <line x1="350" y1="180" x2="350" y2="40" stroke="#ef4444" stroke-width="4" marker-end="url(#arrowRed)"/>
+            <text x="350" y="110" fill="#fca5a5" font-size="12" font-weight="800" text-anchor="middle" font-family="inherit">RIP CURRENT (تيار السحب الجارف للخارج)</text>
+
+            <!-- Parallel Escape Arrows -->
+            <!-- Escape to Right -->
+            <path d="M 360 80 Q 450 80 480 110" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 480 110 Q 510 150 490 190" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+            
+            <!-- Escape to Left -->
+            <path d="M 340 80 Q 250 80 220 110" fill="none" stroke="#22d3ee" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 220 110 Q 190 150 210 190" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+
+            <text x="540" y="90" fill="#67e8f9" font-size="11" font-weight="700" font-family="inherit">1. Swim Sideways (Parallel)</text>
+            <text x="540" y="150" fill="#6ee7b7" font-size="11" font-weight="700" font-family="inherit">2. Angle Back to Beach</text>
+          </svg>
+        </div>
+
+        <!-- 4 Action Steps -->
+        <div class="rip-steps-grid">
+          <div class="rip-step-card">
+            <div class="rip-step-number">1</div>
+            <strong style="color: #ffffff;" data-i18n="safety.ripStep1Title">1. Stay Calm & Don't Fight</strong>
+            <p style="font-size: 0.9rem;" data-i18n="safety.ripStep1Desc">Never attempt to swim straight back to shore against the current. You will exhaust yourself. Float on your back to conserve energy.</p>
+          </div>
+
+          <div class="rip-step-card">
+            <div class="rip-step-number">2</div>
+            <strong style="color: #ffffff;" data-i18n="safety.ripStep2Title">2. Swim Parallel to Shore</strong>
+            <p style="font-size: 0.9rem;" data-i18n="safety.ripStep2Desc">Rip currents are narrow, typically only 15 to 30 meters wide. Swim sideways across the current to escape its outward grip.</p>
+          </div>
+
+          <div class="rip-step-card">
+            <div class="rip-step-number">3</div>
+            <strong style="color: #ffffff;" data-i18n="safety.ripStep3Title">3. Angle Back Once Free</strong>
+            <p style="font-size: 0.9rem;" data-i18n="safety.ripStep3Desc">Once out of the rip channel, use incoming breaking waves to assist you in swimming diagonally back to the beach.</p>
+          </div>
+
+          <div class="rip-step-card">
+            <div class="rip-step-number">4</div>
+            <strong style="color: #ffffff;" data-i18n="safety.ripStep4Title">4. Signal for Help if Tired</strong>
+            <p style="font-size: 0.9rem;" data-i18n="safety.ripStep4Desc">If unable to escape, face the beach, tread water or float, and wave one arm overhead while shouting for lifeguard assistance.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Guidelines for Egyptian Beaches -->
+      <section style="margin-block-end: 4rem;">
+        <h2 style="font-size: 1.8rem; margin-block-end: 1.5rem;" class="reveal" data-i18n="safety.tipsTitle">Essential Guidelines for Egyptian Beaches</h2>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+          
+          <div class="glass-card reveal">
+            <h4 style="font-size: 1.15rem; color: #ffffff; margin-block-end: 0.75rem;" data-i18n="safety.tip1Title">North Coast Summer Swells</h4>
+            <p style="font-size: 0.92rem;" data-i18n="safety.tip1Desc">Northern Mediterranean beaches experience sudden swell shifts in late afternoon. Always swim within designated lifeguard sectors.</p>
+          </div>
+
+          <div class="glass-card reveal reveal-delay-1">
+            <h4 style="font-size: 1.15rem; color: #ffffff; margin-block-end: 0.75rem;" data-i18n="safety.tip2Title">Red Sea Coral Reef Preservation</h4>
+            <p style="font-size: 0.92rem;" data-i18n="safety.tip2Desc">Never stand on or touch coral formations in Hurghada and Sharm El-Sheikh. Protect the reef and avoid painful cuts and fire coral stings.</p>
+          </div>
+
+          <div class="glass-card reveal reveal-delay-2">
+            <h4 style="font-size: 1.15rem; color: #ffffff; margin-block-end: 0.75rem;" data-i18n="safety.tip3Title">Heat & Sunstroke Defense</h4>
+            <p style="font-size: 0.92rem;" data-i18n="safety.tip3Desc">Coastal Egyptian sun reaches UV 10+ during midday. Hydrate abundantly with fresh water and avoid strenuous swimming from 12 PM to 3 PM.</p>
+          </div>
+
+          <div class="glass-card reveal reveal-delay-3">
+            <h4 style="font-size: 1.15rem; color: #ffffff; margin-block-end: 0.75rem;" data-i18n="safety.tip4Title">Night Swimming Prohibition</h4>
+            <p style="font-size: 0.92rem;" data-i18n="safety.tip4Desc">Lifeguard towers in Egypt operate from 8:00 AM until sunset. Swimming after sunset is extremely dangerous due to zero visibility and shifting tides.</p>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-link" style="margin-block-end: 0.5rem;">
+          <div class="brand-icon-wrapper" style="width: 36px; height: 36px;">
+            <svg class="brand-icon" viewBox="0 0 24 24" style="width: 20px; height: 20px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93z"/></svg>
+          </div>
+          <span class="brand-name" style="font-size: 1.25rem;">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+        </div>
+        <p data-i18n="footer.about">Mawja (موجة) is an integrated coastal intelligence platform dedicated to safeguarding Egyptian beaches and maritime waters through real-time ocean telemetry, AI hazard prediction, and rapid emergency coordination.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.quickLinks">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="map.html" data-i18n="nav.map">Coastal Map</a></li>
+          <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+          <li><a href="safety.html" data-i18n="nav.safety">Safety Guide</a></li>
+          <li><a href="emergency.html" data-i18n="nav.emergency">Report Emergency</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.emergencyHotlines">Emergency Marine Hotlines</h4>
+        <div class="hotline-cards">
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineCoastGuard">Egyptian Coast Guard</span>
+            <span class="hotline-num">114</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineAmbulance">Ambulance Services</span>
+            <span class="hotline-num">123</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlinePolice">Tourist & Coastal Police</span>
+            <span class="hotline-num">122</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <div data-i18n="footer.copyright">© 2026 Mawja Coastal Intelligence System. All rights reserved. Built for Egypt.</div>
+      <div style="display: flex; gap: 1.5rem;">
+        <a href="safety.html" data-i18n="nav.safety">Safety Protocols</a>
+        <a href="emergency.html" data-i18n="nav.emergencySos">SOS System</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/translations-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
+

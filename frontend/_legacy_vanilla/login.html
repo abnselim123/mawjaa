@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Mawja (موجة)</title>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/rtl.css">
+
+  <style>
+    .login-page-wrapper {
+      min-height: calc(100vh - var(--navbar-height));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      position: relative;
+    }
+
+    .login-card {
+      max-width: 580px;
+      width: 100%;
+      background: rgba(8, 26, 48, 0.9);
+      border: 1px solid var(--border-glass-hover);
+      box-shadow: var(--shadow-lg), 0 0 40px rgba(6, 182, 212, 0.15);
+      padding: 2.5rem 2.25rem;
+      border-radius: var(--radius-lg);
+      position: relative;
+      z-index: 2;
+    }
+
+    .role-helper-box {
+      background: rgba(16, 41, 75, 0.6);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      color: var(--color-cyan-300);
+      margin-block-end: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .quick-demo-strip {
+      background: rgba(4, 13, 26, 0.7);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .demo-pill-btn {
+      background: rgba(16, 41, 75, 0.8);
+      border: 1px solid var(--border-glass);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .demo-pill-btn:hover {
+      background: var(--color-cyan-500);
+      color: #030a16;
+      border-color: var(--color-cyan-400);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Global Header & Navbar -->
+  <header class="site-header">
+    <div class="container-wide navbar">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-link" aria-label="Mawja Home">
+        <div class="brand-icon-wrapper">
+          <img src="assets/images/mawja-logo.svg" alt="Mawja Wave Logo" class="brand-logo-img">
+        </div>
+        <div class="brand-title-group">
+          <span class="brand-name">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+          <span class="brand-badge" data-i18n="brand.tagline">Egyptian Coastal Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+        <a href="map.html" class="nav-link" data-i18n="nav.map">Coastal Map</a>
+        <a href="dashboard.html" class="nav-link" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="safety.html" class="nav-link" data-i18n="nav.safety">Safety Guide</a>
+        <a href="emergency.html" class="nav-link" data-i18n="nav.emergency">Report Emergency</a>
+      </nav>
+
+      <!-- Actions & Language Switcher: EN | AR -->
+      <div class="nav-actions">
+        <!-- Auth Slot -->
+        <div class="nav-auth-slot"></div>
+
+        <!-- Professional Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang-switch="en" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-divider"></span>
+          <button type="button" class="lang-btn" data-lang-switch="ar" data-lang="ar" aria-pressed="false">AR</button>
+        </div>
+
+        <!-- Emergency Quick SOS Action -->
+        <a href="emergency.html" class="btn-emergency-quick">
+          <svg class="sos-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span data-i18n="nav.emergencySos">SOS Emergency</span>
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button type="button" class="mobile-nav-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content login-page-wrapper">
+    <div class="login-card reveal">
+      
+      <!-- Card Header -->
+      <div style="text-align: center; margin-block-end: 2rem;">
+        <div class="brand-icon-wrapper" style="width: 52px; height: 52px; margin-inline: auto; margin-block-end: 1rem;">
+          <svg class="brand-icon" viewBox="0 0 24 24" style="width: 28px; height: 28px;">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+          </svg>
+        </div>
+        <h1 style="font-size: 1.85rem; font-weight: 800; margin-block-end: 0.5rem;" data-i18n="auth.loginTitle">Sign In to Mawja Platform</h1>
+        <p style="font-size: 0.95rem; color: var(--text-secondary);" data-i18n="auth.loginSubtitle">Select your operational account role to access personalized coastal services</p>
+      </div>
+
+      <!-- Role Selection Tabs: 3 User Roles (Lifeguard | Admin | Citizen) -->
+      <div style="margin-block-end: 0.5rem;">
+        <label class="form-label" style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; display: block; margin-block-end: 0.5rem;" data-i18n="auth.selectRole">Select Account Role</label>
+        
+        <div class="role-tabs">
+          <!-- Lifeguard Role -->
+          <div class="role-tab-btn active" data-role="lifeguard" id="tabLifeguard">
+            <div class="role-tab-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/>
+              </svg>
+            </div>
+            <strong style="font-size: 0.92rem;" data-i18n="auth.roleLifeguard">Lifeguard</strong>
+            <small style="font-size: 0.72rem; opacity: 0.8;">المنقذ</small>
+          </div>
+
+          <!-- Admin Role -->
+          <div class="role-tab-btn" data-role="admin" id="tabAdmin">
+            <div class="role-tab-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+              </svg>
+            </div>
+            <strong style="font-size: 0.92rem;" data-i18n="auth.roleAdmin">Admin</strong>
+            <small style="font-size: 0.72rem; opacity: 0.8;">المسؤول</small>
+          </div>
+
+          <!-- Citizen Role -->
+          <div class="role-tab-btn" data-role="citizen" id="tabCitizen">
+            <div class="role-tab-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+              </svg>
+            </div>
+            <strong style="font-size: 0.92rem;" data-i18n="auth.roleCitizen">Citizen</strong>
+            <small style="font-size: 0.72rem; opacity: 0.8;">المواطن العادي</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Description Helper -->
+      <div id="roleDescriptionBox" class="role-helper-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        <span id="roleDescText" data-i18n="auth.roleLifeguardDesc">Station tower management, rescue dispatch & flag controls</span>
+      </div>
+
+      <!-- Quick Demo Credentials Clickers -->
+      <div class="quick-demo-strip">
+        <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-block-end: 0.4rem;" data-i18n="auth.quickDemoRoles">Quick Demo Credentials</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+          <button type="button" class="demo-pill-btn" onclick="setDemoCredentials('lifeguard')">
+            &bull; <span data-i18n="auth.demoLifeguardBtn">Login as Lifeguard</span>
+          </button>
+          <button type="button" class="demo-pill-btn" onclick="setDemoCredentials('admin')">
+            &bull; <span data-i18n="auth.demoAdminBtn">Login as Admin</span>
+          </button>
+          <button type="button" class="demo-pill-btn" onclick="setDemoCredentials('citizen')">
+            &bull; <span data-i18n="auth.demoCitizenBtn">Login as Citizen</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        
+        <div class="form-group">
+          <label class="form-label" data-i18n="auth.emailLabel">Email or Marine ID</label>
+          <input type="text" id="loginEmail" class="form-control" value="lifeguard@mawja.gov.eg" placeholder="user@mawja.gov.eg" data-i18n-attr="placeholder:auth.emailPlaceholder" required>
+        </div>
+
+        <div class="form-group" style="position: relative;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 0.25rem;">
+            <label class="form-label" data-i18n="auth.passwordLabel">Password</label>
+            <a href="javascript:void(0)" onclick="openModal('forgotPasswordModal')" style="font-size: 0.82rem; color: var(--color-cyan-400);" data-i18n="auth.forgotPassword">Forgot password?</a>
+          </div>
+          <div style="position: relative;">
+            <input type="password" id="loginPassword" class="form-control" value="MawjaCoast2026!" placeholder="Enter your secure password" data-i18n-attr="placeholder:auth.passwordPlaceholder" required>
+            <button type="button" id="togglePasswordBtn" style="position: absolute; inset-inline-end: 12px; inset-block-start: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Toggle password visibility">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-block: 1rem 1.75rem;">
+          <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.88rem; color: var(--text-secondary);">
+            <input type="checkbox" id="rememberMe" checked style="accent-color: var(--color-cyan-500); width: 16px; height: 16px;">
+            <span data-i18n="auth.rememberMe">Remember this device</span>
+          </label>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block btn-lg" style="font-size: 1.05rem;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10 17l5-5-5-5v10z"/>
+          </svg>
+          <span data-i18n="auth.signInBtn">Sign In to Mawja</span>
+        </button>
+
+      </form>
+
+      <!-- Back to Home Link -->
+      <div style="text-align: center; margin-block-start: 1.75rem; border-block-start: 1px solid var(--border-glass); padding-block-start: 1.25rem;">
+        <a href="index.html" style="font-size: 0.9rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.4rem;">
+          <span class="icon-arrow">&larr;</span>
+          <span data-i18n="auth.backToHome">Return to Home Page</span>
+        </a>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgotPasswordModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h4 class="modal-title" data-i18n="auth.forgotPassword">Forgot Password</h4>
+        <button type="button" class="modal-close-btn" onclick="closeModal('forgotPasswordModal')" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-block-end: 1rem;">Enter your verified coastal email address. A secure recovery link will be sent to reset your access.</p>
+        <div class="form-group">
+          <label class="form-label" data-i18n="auth.emailLabel">Email</label>
+          <input type="email" class="form-control" placeholder="user@mawja.gov.eg">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('forgotPasswordModal')" data-close-modal data-i18n="common.close">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('forgotPasswordModal'); showToast('Reset Link Sent', 'Check your official email inbox.', 'success');">Send Reset Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-link" style="margin-block-end: 0.5rem;">
+          <div class="brand-icon-wrapper" style="width: 36px; height: 36px;">
+            <svg class="brand-icon" viewBox="0 0 24 24" style="width: 20px; height: 20px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93z"/></svg>
+          </div>
+          <span class="brand-name" style="font-size: 1.25rem;">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+        </div>
+        <p data-i18n="footer.about">Mawja (موجة) is an integrated coastal intelligence platform dedicated to safeguarding Egyptian beaches and maritime waters through real-time ocean telemetry, AI hazard prediction, and rapid emergency coordination.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.quickLinks">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="map.html" data-i18n="nav.map">Coastal Map</a></li>
+          <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+          <li><a href="safety.html" data-i18n="nav.safety">Safety Guide</a></li>
+          <li><a href="emergency.html" data-i18n="nav.emergency">Report Emergency</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.emergencyHotlines">Emergency Marine Hotlines</h4>
+        <div class="hotline-cards">
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineCoastGuard">Egyptian Coast Guard</span>
+            <span class="hotline-num">114</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineAmbulance">Ambulance Services</span>
+            <span class="hotline-num">123</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlinePolice">Tourist & Coastal Police</span>
+            <span class="hotline-num">122</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <div data-i18n="footer.copyright">© 2026 Mawja Coastal Intelligence System. All rights reserved. Built for Egypt.</div>
+      <div style="display: flex; gap: 1.5rem;">
+        <a href="safety.html" data-i18n="nav.safety">Safety Protocols</a>
+        <a href="emergency.html" data-i18n="nav.emergencySos">SOS System</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/translations-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- Login Logic Script -->
+  <script>
+    let selectedRole = 'lifeguard';
+
+    const roleData = {
+      lifeguard: {
+        email: 'lifeguard@mawja.gov.eg',
+        nameEn: 'Officer Tarek (Lifeguard #04)',
+        nameAr: 'المنقذ طارق (برج 4)',
+        descKey: 'auth.roleLifeguardDesc',
+        redirect: 'dashboard.html'
+      },
+      admin: {
+        email: 'admin@mawja.gov.eg',
+        nameEn: 'Command Admin (General Maritime)',
+        nameAr: 'مسؤول العمليات البحرية',
+        descKey: 'auth.roleAdminDesc',
+        redirect: 'dashboard.html'
+      },
+      citizen: {
+        email: 'citizen@mawja.eg',
+        nameEn: 'Ahmed Mostafa (Citizen)',
+        nameAr: 'أحمد مصطفى (مواطن)',
+        descKey: 'auth.roleCitizenDesc',
+        redirect: 'index.html'
+      }
+    };
+
+    function updateRoleUI(role) {
+      selectedRole = role;
+      document.querySelectorAll('.role-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-role') === role);
+      });
+
+      const descEl = document.getElementById('roleDescText');
+      if (descEl && window.i18n) {
+        descEl.setAttribute('data-i18n', roleData[role].descKey);
+        descEl.textContent = window.i18n.t(roleData[role].descKey);
+      }
+    }
+
+    function setDemoCredentials(role) {
+      updateRoleUI(role);
+      document.getElementById('loginEmail').value = roleData[role].email;
+      document.getElementById('loginPassword').value = 'MawjaCoast2026!';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Role Tab click listeners
+      document.querySelectorAll('.role-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const role = btn.getAttribute('data-role');
+          updateRoleUI(role);
+          document.getElementById('loginEmail').value = roleData[role].email;
+        });
+      });
+
+      // Password visibility toggle
+      const toggleBtn = document.getElementById('togglePasswordBtn');
+      const passwordInput = document.getElementById('loginPassword');
+      if (toggleBtn && passwordInput) {
+        toggleBtn.addEventListener('click', () => {
+          const isPassword = passwordInput.type === 'password';
+          passwordInput.type = isPassword ? 'text' : 'password';
+          toggleBtn.style.color = isPassword ? 'var(--color-cyan-400)' : 'var(--text-muted)';
+        });
+      }
+
+      // Form Submit
+      const form = document.getElementById('loginForm');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = document.getElementById('loginEmail').value.trim();
+          const pass = document.getElementById('loginPassword').value.trim();
+          const isAr = window.i18n ? window.i18n.currentLang === 'ar' : false;
+
+          if (!email || !pass) {
+            window.showToast(
+              isAr ? 'خطأ في الإدخال' : 'Validation Error',
+              window.i18n ? window.i18n.t('auth.errFillAll') : 'Please enter your email and password.',
+              'danger'
+            );
+            return;
+          }
+
+          const submitBtn = document.getElementById('loginSubmitBtn');
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="width:18px;height:18px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:spin 0.8s linear infinite;"></span>
+            ${window.i18n ? window.i18n.t('auth.signingIn') : 'Authenticating...'}
+          `;
+
+          setTimeout(() => {
+            const roleInfo = roleData[selectedRole];
+            const userName = isAr ? roleInfo.nameAr : roleInfo.nameEn;
+
+            const userData = {
+              role: selectedRole,
+              email: email,
+              name: userName,
+              loggedInAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('mawja_user', JSON.stringify(userData));
+
+            const successMsgKey = selectedRole === 'lifeguard'
+              ? 'auth.loginSuccessLifeguard'
+              : selectedRole === 'admin'
+              ? 'auth.loginSuccessAdmin'
+              : 'auth.loginSuccessCitizen';
+
+            window.showToast(
+              `${window.i18n ? window.i18n.t('auth.loginSuccessTitle') : 'Welcome back,'} ${userName}`,
+              window.i18n ? window.i18n.t(successMsgKey) : 'Authentication verified.',
+              'success',
+              3500
+            );
+
+            // Redirect smoothly to target view
+            setTimeout(() => {
+              window.location.href = roleInfo.redirect;
+            }, 1200);
+
+          }, 900);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
+

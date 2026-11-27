@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coastal Map — Mawja (موجة)</title>
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/rtl.css">
+
+  <style>
+    .map-page-layout {
+      position: relative;
+      height: calc(100vh - var(--navbar-height));
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .map-controls-panel {
+      position: absolute;
+      inset-block-start: 1rem;
+      inset-inline-start: 1.5rem;
+      z-index: 500;
+      width: min(440px, calc(100vw - 3rem));
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      pointer-events: none;
+    }
+
+    .map-controls-panel > * {
+      pointer-events: auto;
+    }
+
+    #coastalMap {
+      width: 100%;
+      height: 100%;
+      background: #040d1a;
+      z-index: 10;
+    }
+
+    /* Floating Station Telemetry Drawer */
+    .map-station-drawer {
+      position: absolute;
+      inset-block: 1rem 1.5rem;
+      inset-inline-end: 1.5rem;
+      width: min(380px, calc(100vw - 3rem));
+      z-index: 500;
+      background: rgba(7, 21, 39, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass-hover);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg), 0 0 30px rgba(2, 6, 23, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      overflow-y: auto;
+      transition: transform var(--transition-normal);
+    }
+
+    /* Custom Leaflet Marker Styling */
+    .custom-map-pin {
+      width: 28px;
+      height: 28px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .pin-core {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      position: absolute;
+      inset: 3px;
+    }
+
+    .pin-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid var(--pin-color, #22d3ee);
+      opacity: 0.8;
+    }
+
+    .custom-map-pin.is-selected .pin-ring {
+      animation: riskPulseSubtle 2s infinite ease-in-out;
+      border-width: 3px;
+    }
+
+    /* Leaflet Popup customization */
+    .leaflet-popup-content-wrapper {
+      background: rgba(7, 21, 39, 0.95) !important;
+      backdrop-filter: blur(12px) !important;
+      color: #ffffff !important;
+      border: 1px solid var(--border-glass-hover) !important;
+      border-radius: var(--radius-md) !important;
+      box-shadow: var(--shadow-lg) !important;
+      padding: 0 !important;
+    }
+
+    .leaflet-popup-content {
+      margin: 1rem 1.25rem !important;
+      line-height: 1.4 !important;
+    }
+
+    .leaflet-popup-tip {
+      background: rgba(7, 21, 39, 0.95) !important;
+      border: 1px solid var(--border-glass-hover) !important;
+    }
+
+    .map-popup-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .popup-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      letter-spacing: 0.04em;
+    }
+
+    .popup-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .popup-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .popup-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: rgba(16, 41, 75, 0.6);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .popup-metric-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .m-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .m-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .popup-btn {
+      background: var(--color-cyan-500);
+      color: #030a16;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin-block-start: 0.4rem;
+      transition: background var(--transition-fast);
+    }
+
+    .popup-btn:hover {
+      background: var(--color-cyan-400);
+    }
+
+    .station-flag-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-glass);
+    }
+
+    .flag-green {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--color-safe-400);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .flag-yellow {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning-400);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .flag-red {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--color-danger-400);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    @media (max-width: 900px) {
+      .map-page-layout {
+        height: auto;
+        min-height: calc(100vh - var(--navbar-height));
+      }
+      #coastalMap {
+        height: 60vh;
+        min-height: 420px;
+      }
+      .map-controls-panel {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        padding: 1rem 1.5rem;
+      }
+      .map-station-drawer {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        border-radius: 0;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Global Header & Navbar -->
+  <header class="site-header">
+    <div class="container-wide navbar">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-link" aria-label="Mawja Home">
+        <div class="brand-icon-wrapper">
+          <img src="assets/images/mawja-logo.svg" alt="Mawja Wave Logo" class="brand-logo-img">
+        </div>
+        <div class="brand-title-group">
+          <span class="brand-name">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+          <span class="brand-badge" data-i18n="brand.tagline">Egyptian Coastal Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+        <a href="map.html" class="nav-link active" data-i18n="nav.map">Coastal Map</a>
+        <a href="dashboard.html" class="nav-link" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="safety.html" class="nav-link" data-i18n="nav.safety">Safety Guide</a>
+        <a href="emergency.html" class="nav-link" data-i18n="nav.emergency">Report Emergency</a>
+      </nav>
+
+      <!-- Actions & Language Switcher: EN | AR -->
+      <div class="nav-actions">
+        <!-- Auth Slot -->
+        <div class="nav-auth-slot"></div>
+
+        <!-- Professional Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang-switch="en" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-divider"></span>
+          <button type="button" class="lang-btn" data-lang-switch="ar" data-lang="ar" aria-pressed="false">AR</button>
+        </div>
+
+        <!-- Emergency Quick Action -->
+        <a href="emergency.html" class="btn-emergency-quick">
+          <svg class="sos-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span data-i18n="nav.emergencySos">SOS Emergency</span>
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button type="button" class="mobile-nav-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive Map Page Content -->
+  <main class="main-content map-page-layout">
+    
+    <!-- Floating Map Controls Panel -->
+    <div class="map-controls-panel">
+      <!-- Search Input -->
+      <div class="glass-card" style="padding: 0.85rem 1.15rem; background: rgba(7, 21, 39, 0.9);">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--color-cyan-400)">
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+          <input type="text" id="mapSearchInput" class="form-control" style="background: transparent; border: none; padding: 0.2rem 0; font-size: 0.92rem;" placeholder="Search coastal zone, beach, or city..." data-i18n-attr="placeholder:map.searchPlaceholder">
+        </div>
+      </div>
+
+      <!-- Risk Filters & Quick Jumps -->
+      <div class="glass-card" style="padding: 0.95rem 1.15rem; background: rgba(7, 21, 39, 0.9);">
+        <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-block-end: 0.5rem;" data-i18n="common.filter">Filter Hazard Level</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-end: 0.85rem;">
+          <button type="button" class="filter-pill active" data-risk-filter="all" data-i18n="map.filterAll">All Zones</button>
+          <button type="button" class="filter-pill" data-risk-filter="safe" data-i18n="map.filterSafe">Safe (Green)</button>
+          <button type="button" class="filter-pill" data-risk-filter="caution" data-i18n="map.filterCaution">Caution (Yellow)</button>
+          <button type="button" class="filter-pill" data-risk-filter="danger" data-i18n="map.filterHigh">High Risk (Red)</button>
+        </div>
+
+        <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-block-end: 0.5rem;" data-i18n="map.quickJump">Quick Jump</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+          <button type="button" class="btn btn-outline btn-sm" data-jump-region="alexandria" data-i18n="locations.alexandria">Alexandria</button>
+          <button type="button" class="btn btn-outline btn-sm" data-jump-region="northCoast" data-i18n="locations.alamein">Alamein</button>
+          <button type="button" class="btn btn-outline btn-sm" data-jump-region="redSea" data-i18n="locations.hurghada">Hurghada</button>
+          <button type="button" class="btn btn-outline btn-sm" data-jump-region="sinai" data-i18n="locations.sharm">Sharm</button>
+          <button type="button" class="btn btn-outline btn-sm" data-jump-region="matrouh" data-i18n="locations.matrouh">Matrouh</button>
+          <button type="button" class="btn btn-outline btn-sm" data-jump-region="portsaid" data-i18n="locations.portsaid">Port Said</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaflet Map Canvas -->
+    <div id="coastalMap" aria-label="Egyptian Coastlines Interactive Leaflet Map"></div>
+
+    <!-- Floating Station Telemetry Drawer -->
+    <aside id="stationDrawer" class="map-station-drawer" aria-label="Station Telemetry Drawer">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;" data-i18n="map.stationDetails">Station Telemetry</span>
+          <h3 id="stationName" style="font-size: 1.25rem; color: #ffffff; margin-block-start: 0.2rem;" data-i18n="locations.alexAgami">Alexandria — Agami (Al-Nakheel)</h3>
+        </div>
+        <span id="stationRiskBadge" class="badge badge-danger">HIGH RISK</span>
+      </div>
+
+      <!-- Beach Flag Indicator -->
+      <div>
+        <div style="font-size: 0.8rem; color: var(--text-secondary); margin-block-end: 0.4rem;" data-i18n="map.flagStatus">Beach Flag</div>
+        <div id="stationFlag" class="station-flag-indicator flag-red">
+          <span style="width: 14px; height: 14px; background: currentColor; border-radius: 2px;"></span>
+          <span>Red Flag (Hazard)</span>
+        </div>
+      </div>
+
+      <!-- Telemetry Parameters Grid -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+        <div style="background: rgba(16, 41, 75, 0.6); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+          <div style="font-size: 0.78rem; color: var(--text-secondary);" data-i18n="map.waveHeight">Wave Height</div>
+          <div id="stationWave" style="font-size: 1.4rem; font-weight: 800; color: #ffffff;">2.1 m</div>
+        </div>
+
+        <div style="background: rgba(16, 41, 75, 0.6); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+          <div style="font-size: 0.78rem; color: var(--text-secondary);" data-i18n="map.windSpeed">Wind Velocity</div>
+          <div id="stationWind" style="font-size: 1.4rem; font-weight: 800; color: #ffffff;">32 km/h</div>
+        </div>
+
+        <div style="background: rgba(16, 41, 75, 0.6); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+          <div style="font-size: 0.78rem; color: var(--text-secondary);" data-i18n="map.swellPeriod">Swell Period</div>
+          <div id="stationSwell" style="font-size: 1.4rem; font-weight: 800; color: #ffffff;">7.2 s</div>
+        </div>
+
+        <div style="background: rgba(16, 41, 75, 0.6); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+          <div style="font-size: 0.78rem; color: var(--text-secondary);" data-i18n="map.waterTemp">Water Temp</div>
+          <div id="stationTemp" style="font-size: 1.4rem; font-weight: 800; color: #ffffff;">22.4 °C</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display: flex; flex-direction: column; gap: 0.65rem; margin-block-start: auto;">
+        <a id="stationReportLink" href="emergency.html" class="btn btn-sos btn-block">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          <span data-i18n="map.reportIncidentHere">Report Hazard at this Zone</span>
+        </a>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Leaflet JS from CDN -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- App Scripts -->
+  <script src="js/translations-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mawja (موجة) — Egyptian Coastal Intelligence & Marine Safety</title>
+  <meta name="description" content="Next-generation coastal monitoring, AI rip current prediction, and real-time marine safety platform across the Mediterranean and Red Sea.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/rtl.css">
+
+  <link rel="icon" type="image/svg+xml" href="assets/images/mawja-logo.svg">
+</head>
+<body>
+
+  <!-- Live Coastal Telemetry Ticker -->
+  <aside class="telemetry-ticker" aria-label="Live Telemetry Ticker">
+    <div class="ticker-label">
+      <span class="ticker-indicator safe"></span>
+      <span data-i18n="hero.tickerLabel">LIVE COASTAL TELEMETRY</span>
+    </div>
+    <div class="ticker-content">
+      <span class="ticker-item"><span class="ticker-indicator safe"></span> <span data-i18n="hero.tickerAlexandria">Alexandria: Wave 1.2m â€¢ Mild Chop â€¢ Safe</span></span>
+      <span class="ticker-item"><span class="ticker-indicator caution"></span> <span data-i18n="hero.tickerNorthCoast">North Coast (Alamein): Wave 1.8m â€¢ Moderate Swell â€¢ Caution</span></span>
+      <span class="ticker-item"><span class="ticker-indicator safe"></span> <span data-i18n="hero.tickerHurghada">Hurghada: Wave 0.6m â€¢ Calm Water â€¢ Safe</span></span>
+      <span class="ticker-item"><span class="ticker-indicator safe"></span> <span data-i18n="hero.tickerSharm">Sharm El-Sheikh: Wave 0.5m â€¢ Reefs Clear â€¢ Safe</span></span>
+      <span class="ticker-item"><span class="ticker-indicator caution"></span> <span data-i18n="hero.tickerPortSaid">Port Said: Wave 1.4m â€¢ Moderate Rip Risk â€¢ Caution</span></span>
+    </div>
+  </aside>
+
+  <!-- Global Header & Navbar -->
+  <header class="site-header">
+    <div class="container-wide navbar">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-link" aria-label="Mawja Home">
+        <div class="brand-icon-wrapper">
+          <img src="assets/images/mawja-logo.svg" alt="Mawja Wave Logo" class="brand-logo-img">
+        </div>
+        <div class="brand-title-group">
+          <span class="brand-name">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">Ù…ÙˆØ¬Ø©</span>
+          </span>
+          <span class="brand-badge" data-i18n="brand.tagline">Egyptian Coastal Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link active" data-i18n="nav.home">Home</a>
+        <a href="map.html" class="nav-link" data-i18n="nav.map">Coastal Map</a>
+        <a href="dashboard.html" class="nav-link" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="safety.html" class="nav-link" data-i18n="nav.safety">Safety Guide</a>
+        <a href="emergency.html" class="nav-link" data-i18n="nav.emergency">Report Emergency</a>
+      </nav>
+
+      <!-- Actions & Language Switcher: EN | AR -->
+      <div class="nav-actions">
+        <!-- Auth Slot (Renders Sign In or Logged In Role Badge) -->
+        <div class="nav-auth-slot"></div>
+
+        <!-- Professional Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang-switch="en" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-divider"></span>
+          <button type="button" class="lang-btn" data-lang-switch="ar" data-lang="ar" aria-pressed="false">AR</button>
+        </div>
+
+        <!-- Emergency Quick SOS Action -->
+        <a href="emergency.html" class="btn-emergency-quick" title="Report Immediate Emergency">
+          <svg class="sos-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span data-i18n="nav.emergencySos">SOS Emergency</span>
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button type="button" class="mobile-nav-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Hero Section with Realistic Ocean Background & Waves -->
+    <section class="hero-section ocean-home-hero">
+      <div class="container" style="position: relative; z-index: 5;">
+        <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 3.5rem; align-items: center;" class="hero-grid">
+          
+          <!-- Hero Copy -->
+          <div>
+            <div class="hero-badge-anim" style="margin-block-end: 1.25rem;">
+              <span class="badge badge-cyan" style="font-size: 0.82rem; padding: 0.4rem 0.95rem;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+                <span data-i18n="hero.badge">Real-Time Coastal Watch Egypt</span>
+              </span>
+            </div>
+
+            <h1 class="hero-title-anim" style="font-size: clamp(2.2rem, 4vw, 3.4rem); margin-block-end: 1.25rem; font-weight: 800; text-shadow: 0 2px 18px rgba(0,0,0,0.85), 0 1px 4px rgba(0,0,0,0.9);">
+              <span data-i18n="hero.title">Intelligent Coastal Safety & Ocean Monitoring</span>
+            </h1>
+
+            <p class="hero-subtitle-anim" style="font-size: 1.15rem; line-height: 1.7; margin-block-end: 2.25rem; max-width: 600px; text-shadow: 0 1px 10px rgba(0,0,0,0.75), 0 1px 3px rgba(0,0,0,0.9);">
+              <span data-i18n="hero.subtitle">Protecting Egyptian shorelines from Alexandria to Hurghada with real-time wave telemetry, AI rip current forecasting, and instant marine emergency dispatch.</span>
+            </p>
+
+            <div class="hero-cta-anim" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+              <a href="map.html" class="btn btn-primary btn-lg interactive-hover-lift">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+                <span data-i18n="hero.ctaExplore">Explore Coastal Map</span>
+              </a>
+
+              <a href="emergency.html" class="btn btn-sos btn-lg interactive-hover-lift">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                <span data-i18n="hero.ctaEmergency">Report Emergency</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Visual: Real-time Telemetry Floating Card -->
+          <div class="hero-floating-element" style="position: relative;">
+            <div class="glass-card" style="padding: 2.25rem; border-color: rgba(34, 211, 238, 0.3); background: rgba(8, 26, 48, 0.85); box-shadow: 0 20px 45px rgba(2, 6, 23, 0.8), 0 0 35px rgba(6, 182, 212, 0.2);">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-block-end: 1.5rem; border-block-end: 1px solid var(--border-glass); padding-block-end: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <span class="ticker-indicator safe" style="width: 10px; height: 10px;"></span>
+                  <div>
+                    <h3 style="font-size: 1.1rem; color: #fff;" data-i18n="locations.alexBuoyName">Alexandria Corniche Buoy</h3>
+                    <small style="color: var(--text-muted);" data-i18n="locations.alexBuoySector">Station #ST-ALX-01 â€¢ Sector Sidi Bishr</small>
+                  </div>
+                </div>
+                <span class="badge badge-safe">SAFE</span>
+              </div>
+
+              <!-- Metrics Grid -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-block-end: 1.5rem;">
+                <div style="background: rgba(16, 41, 75, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                  <div style="font-size: 0.8rem; color: var(--text-secondary); margin-block-end: 0.25rem;" data-i18n="map.waveHeight">Wave Height</div>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: #fff;"><span class="num-ltr">1.2</span> <small style="font-size: 0.9rem; color: var(--color-cyan-400);">m</small></div>
+                </div>
+
+                <div style="background: rgba(16, 41, 75, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                  <div style="font-size: 0.8rem; color: var(--text-secondary); margin-block-end: 0.25rem;" data-i18n="map.windSpeed">Wind Velocity</div>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: #fff;"><span class="num-ltr">21</span> <small style="font-size: 0.9rem; color: var(--color-cyan-400);">km/h</small></div>
+                </div>
+
+                <div style="background: rgba(16, 41, 75, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                  <div style="font-size: 0.8rem; color: var(--text-secondary); margin-block-end: 0.25rem;" data-i18n="map.waterTemp">Water Temp</div>
+                  <div style="font-size: 1.6rem; font-weight: 800; color: #fff;"><span class="num-ltr">23.1</span> <small style="font-size: 0.9rem; color: var(--color-cyan-400);">Â°C</small></div>
+                </div>
+
+                <div style="background: rgba(16, 41, 75, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass);">
+                  <div style="font-size: 0.8rem; color: var(--text-secondary); margin-block-end: 0.25rem;" data-i18n="map.flagStatus">Beach Flag</div>
+                  <div style="font-size: 1.1rem; font-weight: 700; color: var(--color-safe-400); display: flex; align-items: center; gap: 0.4rem;">
+                    <span style="width: 12px; height: 12px; background: var(--color-safe-400); border-radius: 2px;"></span>
+                    <span data-i18n="locations.calmSafeLabel">Green Flag (Calm & Safe)</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mini Status Indicator -->
+              <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted);">
+                <span data-i18n="dashboard.systemHealthy">All telemetry feeds operational</span>
+                <span class="num-ltr">Updated 10s ago</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Performance Metrics Section -->
+    <section class="kpi-section" style="padding-block: 2rem;">
+      <div class="container">
+        <div class="kpi-grid">
+          
+          <div class="kpi-card reveal">
+            <div class="kpi-header">
+              <span class="kpi-title" data-i18n="kpi.coastlineMonitored">Coastline Monitored</span>
+              <div class="kpi-icon-wrapper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value"><span class="stat-counter" data-counter-target="2450">2450</span> <small style="font-size: 1.1rem; color: var(--color-cyan-400);" class="num-ltr">km</small></div>
+            <div class="kpi-trend" data-i18n="regions.title">Comprehensive Egyptian Coverage</div>
+          </div>
+
+          <div class="kpi-card reveal reveal-delay-1">
+            <div class="kpi-header">
+              <span class="kpi-title" data-i18n="kpi.activeBuoys">Active Buoy Stations</span>
+              <div class="kpi-icon-wrapper">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value"><span class="stat-counter" data-counter-target="54">54</span></div>
+            <div class="kpi-trend">
+              <span class="ticker-indicator safe"></span>
+              <span data-i18n="common.online">System Online</span>
+            </div>
+          </div>
+
+          <div class="kpi-card reveal reveal-delay-2">
+            <div class="kpi-header">
+              <span class="kpi-title" data-i18n="kpi.earlyWarningRate">Early Warning Accuracy</span>
+              <div class="kpi-icon-wrapper safe">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value"><span class="stat-counter" data-counter-target="99.4">99.4</span>%</div>
+            <div class="kpi-trend" data-i18n="features.f1Title">AI Rip Current Prediction</div>
+          </div>
+
+          <div class="kpi-card reveal reveal-delay-3">
+            <div class="kpi-header">
+              <span class="kpi-title" data-i18n="kpi.avgResponseTime">Avg. Rescue Dispatch</span>
+              <div class="kpi-icon-wrapper danger">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+              </div>
+            </div>
+            <div class="kpi-value"><span class="stat-counter" data-counter-target="3.8">3.8</span> <small style="font-size: 1.1rem; color: var(--color-danger-400);">min</small></div>
+            <div class="kpi-trend" style="color: var(--color-danger-400);" data-i18n="features.f4Title">Rapid SOS Dispatch</div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Platform Capabilities / Features -->
+    <section class="features-section" style="padding-block: 4.5rem;">
+      <div class="container">
+        <div style="text-align: center; max-width: 680px; margin-inline: auto; margin-block-end: 3rem;" class="reveal">
+          <span class="badge badge-cyan" data-i18n="features.tag">Platform Capabilities</span>
+          <h2 style="font-size: 2.2rem; margin-block: 1rem;" data-i18n="features.title">Precision Technology for Coastline Defense</h2>
+          <p style="font-size: 1.05rem;" data-i18n="features.desc">Built for Egyptian maritime authorities, beachfronts, swimmers, and marine operators.</p>
+        </div>
+
+        <div class="features-grid">
+          
+          <div class="glass-card feature-card reveal">
+            <div class="feature-icon-badge">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f1Title">AI Rip Current Detection</h3>
+            <p class="feature-desc" data-i18n="features.f1Desc">Advanced hydrodynamic modeling identifies dangerous rip channels and undertow zones minutes before visible surface formation.</p>
+          </div>
+
+          <div class="glass-card feature-card reveal reveal-delay-1">
+            <div class="feature-icon-badge">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f2Title">Real-Time Buoy Telemetry</h3>
+            <p class="feature-desc" data-i18n="features.f2Desc">Solar-powered offshore sensor stations broadcast wave height, water temperature, wind velocity, and tidal dynamics every 60 seconds.</p>
+          </div>
+
+          <div class="glass-card feature-card reveal reveal-delay-2">
+            <div class="feature-icon-badge">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f3Title">Smart Beach Flag System</h3>
+            <p class="feature-desc" data-i18n="features.f3Desc">Automated synchronization with municipal lifeguard towers dynamically displays verified green, yellow, red, and double red flags.</p>
+          </div>
+
+          <div class="glass-card feature-card reveal reveal-delay-3">
+            <div class="feature-icon-badge" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: var(--color-danger-400);">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+              </svg>
+            </div>
+            <h3 class="feature-title" data-i18n="features.f4Title">Rapid SOS Marine Dispatch</h3>
+            <p class="feature-desc" data-i18n="features.f4Desc">Direct GPS telemetry linkage to Egyptian Coast Guard, local rescue jet-skis, and medical emergency responders.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Egyptian Coastal Regions Coverage -->
+    <section class="regions-section" style="padding-block: 4rem; background: rgba(7, 21, 39, 0.5);">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-block-end: 2.5rem; flex-wrap: wrap; gap: 1rem;" class="reveal">
+          <div>
+            <span class="badge badge-cyan" data-i18n="regions.tag">Monitored Zones</span>
+            <h2 style="font-size: 2rem; margin-block-start: 0.5rem;" data-i18n="regions.title">Egypt Coastal Regions Coverage</h2>
+          </div>
+          <a href="map.html" class="btn btn-outline" data-i18n="map.title">View on Interactive Map &rarr;</a>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem;">
+          
+          <div class="glass-card interactive-hover-lift reveal">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 1rem;">
+              <h4 style="font-size: 1.15rem;" data-i18n="regions.alexandria">Alexandria & Abu Qir</h4>
+              <span class="badge badge-caution">CAUTION</span>
+            </div>
+            <p style="font-size: 0.9rem; margin-block-end: 1rem;" data-i18n="regions.alexandriaDesc">Historic Mediterranean coast with dynamic wave breaks and rocky reefs.</p>
+            <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+              <span><span data-i18n="map.waveHeight">Wave</span>: 1.2 - 2.1m</span>
+              <span>12 <span data-i18n="locations.buoysLabel">Buoy Stations</span></span>
+            </div>
+          </div>
+
+          <div class="glass-card interactive-hover-lift reveal reveal-delay-1">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 1rem;">
+              <h4 style="font-size: 1.15rem;" data-i18n="regions.northCoast">North Coast & Alamein</h4>
+              <span class="badge badge-caution" data-i18n="common.caution">CAUTION</span>
+            </div>
+            <p style="font-size: 0.9rem; margin-block-end: 1rem;" data-i18n="regions.northCoastDesc">Vibrant resort coast with seasonal swells and open sandy seabed currents.</p>
+            <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+              <span><span data-i18n="map.waveHeight">Wave</span>: 1.6 - 1.9m</span>
+              <span>16 <span data-i18n="locations.buoysLabel">Buoy Stations</span></span>
+            </div>
+          </div>
+
+          <div class="glass-card interactive-hover-lift reveal reveal-delay-2">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 1rem;">
+              <h4 style="font-size: 1.15rem;" data-i18n="regions.redSea">Hurghada & Gouna</h4>
+              <span class="badge badge-safe" data-i18n="common.safe">SAFE</span>
+            </div>
+            <p style="font-size: 0.9rem; margin-block-end: 1rem;" data-i18n="regions.redSeaDesc">Crystal waters, coral barrier protection, and world-class kite & dive waters.</p>
+            <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+              <span><span data-i18n="map.waveHeight">Wave</span>: 0.5 - 0.7m</span>
+              <span>14 <span data-i18n="locations.buoysLabel">Buoy Stations</span></span>
+            </div>
+          </div>
+
+          <div class="glass-card interactive-hover-lift reveal reveal-delay-3">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-block-end: 1rem;">
+              <h4 style="font-size: 1.15rem;" data-i18n="regions.sinai">Sharm El-Sheikh & Dahab</h4>
+              <span class="badge badge-safe" data-i18n="common.safe">SAFE</span>
+            </div>
+            <p style="font-size: 0.9rem; margin-block-end: 1rem;" data-i18n="regions.sinaiDesc">Deep underwater drops, gulf breezes, and rich marine biodiversity.</p>
+            <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+              <span><span data-i18n="map.waveHeight">Wave</span>: 0.4 - 0.6m</span>
+              <span>12 <span data-i18n="locations.buoysLabel">Buoy Stations</span></span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Emergency Response Banner Callout -->
+    <section class="container" style="padding-block: 4rem;">
+      <div class="glass-card reveal" style="border-color: rgba(239, 68, 68, 0.4); background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(11, 30, 56, 0.85) 100%);">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2rem;">
+          <div style="max-width: 650px;">
+            <div style="display: flex; align-items: center; gap: 0.6rem; margin-block-end: 0.75rem;">
+              <span class="ticker-indicator danger" style="width: 10px; height: 10px; animation: pulseBeacon 1.5s infinite;"></span>
+              <span class="badge badge-danger" data-i18n="emergency.bannerTitle">URGENT MARINE EMERGENCY RESPONSE</span>
+            </div>
+            <h3 style="font-size: 1.6rem; margin-block-end: 0.75rem;" data-i18n="emergency.pageTitle">Report Coastal Emergency or Swimmer in Distress</h3>
+            <p data-i18n="emergency.bannerText">In life-threatening situations, dial 114 immediately for Egyptian Coast Guard or 123 for Ambulance.</p>
+          </div>
+          <div>
+            <a href="emergency.html" class="btn btn-sos btn-lg interactive-hover-lift">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              <span data-i18n="emergency.submitBtn">TRANSMIT SOS REPORT</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-link" style="margin-block-end: 0.5rem;">
+          <div class="brand-icon-wrapper" style="width: 36px; height: 36px;">
+            <svg class="brand-icon" viewBox="0 0 24 24" style="width: 20px; height: 20px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93z"/></svg>
+          </div>
+          <span class="brand-name" style="font-size: 1.25rem;">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">Ù…ÙˆØ¬Ø©</span>
+          </span>
+        </div>
+        <p data-i18n="footer.about">Mawja (Ù…ÙˆØ¬Ø©) is an integrated coastal intelligence platform dedicated to safeguarding Egyptian beaches and maritime waters through real-time ocean telemetry, AI hazard prediction, and rapid emergency coordination.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.quickLinks">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="map.html" data-i18n="nav.map">Coastal Map</a></li>
+          <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+          <li><a href="safety.html" data-i18n="nav.safety">Safety Guide</a></li>
+          <li><a href="emergency.html" data-i18n="nav.emergency">Report Emergency</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.emergencyHotlines">Emergency Marine Hotlines</h4>
+        <div class="hotline-cards">
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineCoastGuard">Egyptian Coast Guard</span>
+            <span class="hotline-num">114</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineAmbulance">Ambulance Services</span>
+            <span class="hotline-num">123</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlinePolice">Tourist & Coastal Police</span>
+            <span class="hotline-num">122</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <div data-i18n="footer.copyright">Â© 2026 Mawja Coastal Intelligence System. All rights reserved. Built for Egypt.</div>
+      <div style="display: flex; gap: 1.5rem;">
+        <a href="safety.html" data-i18n="nav.safety">Safety Protocols</a>
+        <a href="emergency.html" data-i18n="nav.emergencySos">SOS System</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/translations-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
+
+
+

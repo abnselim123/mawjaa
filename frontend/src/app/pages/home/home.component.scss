@@ -1,0 +1,378 @@
+:host {
+  display: block;
+}
+
+/* 1. Hero Grid */
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 3.5rem;
+  align-items: center;
+
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+}
+
+.hero-badge-wrap {
+  margin-bottom: 1.25rem;
+}
+
+.hero-headline {
+  font-size: clamp(2.2rem, 4vw, 3.3rem);
+  font-weight: 800;
+  margin-bottom: 1.25rem;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0, 0, 0, 0.9);
+  line-height: 1.25;
+  color: #fff;
+}
+
+.hero-lead {
+  font-size: 1.12rem;
+  line-height: 1.75;
+  margin-bottom: 2.25rem;
+  max-width: 620px;
+  color: #cbd5e1;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
+}
+
+.hero-cta-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.btn-login-hero {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  color: #22d3ee !important;
+  font-weight: 700;
+
+  &:hover {
+    background: #22d3ee;
+    color: #020617 !important;
+    box-shadow: 0 4px 20px rgba(34, 211, 238, 0.4);
+    transform: translateY(-2px);
+  }
+}
+
+.telemetry-hero-card {
+  padding: 1.75rem 2rem;
+  border-color: rgba(34, 211, 238, 0.3);
+  background: rgba(8, 26, 48, 0.92);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+
+  .telemetry-card-top {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #22d3ee;
+    margin-bottom: 1.25rem;
+  }
+
+  .telemetry-rows-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .telemetry-row-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.85rem;
+      background: rgba(16, 41, 75, 0.4);
+      border-radius: 8px;
+      border: 1px solid rgba(34, 211, 238, 0.08);
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: rgba(34, 211, 238, 0.06);
+        border-color: rgba(34, 211, 238, 0.2);
+      }
+
+      .item-loc {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #fff;
+      }
+
+      .item-stats {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+
+        .wave-val {
+          font-size: 0.82rem;
+          color: #94a3b8;
+          font-weight: 600;
+        }
+
+        .dot-indicator {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+        }
+      }
+    }
+  }
+}
+
+/* Section Header Shared */
+.section-header-center {
+  text-align: center;
+  margin-bottom: 3rem;
+
+  .section-tag {
+    display: inline-block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #22d3ee;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-desc {
+    font-size: 0.95rem;
+    color: #94a3b8;
+    max-width: 680px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+}
+
+/* 2. Section About */
+.section-about {
+  padding: 5rem 0;
+  background: rgba(2, 8, 22, 0.6);
+
+  .about-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+
+    @media (max-width: 992px) {
+      grid-template-columns: 1fr;
+    }
+
+    .pillar-card {
+      padding: 2.25rem 2rem;
+      border-radius: 1rem;
+      text-align: start;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+
+      &:hover {
+        transform: translateY(-4px);
+        border-color: rgba(34, 211, 238, 0.35);
+      }
+
+      .pillar-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1.25rem;
+        line-height: 1;
+      }
+
+      .pillar-title {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.75rem;
+      }
+
+      .pillar-desc {
+        font-size: 0.9rem;
+        color: #94a3b8;
+        line-height: 1.7;
+        margin: 0;
+      }
+    }
+  }
+}
+
+/* 3. Section How It Works */
+.section-how {
+  padding: 5rem 0;
+
+  .how-steps-grid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+
+    @media (max-width: 992px) {
+      flex-direction: column;
+    }
+
+    .how-step-card {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 1rem;
+      padding: 2rem;
+      position: relative;
+      transition: all 0.2s ease;
+
+      &:hover {
+        transform: translateY(-3px);
+      }
+
+      &.highlight-step {
+        border-color: rgba(34, 211, 238, 0.4);
+        background: linear-gradient(135deg, rgba(6, 182, 212, 0.1), rgba(15, 23, 42, 0.8));
+      }
+
+      .step-num {
+        font-size: 2rem;
+        font-weight: 900;
+        color: #22d3ee;
+        margin-bottom: 0.75rem;
+        line-height: 1;
+      }
+
+      .step-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 0.5rem;
+      }
+
+      .step-desc {
+        font-size: 0.88rem;
+        color: #94a3b8;
+        line-height: 1.65;
+        margin: 0;
+      }
+    }
+
+    .step-arrow-divider {
+      font-size: 1.5rem;
+      color: rgba(34, 211, 238, 0.5);
+      font-weight: 800;
+
+      @media (max-width: 992px) {
+        transform: rotate(90deg);
+      }
+    }
+  }
+}
+
+/* 4. KPI Section */
+.section-kpis {
+  padding: 4rem 0;
+  background: rgba(5, 15, 35, 0.6);
+}
+
+/* 5. Features Section */
+.section-features {
+  padding: 5rem 0;
+
+  .feature-item-card {
+    padding: 2rem;
+
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .feature-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-desc {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin: 0;
+    }
+  }
+}
+
+/* 6. Regions Section */
+.section-regions {
+  padding: 5rem 0;
+  background: rgba(5, 15, 35, 0.4);
+
+  .region-item-card {
+    text-align: center;
+    padding: 2rem 1.5rem;
+
+    .region-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .region-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.4rem;
+    }
+
+    .region-desc {
+      font-size: 0.83rem;
+      color: #94a3b8;
+      line-height: 1.55;
+      margin: 0;
+    }
+  }
+}
+
+/* 7. CTA Banner */
+.section-cta-banner {
+  padding: 4rem 0 6rem;
+
+  .cta-banner-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding: 3rem;
+    border-radius: 1.5rem;
+    border-color: rgba(34, 211, 238, 0.35);
+    background: linear-gradient(135deg, rgba(8, 26, 55, 0.95), rgba(15, 23, 42, 0.9));
+
+    .cta-content {
+      flex: 1;
+      min-width: 280px;
+
+      h2 {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #fff;
+        margin-bottom: 0.6rem;
+      }
+
+      p {
+        font-size: 0.95rem;
+        color: #cbd5e1;
+        line-height: 1.7;
+        margin: 0;
+      }
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+  }
+}

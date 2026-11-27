@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "levels": [
+    { "level": "green", "min": 0, "max": 29 },
+    { "level": "yellow", "min": 30, "max": 54 },
+    { "level": "orange", "min": 55, "max": 74 },
+    { "level": "red", "min": 75, "max": 100 }
+  ],
+  "missing": {
+    "unknownAt": 5,
+    "confidenceFloor": 0,
+    "confidenceFactorCount": 8
+  },
+  "daylight": {
+    "startHour": 6,
+    "endHour": 18
+  },
+  "alerting": {
+    "cooldownMinutes": 60,
+    "hysteresisCycles": 2
+  },
+  "factors": {
+    "waveHeight": {
+      "max": 25,
+      "bands": [
+        { "below": 0.5, "points": 0 },
+        { "below": 1, "points": 4 },
+        { "below": 1.5, "points": 9 },
+        { "below": 2, "points": 15 },
+        { "below": 2.5, "points": 20 },
+        { "below": 3.5, "points": 23 },
+        { "points": 25 }
+      ],
+      "criticalAt": 3.5,
+      "criticalFloor": "red"
+    },
+    "waveSteepness": {
+      "max": 10,
+      "bands": [
+        { "below": 0.015, "points": 0 },
+        { "below": 0.025, "points": 3 },
+        { "below": 0.04, "points": 6 },
+        { "points": 10 }
+      ]
+    },
+    "wind": {
+      "max": 15,
+      "bands": [
+        { "below": 15, "points": 0 },
+        { "below": 25, "points": 4 },
+        { "below": 35, "points": 8 },
+        { "below": 50, "points": 12 },
+        { "points": 15 }
+      ],
+      "offshoreFactor": 1.35,
+      "offshoreFlagAt": 20,
+      "onshoreAngleDeg": 60,
+      "offshoreAngleDeg": 60
+    },
+    "current": {
+      "max": 12,
+      "bands": [
+        { "below": 0.2, "points": 0 },
+        { "below": 0.5, "points": 3 },
+        { "below": 0.8, "points": 6 },
+        { "below": 1.2, "points": 9 },
+        { "points": 12 }
+      ]
+    },
+    "swell": {
+      "max": 12,
+      "bands": [
+        { "below": 0.5, "points": 0 },
+        { "below": 1, "points": 3 },
+        { "below": 1.5, "points": 6 },
+        { "below": 2.5, "points": 9 },
+        { "points": 12 }
+      ],
+      "periodLongSeconds": 10,
+      "longPeriodMultiplier": 1.15
+    },
+    "visibility": {
+      "max": 6,
+      "bands": [
+        { "atLeast": 10000, "points": 0 },
+        { "atLeast": 5000, "points": 2 },
+        { "atLeast": 1000, "points": 4 },
+        { "points": 6 }
+      ]
+    },
+    "storm": {
+      "max": 12,
+      "thunderstormCodes": [95, 96, 99],
+      "stormCodes": [65, 66, 67, 82, 86],
+      "thunderstormFloor": "red",
+      "stormFloor": "orange"
+    },
+    "heatUv": {
+      "max": 8,
+      "uvBands": [
+        { "below": 3, "points": 0 },
+        { "below": 6, "points": 2 },
+        { "below": 8, "points": 4 },
+        { "below": 11, "points": 6 },
+        { "points": 8 }
+      ],
+      "heatBands": [
+        { "below": 30, "points": 0 },
+        { "below": 35, "points": 2 },
+        { "below": 40, "points": 4 },
+        { "points": 6 }
+      ]
+    }
+  },
+  "modifiers": {
+    "noLifeguard": 8,
+    "afterLifeguardHours": 8,
+    "afterDark": 8
+  },
+  "ripCurrent": {
+    "onshoreAngleDeg": 60,
+    "minimumWaveHeight": 0.8,
+    "minimumWavePeriod": 6,
+    "minimumCurrentVelocity": 0.4,
+    "minimumWindSpeed": 15,
+    "minimumSignals": 2
+  }
+}

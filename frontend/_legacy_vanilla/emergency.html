@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency SOS — Mawja (موجة)</title>
+
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/rtl.css">
+
+  <style>
+    .emergency-hero-banner {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.95) 0%, rgba(153, 27, 27, 0.95) 100%);
+      border-block-end: 2px solid rgba(255, 255, 255, 0.2);
+      padding: 1.25rem 0;
+      color: #ffffff;
+      box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+    }
+
+    .incident-type-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-block-start: 0.5rem;
+    }
+
+    .incident-type-card {
+      background: rgba(16, 41, 75, 0.6);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      user-select: none;
+    }
+
+    .incident-type-card:hover {
+      background: rgba(34, 211, 238, 0.08);
+      border-color: var(--color-cyan-400);
+      transform: translateY(-2px);
+    }
+
+    .incident-type-card.selected {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--color-danger-500);
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+    }
+
+    .incident-type-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-cyan-300);
+    }
+
+    .incident-type-card.selected .incident-type-icon {
+      background: var(--color-danger-500);
+      color: #ffffff;
+    }
+
+    .urgency-radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .urgency-radio-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      background: rgba(16, 41, 75, 0.5);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .urgency-radio-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .urgency-radio-card input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--color-danger-500);
+      cursor: pointer;
+    }
+
+    /* Active Dispatch Timeline */
+    .sos-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      position: relative;
+      padding-inline-start: 2rem;
+      margin-block: 1.5rem;
+    }
+
+    .sos-timeline::before {
+      content: '';
+      position: absolute;
+      inset-block: 0.5rem;
+      inset-inline-start: 11px;
+      width: 2px;
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .sos-timeline-step {
+      position: relative;
+      opacity: 0.4;
+      transition: opacity var(--transition-normal);
+    }
+
+    .sos-timeline-step.step-active {
+      opacity: 1;
+    }
+
+    .sos-timeline-step::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: -2rem;
+      inset-block-start: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--color-navy-900);
+      border: 2px solid var(--color-cyan-400);
+      transition: all var(--transition-fast);
+    }
+
+    .sos-timeline-step.step-active::before {
+      background: var(--color-safe-400);
+      border-color: var(--color-safe-400);
+      box-shadow: 0 0 10px var(--color-safe-400);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Urgent Hotlines Top Banner -->
+  <div class="emergency-hero-banner" role="alert">
+    <div class="container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="animation: pulseBeacon 1.4s infinite ease-in-out;">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+        </svg>
+        <div>
+          <strong data-i18n="emergency.bannerTitle">URGENT MARINE EMERGENCY RESPONSE</strong>
+          <div style="font-size: 0.88rem; opacity: 0.95;" data-i18n="emergency.bannerText">In life-threatening situations, dial 114 immediately for Egyptian Coast Guard or 123 for Ambulance.</div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem;">
+        <a href="tel:114" class="btn btn-sm" style="background:#fff; color:#b91c1c; font-weight:800;">
+          Coast Guard: 114
+        </a>
+        <a href="tel:123" class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff; font-weight:800;">
+          Ambulance: 123
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Header & Navbar -->
+  <header class="site-header">
+    <div class="container-wide navbar">
+      <!-- Brand Logo -->
+      <a href="index.html" class="brand-link" aria-label="Mawja Home">
+        <div class="brand-icon-wrapper">
+          <img src="assets/images/mawja-logo.svg" alt="Mawja Wave Logo" class="brand-logo-img">
+        </div>
+        <div class="brand-title-group">
+          <span class="brand-name">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+          <span class="brand-badge" data-i18n="brand.tagline">Egyptian Coastal Intelligence</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-menu" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+        <a href="map.html" class="nav-link" data-i18n="nav.map">Coastal Map</a>
+        <a href="dashboard.html" class="nav-link" data-i18n="nav.dashboard">Dashboard</a>
+        <a href="safety.html" class="nav-link" data-i18n="nav.safety">Safety Guide</a>
+        <a href="emergency.html" class="nav-link active" data-i18n="nav.emergency">Report Emergency</a>
+      </nav>
+
+      <!-- Actions & Language Switcher: EN | AR -->
+      <div class="nav-actions">
+        <!-- Auth Slot -->
+        <div class="nav-auth-slot"></div>
+
+        <!-- Professional Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language Selector">
+          <button type="button" class="lang-btn active" data-lang-switch="en" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-divider"></span>
+          <button type="button" class="lang-btn" data-lang-switch="ar" data-lang="ar" aria-pressed="false">AR</button>
+        </div>
+
+        <!-- Emergency Quick SOS Action -->
+        <a href="emergency.html" class="btn-emergency-quick">
+          <svg class="sos-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span data-i18n="nav.emergencySos">SOS Emergency</span>
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button type="button" class="mobile-nav-toggle" aria-label="Toggle Navigation" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" style="padding-block: 3.5rem;">
+    <div class="container" style="max-width: 860px;">
+      
+      <!-- Page Header -->
+      <div style="text-align: center; margin-block-end: 2.5rem;" class="reveal">
+        <span class="badge badge-danger" style="font-size: 0.85rem; padding: 0.4rem 1rem;" data-i18n="nav.emergencySos">SOS Emergency</span>
+        <h1 style="font-size: 2.2rem; margin-block: 0.75rem;" data-i18n="emergency.pageTitle">Report Coastal Emergency or Swimmer in Distress</h1>
+        <p style="font-size: 1.05rem;" data-i18n="emergency.pageSubtitle">Submit instant telemetry and distress coordinates to the closest Egyptian coastal response unit.</p>
+      </div>
+
+      <!-- Main Emergency Reporting Form -->
+      <form id="emergencyReportForm" class="glass-card reveal" style="padding: 2.25rem; border-color: rgba(239, 68, 68, 0.35);">
+        
+        <!-- Step 1: Incident Classification -->
+        <div id="incidentTypeGroup" class="form-group" style="margin-block-end: 2rem;">
+          <label class="form-label" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;" data-i18n="emergency.step1">1. Incident Classification</label>
+          <div class="incident-type-grid">
+            
+            <div class="incident-type-card" data-type="drowning">
+              <div class="incident-type-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 7h-6v13h-2v-6h-2v6H9V9H3V7h18v2z"/></svg>
+              </div>
+              <strong style="font-size: 0.9rem;" data-i18n="emergency.typeDrowning">Swimmer in Distress / Possible Drowning</strong>
+            </div>
+
+            <div class="incident-type-card" data-type="ripCurrent">
+              <div class="incident-type-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+              </div>
+              <strong style="font-size: 0.9rem;" data-i18n="emergency.typeRipCurrent">Swimmers Trapped in Rip Current</strong>
+            </div>
+
+            <div class="incident-type-card" data-type="vessel">
+              <div class="incident-type-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM3.95 19H4c1.6 0 3.02-.88 4-2 .98 1.12 2.4 2 4 2s3.02-.88 4-2c.98 1.12 2.4 2 4 2h.05l1.89-6.68c.08-.26.06-.54-.06-.78s-.34-.42-.6-.46L20 13l-1.63-4.07C18.09 8.37 17.56 8 16.96 8H7.04c-.6 0-1.13.37-1.41.93L4 13l-1.28.18c-.26.04-.48.22-.6.46s-.14.52-.06.78L3.95 19z"/></svg>
+              </div>
+              <strong style="font-size: 0.9rem;" data-i18n="emergency.typeVessel">Capsized Boat / Jet-ski Collision</strong>
+            </div>
+
+            <div class="incident-type-card" data-type="marineLife">
+              <div class="incident-type-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
+              </div>
+              <strong style="font-size: 0.9rem;" data-i18n="emergency.typeMarineLife">Dangerous Marine Hazard / Jellyfish Swarm</strong>
+            </div>
+
+          </div>
+          <div class="form-error-feedback" data-i18n="emergency.errSelectType">Please select an incident classification.</div>
+        </div>
+
+        <!-- Step 2: Coastal Location & Coordinates -->
+        <div id="locationGroup" class="form-group" style="margin-block-end: 2rem;">
+          <label class="form-label" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;" data-i18n="emergency.step2">2. Exact Coastal Location</label>
+          
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-block-end: 0.75rem;">
+            <select id="coastalLocationSelect" class="form-control" style="flex: 1; min-width: 250px;">
+              <option value="" data-i18n="emergency.locationSelect">Select coastal location...</option>
+              <option value="Alexandria — Agami (Al-Nakheel)" data-i18n="locations.alexAgami">Alexandria — Agami (Al-Nakheel)</option>
+              <option value="Alexandria — Sidi Bishr" data-i18n="locations.alexSidiBishr">Alexandria — Sidi Bishr</option>
+              <option value="Alexandria — San Stefano" data-i18n="locations.alexSanStefano">Alexandria — San Stefano</option>
+              <option value="North Coast — New Alamein" data-i18n="locations.northAlamein">North Coast — New Alamein</option>
+              <option value="North Coast — Marina 4 & 5" data-i18n="locations.northMarina">North Coast — Marina 4 & 5</option>
+              <option value="Marsa Matrouh — Rommel Beach" data-i18n="locations.matrouhRommel">Marsa Matrouh — Rommel Beach</option>
+              <option value="Port Said — West Breakwater" data-i18n="locations.portSaidWest">Port Said — West Breakwater</option>
+              <option value="Damietta — Ras El-Bar" data-i18n="locations.damiettaRas">Damietta — Ras El-Bar</option>
+              <option value="Hurghada — Central Marina" data-i18n="locations.hurghadaMarina">Hurghada — Central Marina</option>
+              <option value="Sharm El-Sheikh — Naama Bay" data-i18n="locations.sharmNaama">Sharm El-Sheikh — Naama Bay</option>
+              <option value="Dahab — Lighthouse Reef" data-i18n="locations.dahabLighthouse">Dahab — Lighthouse Reef</option>
+              <option value="Ain Sokhna — Gulf of Suez" data-i18n="locations.sokhnaGulf">Ain Sokhna — Gulf of Suez</option>
+            </select>
+
+            <button type="button" id="acquireGpsBtn" class="btn btn-outline" style="border-color: var(--color-cyan-400);">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3c-.46-4.17-3.77-7.48-7.94-7.94V1h-2v2.06C6.83 3.52 3.52 6.83 3.06 11H1v2h2.06c.46 4.17 3.77 7.48 7.94 7.94V23h2v-2.06c4.17-.46 7.48-3.77 7.94-7.94H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg>
+              <span data-i18n="emergency.useGpsBtn">Use GPS Coordinates</span>
+            </button>
+          </div>
+
+          <!-- GPS Badge Feedback -->
+          <div id="gpsBadge" style="display: none; align-items: center; gap: 0.5rem; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.88rem; color: var(--color-safe-400); margin-block-end: 0.75rem;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <span data-i18n="emergency.gpsAcquired">GPS Coordinates Acquired:</span>
+            <strong id="gpsCoordsText" class="num-ltr"></strong>
+          </div>
+
+          <input type="text" id="landmarkInput" class="form-control" placeholder="e.g., Sidi Bishr Beach, in front of Tower 4, near Hotel San Stefano" data-i18n-attr="placeholder:emergency.landmarkPlaceholder">
+          <div class="form-error-feedback" data-i18n="emergency.errSelectLocation">Please choose a coastal location or acquire GPS.</div>
+        </div>
+
+        <!-- Step 3: Urgency & People Count -->
+        <div class="form-group" style="margin-block-end: 2rem;">
+          <label class="form-label" style="font-size: 1.05rem; font-weight: 700; color: #ffffff;" data-i18n="emergency.step3">3. Severity & Persons Involved</label>
+          
+          <div style="display: grid; grid-template-columns: 1fr 200px; gap: 1.5rem; flex-wrap: wrap;">
+            <div class="urgency-radio-group">
+              <label class="urgency-radio-card" style="border-color: rgba(239, 68, 68, 0.4);">
+                <input type="radio" name="urgency" value="critical" checked>
+                <div>
+                  <strong style="color: var(--color-danger-400); display: block; font-size: 0.95rem;">CRITICAL</strong>
+                  <span style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="emergency.urgencyCritical">Life Threatened Immediately (Active submersion)</span>
+                </div>
+              </label>
+
+              <label class="urgency-radio-card">
+                <input type="radio" name="urgency" value="urgent">
+                <div>
+                  <strong style="color: var(--color-warning-400); display: block; font-size: 0.95rem;">URGENT</strong>
+                  <span style="font-size: 0.85rem; color: var(--text-secondary);" data-i18n="emergency.urgencyUrgent">Swimmers struggling against current but visible</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Persons Counter -->
+            <div style="background: rgba(16, 41, 75, 0.5); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;">
+              <span style="font-size: 0.85rem; color: var(--text-secondary); text-align: center;" data-i18n="emergency.peopleCountLabel">Persons at Risk</span>
+              <div style="display: flex; align-items: center; gap: 1rem;">
+                <button type="button" id="peopleMinus" class="btn btn-outline btn-sm" style="width: 36px; height: 36px; font-size: 1.2rem; padding: 0;">-</button>
+                <span id="peopleDisplay" style="font-size: 1.8rem; font-weight: 800; color: #ffffff;" class="num-ltr">1</span>
+                <button type="button" id="peoplePlus" class="btn btn-outline btn-sm" style="width: 36px; height: 36px; font-size: 1.2rem; padding: 0;">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Submitter Details -->
+        <div style="margin-block-end: 2.25rem;">
+          <label class="form-label" style="font-size: 1.05rem; font-weight: 700; color: #ffffff; margin-block-end: 0.75rem; display: block;" data-i18n="emergency.step4">4. Submitter Details</label>
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-block-end: 1rem;">
+            <div id="contactNameGroup" class="form-group">
+              <label class="form-label" data-i18n="emergency.contactName">Your Name</label>
+              <input type="text" id="contactNameInput" class="form-control" placeholder="Full Name" data-i18n-attr="placeholder:emergency.contactNamePlaceholder">
+              <div class="form-error-feedback" data-i18n="emergency.errName">Please enter your name for response coordination.</div>
+            </div>
+
+            <div id="contactPhoneGroup" class="form-group">
+              <label class="form-label" data-i18n="emergency.contactPhone">Contact Phone Number</label>
+              <input type="tel" id="contactPhoneInput" class="form-control tel-ltr" placeholder="01012345678" data-i18n-attr="placeholder:emergency.contactPhonePlaceholder">
+              <div class="form-error-feedback" data-i18n="emergency.errPhone">Please enter a valid phone number so responders can reach you.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-i18n="emergency.notesLabel">Additional Details / Visual Identifiers</label>
+            <textarea id="notesInput" class="form-control" rows="2" placeholder="Describe clothing colors, swim ring color, distance from shore..." data-i18n-attr="placeholder:emergency.notesPlaceholder"></textarea>
+          </div>
+        </div>
+
+        <!-- Submit SOS Button -->
+        <button type="submit" id="submitSosBtn" class="btn btn-sos btn-block btn-lg" style="font-size: 1.15rem; letter-spacing: 0.03em;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          <span data-i18n="emergency.submitBtn">TRANSMIT SOS EMERGENCY REPORT</span>
+        </button>
+      </form>
+
+      <!-- Active Incident Dispatch Tracker (Initially hidden until submitted) -->
+      <div id="activeDispatchTracker" class="glass-card" style="display: none; margin-block-start: 2.5rem; border-color: rgba(34, 211, 238, 0.4);">
+        <div style="display: flex; align-items: center; justify-content: space-between; border-block-end: 1px solid var(--border-glass); padding-block-end: 1rem;">
+          <div>
+            <h3 style="font-size: 1.25rem; color: #ffffff;" data-i18n="emergency.activeTrackerTitle">Active Incident Dispatch Tracker</h3>
+            <span style="font-size: 0.85rem; color: var(--color-cyan-400);">Rescue units have received your live location</span>
+          </div>
+          <span class="badge badge-danger">DISPATCHED</span>
+        </div>
+
+        <div class="sos-timeline">
+          <div id="step-dispatched" class="sos-timeline-step step-active">
+            <strong style="color: #ffffff;" data-i18n="emergency.trackerDispatched">Report Received & Verified</strong>
+            <p style="font-size: 0.85rem; margin: 0;">Coordinates confirmed at Command Center.</p>
+          </div>
+
+          <div id="step-assigned" class="sos-timeline-step">
+            <strong style="color: #ffffff;" data-i18n="emergency.trackerUnitAssigned">Rescue Unit & Jet-Ski Dispatched</strong>
+            <p style="font-size: 0.85rem; margin: 0;">Nearest patrol notified via radio dispatch.</p>
+          </div>
+
+          <div id="step-enroute" class="sos-timeline-step">
+            <strong style="color: #ffffff;" data-i18n="emergency.trackerEnRoute">Coastguard & Lifeguard En Route</strong>
+            <p style="font-size: 0.85rem; margin: 0;">Units navigating towards your GPS coordinates.</p>
+          </div>
+
+          <div id="step-onscene" class="sos-timeline-step">
+            <strong style="color: #ffffff;" data-i18n="emergency.trackerOnScene">Team on Scene & Intervention in Progress</strong>
+            <p style="font-size: 0.85rem; margin: 0;">Active water rescue underway.</p>
+          </div>
+
+          <div id="step-resolved" class="sos-timeline-step">
+            <strong style="color: #ffffff;" data-i18n="emergency.trackerResolved">Incident Resolved & Swimmers Secured</strong>
+            <p style="font-size: 0.85rem; margin: 0;">All individuals brought to shore safely.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- SOS Success Modal -->
+  <div id="sosSuccessModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-container">
+      <div class="modal-header" style="background: rgba(239, 68, 68, 0.15); border-block-end-color: rgba(239, 68, 68, 0.3);">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--color-danger-400)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          <h4 class="modal-title" style="color: #ffffff;" data-i18n="emergency.successModalTitle">SOS Report Transmitted Successfully!</h4>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeModal('sosSuccessModal')" data-close-modal aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p style="margin-block-end: 1.25rem;" data-i18n="emergency.successModalText">Coastal emergency units and the nearest lifeguard tower have been alerted with your exact telemetry.</p>
+        
+        <div style="background: rgba(16, 41, 75, 0.6); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-glass); display: flex; flex-direction: column; gap: 0.5rem; margin-block-end: 1rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);" data-i18n="emergency.dispatchId">Dispatch Reference ID:</span>
+            <strong id="modalDispatchId" style="color: var(--color-cyan-400);" class="tech-code">MAWJA-SOS-8812</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span style="color: var(--text-muted);" data-i18n="emergency.etaText">Estimated Rescue Arrival:</span>
+            <strong style="color: var(--color-safe-400);" data-i18n="emergency.etaVal">2-4 minutes</strong>
+          </div>
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-muted);">Please keep your phone line open. Coast Guard dispatchers may call to confirm shoreline landmarks.</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeModal('sosSuccessModal')" data-close-modal data-i18n="emergency.closeBtn">Acknowledge & Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand-link" style="margin-block-end: 0.5rem;">
+          <div class="brand-icon-wrapper" style="width: 36px; height: 36px;">
+            <svg class="brand-icon" viewBox="0 0 24 24" style="width: 20px; height: 20px;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v.93z"/></svg>
+          </div>
+          <span class="brand-name" style="font-size: 1.25rem;">
+            <span data-i18n="brand.name">Mawja</span>
+            <span class="brand-subname" data-i18n="brand.subname">موجة</span>
+          </span>
+        </div>
+        <p data-i18n="footer.about">Mawja (موجة) is an integrated coastal intelligence platform dedicated to safeguarding Egyptian beaches and maritime waters through real-time ocean telemetry, AI hazard prediction, and rapid emergency coordination.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.quickLinks">Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="map.html" data-i18n="nav.map">Coastal Map</a></li>
+          <li><a href="dashboard.html" data-i18n="nav.dashboard">Dashboard</a></li>
+          <li><a href="safety.html" data-i18n="nav.safety">Safety Guide</a></li>
+          <li><a href="emergency.html" data-i18n="nav.emergency">Report Emergency</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading" data-i18n="footer.emergencyHotlines">Emergency Marine Hotlines</h4>
+        <div class="hotline-cards">
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineCoastGuard">Egyptian Coast Guard</span>
+            <span class="hotline-num">114</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlineAmbulance">Ambulance Services</span>
+            <span class="hotline-num">123</span>
+          </div>
+          <div class="hotline-badge">
+            <span data-i18n="footer.hotlinePolice">Tourist & Coastal Police</span>
+            <span class="hotline-num">122</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <div data-i18n="footer.copyright">© 2026 Mawja Coastal Intelligence System. All rights reserved. Built for Egypt.</div>
+      <div style="display: flex; gap: 1.5rem;">
+        <a href="safety.html" data-i18n="nav.safety">Safety Protocols</a>
+        <a href="emergency.html" data-i18n="nav.emergencySos">SOS System</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/translations-data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/animations.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/emergency.js"></script>
+</body>
+</html>
+

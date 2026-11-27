@@ -1,0 +1,129 @@
+<div class="login-page-container">
+  <div class="login-card-wrapper">
+    <div class="glass-card login-card">
+      <!-- Brand & Header -->
+      <div class="login-header">
+        <a routerLink="/home" class="login-brand" title="العودة للصفحة الرئيسية">
+          <img src="/assets/images/mawja-logo.svg" alt="Mawja Logo" class="login-logo-img">
+        </a>
+        <h1 class="login-title">{{ 'auth.loginTitle' | translate }}</h1>
+        <p class="login-subtitle">{{ 'auth.loginSubtitle' | translate }}</p>
+      </div>
+
+      <!-- Standard Login Form -->
+      <form (ngSubmit)="onSubmit()" class="login-form">
+        <!-- Email / Identifier Field -->
+        <div class="form-field">
+          <label class="field-label" for="loginEmail">
+            <span>{{ 'auth.emailLabel' | translate }}</span>
+          </label>
+          <div class="input-with-icon">
+            <span class="input-icon">✉️</span>
+            <input 
+              id="loginEmail"
+              type="text" 
+              class="form-control" 
+              [(ngModel)]="email" 
+              name="email" 
+              [placeholder]="'auth.emailPlaceholder' | translate"
+              autocomplete="username"
+              required>
+          </div>
+        </div>
+
+        <!-- Password Field with Show/Hide Toggle -->
+        <div class="form-field">
+          <div class="label-row">
+            <label class="field-label" for="loginPassword">
+              <span>{{ 'auth.passwordLabel' | translate }}</span>
+            </label>
+            <a href="javascript:void(0)" class="forgot-link" (click)="$event.preventDefault()">
+              {{ 'auth.forgotPassword' | translate }}
+            </a>
+          </div>
+          <div class="input-with-icon">
+            <span class="input-icon">🔒</span>
+            <input 
+              id="loginPassword"
+              [type]="showPassword ? 'text' : 'password'" 
+              class="form-control" 
+              [(ngModel)]="password" 
+              name="password" 
+              [placeholder]="'auth.passwordPlaceholder' | translate"
+              autocomplete="current-password"
+              required>
+            <button type="button" class="btn-toggle-pwd" (click)="togglePassword()" [title]="showPassword ? 'إخفاء' : 'إظهار'">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Options: Remember Me -->
+        <div class="form-options">
+          <label class="checkbox-label">
+            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe">
+            <span>{{ 'auth.rememberMe' | translate }}</span>
+          </label>
+        </div>
+
+        <!-- API Error Message -->
+        @if (apiError) {
+          <div style="background:rgba(239,68,68,0.1);border:1px solid #ef4444;border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:#ef4444;margin-block-end:0.75rem;">
+            ⚠️ {{ apiError }}
+          </div>
+        }
+
+        <!-- Submit Button -->
+        <button type="submit" class="btn btn-login-submit" [disabled]="isLoading">
+          @if (isLoading) {
+            <span class="spinner-btn"></span>
+            <span>{{ 'auth.signingIn' | translate }}</span>
+          } @else {
+            <span>{{ 'auth.signInBtn' | translate }}</span>
+            <span class="arrow-icon">←</span>
+          }
+        </button>
+      </form>
+
+      <!-- Quick 1-Click Demo Section (زي أي منصة تجريبية احترافية) -->
+      <div class="demo-divider">
+        <span class="divider-text">{{ 'auth.quickDemoRoles' | translate }}</span>
+      </div>
+
+      <div class="demo-chips-grid">
+        <button type="button" class="demo-chip-btn chip-citizen" (click)="quickDemo('citizen')">
+          <span class="chip-icon">🏖️</span>
+          <div class="chip-text">
+            <span class="chip-role">{{ 'auth.demoCitizenBtn' | translate }}</span>
+            <span class="chip-desc">متابعة الشواطئ والأمان</span>
+          </div>
+        </button>
+
+        <button type="button" class="demo-chip-btn chip-lifeguard" (click)="quickDemo('lifeguard')">
+          <span class="chip-icon">🏄</span>
+          <div class="chip-text">
+            <span class="chip-role">{{ 'auth.demoLifeguardBtn' | translate }}</span>
+            <span class="chip-desc">الرايات والإنقاذ السريع</span>
+          </div>
+        </button>
+
+        <button type="button" class="demo-chip-btn chip-admin" (click)="quickDemo('admin')">
+          <span class="chip-icon">🏛️</span>
+          <div class="chip-text">
+            <span class="chip-role">{{ 'auth.demoAdminBtn' | translate }}</span>
+            <span class="chip-desc">القيادة والرقابة المركزية</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Card Footer -->
+      <div class="login-footer">
+        <p class="signup-prompt">
+          <span>{{ 'auth.noAccount' | translate }}</span>
+          <a routerLink="/emergency" class="signup-link">{{ 'auth.registerCitizen' | translate }}</a>
+        </p>
+        <p class="terms-text">{{ 'auth.termsNote' | translate }}</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,133 @@
+<div class="emergency-wrapper">
+  <!-- SOS Banner -->
+  <div class="sos-banner">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#f87171"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    <div>
+      <div class="banner-title">{{ 'emergency.bannerTitle' | translate }}</div>
+      <div class="banner-text">{{ 'emergency.bannerText' | translate }}</div>
+    </div>
+  </div>
+
+  <h1 style="font-size:1.6rem;font-weight:800;margin-block-end:0.5rem;">{{ 'emergency.pageTitle' | translate }}</h1>
+  <p style="color:#94a3b8;margin-block-end:2rem;">{{ 'emergency.pageSubtitle' | translate }}</p>
+
+  @if (!submitted) {
+    <!-- Wizard Progress -->
+    <div class="wizard-progress">
+      @for (s of [1,2,3,4]; track s) {
+        <div class="wizard-step-indicator" [class.active]="currentStep === s" [class.done]="currentStep > s">
+          {{ s }}
+        </div>
+      }
+    </div>
+
+    <!-- Step 1 -->
+    @if (currentStep === 1) {
+      <div class="glass-card">
+        <h3 style="font-weight:700;margin-block-end:1.25rem;">{{ 'emergency.step1' | translate }}</h3>
+        <div class="form-group">
+          <label class="form-label">{{ 'emergency.typeLabel' | translate }}</label>
+          <select class="form-control" [(ngModel)]="incidentType">
+            <option value="">{{ 'emergency.typeSelect' | translate }}</option>
+            <option value="drowning">{{ 'emergency.typeDrowning' | translate }}</option>
+            <option value="rip">{{ 'emergency.typeRipCurrent' | translate }}</option>
+            <option value="vessel">{{ 'emergency.typeVessel' | translate }}</option>
+            <option value="marine">{{ 'emergency.typeMarineLife' | translate }}</option>
+            <option value="weather">{{ 'emergency.typeWeather' | translate }}</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-block-start:1rem;">
+          <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!incidentType">Next →</button>
+        </div>
+      </div>
+    }
+
+    <!-- Step 2 -->
+    @if (currentStep === 2) {
+      <div class="glass-card">
+        <h3 style="font-weight:700;margin-block-end:1.25rem;">{{ 'emergency.step2' | translate }}</h3>
+        <div class="form-group">
+          <label class="form-label">{{ 'emergency.locationLabel' | translate }}</label>
+          <select class="form-control" [(ngModel)]="location">
+            <option value="">{{ 'emergency.locationSelect' | translate }}</option>
+            @for (loc of locations; track loc.key) {
+              <option [value]="loc.key">{{ getLocationName(loc) }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <button type="button" class="btn btn-outline btn-sm" (click)="getGPS()" [disabled]="gpsLoading" style="margin-block-end:0.5rem;">
+            {{ gpsLoading ? '...' : ('emergency.useGpsBtn' | translate) }}
+          </button>
+          @if (gpsCoords) {
+            <div style="font-size:0.82rem;color:#34d399;">{{ 'emergency.gpsAcquired' | translate }} {{ gpsCoords }}</div>
+          }
+        </div>
+        <div style="display:flex;gap:0.75rem;justify-content:space-between;margin-block-start:1rem;">
+          <button type="button" class="btn btn-outline" (click)="prevStep()">← {{ 'common.back' | translate }}</button>
+          <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!location && !gpsCoords">Next →</button>
+        </div>
+      </div>
+    }
+
+    <!-- Step 3 -->
+    @if (currentStep === 3) {
+      <div class="glass-card">
+        <h3 style="font-weight:700;margin-block-end:1.25rem;">{{ 'emergency.step3' | translate }}</h3>
+        <div class="form-group">
+          <label class="form-label">{{ 'emergency.urgencyLabel' | translate }}</label>
+          <select class="form-control" [(ngModel)]="urgency">
+            <option value="">{{ 'emergency.typeSelect' | translate }}</option>
+            <option value="critical">{{ 'emergency.urgencyCritical' | translate }}</option>
+            <option value="urgent">{{ 'emergency.urgencyUrgent' | translate }}</option>
+            <option value="warning">{{ 'emergency.urgencyWarning' | translate }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ 'emergency.peopleCountLabel' | translate }}</label>
+          <input type="number" class="form-control" [(ngModel)]="peopleCount" min="1" max="50">
+        </div>
+        <div style="display:flex;gap:0.75rem;justify-content:space-between;margin-block-start:1rem;">
+          <button type="button" class="btn btn-outline" (click)="prevStep()">← {{ 'common.back' | translate }}</button>
+          <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!urgency">Next →</button>
+        </div>
+      </div>
+    }
+
+    <!-- Step 4 -->
+    @if (currentStep === 4) {
+      <div class="glass-card">
+        <h3 style="font-weight:700;margin-block-end:1.25rem;">{{ 'emergency.step4' | translate }}</h3>
+        <div class="form-group">
+          <label class="form-label">{{ 'emergency.contactName' | translate }}</label>
+          <input type="text" class="form-control" [(ngModel)]="name" [placeholder]="'emergency.contactNamePlaceholder' | translate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ 'emergency.contactPhone' | translate }}</label>
+          <input type="tel" class="form-control" [(ngModel)]="phone" [placeholder]="'emergency.contactPhonePlaceholder' | translate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ 'emergency.notesLabel' | translate }}</label>
+          <textarea class="form-control" [(ngModel)]="notes" rows="3" [placeholder]="'emergency.notesPlaceholder' | translate"></textarea>
+        </div>
+        <div style="display:flex;gap:0.75rem;justify-content:space-between;margin-block-start:1rem;">
+          <button type="button" class="btn btn-outline" (click)="prevStep()">← {{ 'common.back' | translate }}</button>
+          <button type="button" class="btn btn-sos btn-lg" (click)="submitReport()" [disabled]="isSubmitting">
+            {{ isSubmitting ? ('emergency.submitting' | translate) : ('emergency.submitBtn' | translate) }}
+          </button>
+        </div>
+      </div>
+    }
+  } @else {
+    <!-- Success State -->
+    <div class="glass-card" style="text-align:center;padding:3rem;border-color:rgba(16,185,129,0.4);">
+      <div style="font-size:4rem;margin-block-end:1rem;">✅</div>
+      <h2 style="font-weight:800;color:#34d399;margin-block-end:1rem;">{{ 'emergency.successModalTitle' | translate }}</h2>
+      <p style="color:#94a3b8;margin-block-end:1.5rem;">{{ 'emergency.successModalText' | translate }}</p>
+      <div style="font-size:0.85rem;color:#64748b;margin-block-end:1.5rem;">{{ 'emergency.dispatchId' | translate }} <strong style="color:#22d3ee;">{{ dispatchId }}</strong></div>
+      <div style="font-size:0.85rem;color:#64748b;margin-block-end:2rem;">{{ 'emergency.etaText' | translate }} <strong style="color:#fbbf24;">{{ 'emergency.etaVal' | translate }}</strong></div>
+      <button type="button" class="btn btn-outline" (click)="reset()">{{ 'emergency.closeBtn' | translate }}</button>
+    </div>
+  }
+</div>
+

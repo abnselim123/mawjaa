@@ -1,0 +1,206 @@
+/* ==========================================================================
+   MAWJA — MOTION & ANIMATION SYSTEM
+   CSS Keyframes, Smooth Transitions, Scroll Reveals, Reduced Motion
+   ========================================================================== */
+
+/* Keyframe Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulseBeacon {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.8;
+  }
+}
+
+/* Subtle Risk Zone Pulse (Applied purposefully, not constantly flashing on everything) */
+@keyframes riskPulseSubtle {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes tickerSlide {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Shimmer for Skeletons & Metric Cards */
+@keyframes shimmerWave {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes oceanWaveFloat {
+  0% {
+    transform: translateX(0) translateZ(0) scaleY(1);
+  }
+  50% {
+    transform: translateX(-25%) translateZ(0) scaleY(1.04);
+  }
+  100% {
+    transform: translateX(-50%) translateZ(0) scaleY(1);
+  }
+}
+
+/* Badge Alert Glow */
+@keyframes badgeAlertGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.08);
+  }
+}
+
+/* Scroll-Reveal Base Classes (Triggered via IntersectionObserver) */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.08s; }
+.reveal-delay-2 { transition-delay: 0.16s; }
+.reveal-delay-3 { transition-delay: 0.24s; }
+.reveal-delay-4 { transition-delay: 0.32s; }
+
+/* Hero Entrance Sequence */
+.hero-badge-anim {
+  animation: fadeInUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.hero-title-anim {
+  animation: fadeInUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+.hero-subtitle-anim {
+  animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
+
+.hero-cta-anim {
+  animation: fadeInUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.hero-floating-element {
+  animation: floatGentle 5s ease-in-out infinite;
+}
+
+/* Interactive Card Elevation & Micro-interactions */
+.interactive-hover-lift {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.interactive-hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.5), 0 0 20px rgba(34, 211, 238, 0.18);
+  border-color: rgba(34, 211, 238, 0.4);
+}
+
+/* Map Interactive Marker Pulsing (Only on High-hazard / Warning active zones) */
+.marker-pulse-danger {
+  animation: riskPulseSubtle 2.5s infinite cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* Shimmer Loading Skeleton */
+.skeleton-loading {
+  background: linear-gradient(90deg, rgba(16, 41, 75, 0.6) 25%, rgba(34, 211, 238, 0.12) 50%, rgba(16, 41, 75, 0.6) 75%);
+  background-size: 200% 100%;
+  animation: shimmerWave 2s infinite;
+  border-radius: var(--radius-sm);
+}
+
+/* Counter Animation Transition Support */
+.stat-counter {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--transition-fast);
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: PREFERS-REDUCED-MOTION
+   Strict adherence to user accessibility settings
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .hero-floating-element,
+  .btn-emergency-quick .sos-icon,
+  .ticker-content,
+  .marker-pulse-danger {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .toast {
+    transform: none !important;
+    transition: none !important;
+  }
+  .toast.toast-hiding {
+    display: none !important;
+  }
+}
+

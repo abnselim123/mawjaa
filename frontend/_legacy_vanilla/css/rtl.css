@@ -1,0 +1,134 @@
+/* ==========================================================================
+   MAWJA — RTL REFINEMENTS & ARABIC VISUAL SYSTEM
+   Natural Cairo Typography, Direction Isolation, Balanced Layouts
+   ========================================================================== */
+
+html[dir="rtl"] {
+  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  text-align: right;
+}
+
+/* Headings Line Height & Weight Tuning for Cairo */
+html[dir="rtl"] h1 {
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+html[dir="rtl"] h2 {
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+html[dir="rtl"] h3 {
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+html[dir="rtl"] h4,
+html[dir="rtl"] h5,
+html[dir="rtl"] h6 {
+  line-height: 1.5;
+}
+
+html[dir="rtl"] p,
+html[dir="rtl"] span,
+html[dir="rtl"] li {
+  line-height: 1.7;
+}
+
+/* Directional Arrow Icons Inversion */
+html[dir="rtl"] .icon-arrow,
+html[dir="rtl"] .arrow-right,
+html[dir="rtl"] .chevron-right {
+  transform: scaleX(-1);
+  display: inline-block;
+}
+
+/* Reverse transform for reverse arrows */
+html[dir="rtl"] .chevron-left,
+html[dir="rtl"] .arrow-left {
+  transform: scaleX(-1);
+  display: inline-block;
+}
+
+/* Sidebar Navigation in RTL — Moves to the Right */
+html[dir="rtl"] .dashboard-sidebar {
+  inset-inline-start: 0;
+  border-inline-end: 1px solid var(--border-glass);
+  border-inline-start: none;
+}
+
+/* Dropdown menus & Floating drawers */
+html[dir="rtl"] .dropdown-menu {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+  text-align: right;
+}
+
+/* Station Details Slide-out Drawer on Map */
+html[dir="rtl"] .map-station-drawer {
+  inset-inline-start: auto;
+  inset-inline-end: 1.5rem;
+}
+
+/* Numbers, Coordinates, Telephones and Codes: Preserved LTR */
+html[dir="rtl"] .numeric-data,
+html[dir="rtl"] .gps-coords,
+html[dir="rtl"] .phone-number,
+html[dir="rtl"] .stat-value,
+html[dir="rtl"] .tech-code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  text-align: left;
+}
+
+/* Form inputs with prefix icons */
+html[dir="rtl"] .input-with-icon .input-icon {
+  inset-inline-start: 1rem;
+  inset-inline-end: auto;
+}
+
+html[dir="rtl"] .input-with-icon input {
+  padding-inline-start: 2.75rem;
+  padding-inline-end: 1rem;
+}
+
+/* Breadcrumb dividers */
+html[dir="rtl"] .breadcrumb-separator {
+  transform: rotate(180deg);
+}
+
+/* Timeline Track for Emergency SOS */
+html[dir="rtl"] .sos-timeline-step::before {
+  inset-inline-start: auto;
+  inset-inline-end: 20px;
+}
+
+/* Arabic Button Padding Tuning */
+html[dir="rtl"] .btn {
+  padding-block: 0.72rem;
+  letter-spacing: 0;
+}
+
+/* Arabic Badge & Pill Adjustments */
+html[dir="rtl"] .badge {
+  letter-spacing: 0;
+  font-weight: 700;
+  padding-block: 0.32rem;
+}
+
+/* Ticker Animation for RTL */
+html[dir="rtl"] .ticker-content {
+  animation-name: tickerSlideRTL;
+}
+
+@keyframes tickerSlideRTL {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(50%, 0, 0);
+  }
+}
+

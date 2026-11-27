@@ -1,0 +1,1868 @@
+{
+  "info": {
+    "name": "Mawja Backend API",
+    "description": "Generated from docs/openapi.yaml. Set baseUrl and role tokens in collection variables. Admin, lifeguard, and citizen requests require credentials of those roles. Update example request bodies before use. Refresh/logout require the CSRF cookie value in csrfToken; cron uses cronSecret.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "GET /",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "API version information"
+          }
+        },
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Check MySQL and Redis availability"
+          }
+        },
+        {
+          "name": "GET /forecast",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/forecast?sea=red_sea&hour=0&lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns one risk result per active matching beach at the requested hourly offset."
+          }
+        },
+        {
+          "name": "GET /beaches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/beaches?limit=20&offset=0&lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "List active beaches"
+          }
+        },
+        {
+          "name": "GET /beaches/safest",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/beaches/safest?limit=10&lat=31.2&lng=29.9&lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Sorts by risk level and score, then by distance when coordinates are supplied."
+          }
+        },
+        {
+          "name": "GET /beaches/{slug}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/beaches/{{slug}}?lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Get beach metadata"
+          }
+        },
+        {
+          "name": "GET /beaches/{slug}/forecast",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/beaches/{{slug}}/forecast?lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Beach conditions, risk forecast, and swimming outlook"
+          }
+        },
+        {
+          "name": "GET /help/nearest",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/help/nearest?beach={{slug}}&lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Provide either a beach slug or both latitude and longitude."
+          }
+        },
+        {
+          "name": "GET /alerts/feed",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts/feed?since={{sinceUtc}}&limit=20&offset=0&lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Latest risk-level changes and active announcements"
+          }
+        },
+        {
+          "name": "POST /alerts/subscribe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/alerts/subscribe",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "May be called anonymously; verified citizens with a bearer token are linked to their account and saved language/preferences.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beach_id\": 1,\n  \"channel\": \"email\",\n  \"email\": \"person@example.test\",\n  \"language\": \"en\",\n  \"min_level\": \"orange\",\n  \"user_type\": \"swimmer\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /alerts/unsubscribe/{token}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts/unsubscribe/{{token}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Deactivate an alert subscription"
+          }
+        },
+        {
+          "name": "POST /alerts/unsubscribe/{token}",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts/unsubscribe/{{token}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "RFC one-click email unsubscribe action"
+          }
+        },
+        {
+          "name": "GET /alerts/unsubscribe/{token}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts/unsubscribe/{{token}}",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "One-click unsubscribe link for email clients"
+          }
+        },
+        {
+          "name": "GET /alerts/vapid-public-key",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/alerts/vapid-public-key",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Get the public VAPID key for web-push registration"
+          }
+        },
+        {
+          "name": "GET /meta/risk-model",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/meta/risk-model?lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Current risk weights, thresholds, and safety floors"
+          }
+        },
+        {
+          "name": "POST /ai/advice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/ai/advice",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Public, per-IP rate-limited. Uses deterministic fallback when Claude is unavailable.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beach\": \"{{slug}}\",\n  \"userType\": \"swimmer\",\n  \"lang\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "POST /auth/register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Role is always citizen. A role field is rejected. Duplicate email responses are generic.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@example.test\",\n  \"password\": \"ReplaceWithStrongPassword12\",\n  \"display_name\": \"Sample Citizen\",\n  \"lang\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/verify-email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/verify-email",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Verify an email with a single-use token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verificationToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/resend-verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/resend-verification",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns the same response whether the account exists or needs verification.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Authenticate and create a refresh-token family",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@example.test\",\n  \"password\": \"ReplaceWithStrongPassword12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Rotate the refresh token and detect reuse"
+          }
+        },
+        {
+          "name": "POST /auth/logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-CSRF-Token",
+                "value": "{{csrfToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Revoke the current refresh token"
+          }
+        },
+        {
+          "name": "GET /auth/me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get the authenticated user's profile"
+          }
+        },
+        {
+          "name": "PATCH /auth/me",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update the authenticated user's profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /auth/me",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete the authenticated citizen account and personal data"
+          }
+        },
+        {
+          "name": "POST /auth/forgot-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/forgot-password",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Identical response whether or not the email exists.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"citizen@example.test\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /auth/reset-password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/reset-password",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Consume a single-use password reset token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{resetToken}}\",\n  \"password\": \"ReplaceWithStrongPassword12\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Citizen",
+      "item": [
+        {
+          "name": "GET /me/favorites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/me/favorites",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{citizenToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List the citizen's favorite beaches"
+          }
+        },
+        {
+          "name": "POST /me/favorites",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/me/favorites",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{citizenToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Requires a verified citizen account.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beach\": \"{{slug}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /me/favorites/{slug}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/me/favorites/{{slug}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{citizenToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Remove a favorite beach"
+          }
+        },
+        {
+          "name": "GET /me/favorites/forecast",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/me/favorites/forecast",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{citizenToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get current risk for every favorite beach"
+          }
+        },
+        {
+          "name": "GET /me/subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/me/subscriptions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{citizenToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List the citizen's linked alert subscriptions"
+          }
+        },
+        {
+          "name": "POST /me/subscriptions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/me/subscriptions",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{citizenToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create a verified citizen alert subscription",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beach\": \"{{slug}}\",\n  \"channel\": \"webpush\",\n  \"min_level\": \"orange\",\n  \"push_subscription\": {\n    \"endpoint\": \"https://push.example.test/subscription\",\n    \"keys\": {\n      \"p256dh\": \"replace-me\",\n      \"auth\": \"replace-me\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /me/subscriptions/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/me/subscriptions/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{citizenToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete one of the citizen's linked subscriptions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lifeguard",
+      "item": [
+        {
+          "name": "POST /density-reports",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/density-reports",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{lifeguardToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Lifeguards may report only beaches assigned to their account.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beach_slug\": \"{{slug}}\",\n  \"crowd_level\": \"high\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /incidents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/incidents",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{lifeguardToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List the authenticated lifeguard's own incidents"
+          }
+        },
+        {
+          "name": "POST /incidents",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/incidents",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{lifeguardToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Report an incident with the nearest risk snapshot",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beach_slug\": \"{{slug}}\",\n  \"type\": \"rescue\",\n  \"severity\": \"medium\",\n  \"description\": \"Demonstration incident\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /lifeguard/my-beaches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/lifeguard/my-beaches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{lifeguardToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get assigned beaches, current risk, trends, help, and density history"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lifeguard or admin",
+      "item": [
+        {
+          "name": "GET /ai/brief/beach/{slug}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/brief/beach/{{slug}}?hours=24",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{lifeguardToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Admins or lifeguards assigned to the beach may access this brief."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "GET /ai/brief",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/ai/brief?hours=24",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Code computes and ranks beaches; Claude supplies narrative only."
+          }
+        },
+        {
+          "name": "GET /admin/deployment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/deployment?hours=24",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Coastline-wide rescue deployment priorities and AI narrative"
+          }
+        },
+        {
+          "name": "GET /admin/users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/users?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List users without password hashes"
+          }
+        },
+        {
+          "name": "POST /admin/users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create a citizen or assigned lifeguard account",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lifeguard@example.test\",\n  \"password\": \"ReplaceWithStrongPassword12\",\n  \"display_name\": \"Sample Lifeguard\",\n  \"role\": \"lifeguard\",\n  \"preferred_lang\": \"en\",\n  \"assigned_beaches\": [\n    \"{{slug}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/users/{userId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get a user and assigned beaches"
+          }
+        },
+        {
+          "name": "DELETE /admin/users/{userId}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "The last active admin cannot be deactivated."
+          }
+        },
+        {
+          "name": "PATCH /admin/users/{userId}/profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/profile",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update a managed user's profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"display_name\": \"Updated name\",\n  \"preferred_lang\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH /admin/users/{userId}/role",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/role",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Admin promotion requires a verified email; last active admin protection applies.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"lifeguard\",\n  \"assigned_beaches\": [\n    \"{{slug}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST /admin/users/{userId}/force-reset",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userId}}/force-reset",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Queue a password reset for a user"
+          }
+        },
+        {
+          "name": "GET /admin/incidents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/incidents?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List incidents from all beaches"
+          }
+        },
+        {
+          "name": "GET /admin/incidents/analysis",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/incidents/analysis",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Compare incidents against risk levels at event time"
+          }
+        },
+        {
+          "name": "GET /admin/announcements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/announcements?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List announcements"
+          }
+        },
+        {
+          "name": "POST /admin/announcements",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/announcements",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create a bilingual announcement",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title_ar\": \"تنبيه تجريبي\",\n  \"title_en\": \"Demo announcement\",\n  \"body_ar\": \"هذه رسالة تجريبية\",\n  \"body_en\": \"Demo message\",\n  \"severity\": \"warning\",\n  \"beach_slug\": \"{{slug}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT /admin/announcements/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/announcements/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update an announcement",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title_en\": \"Updated demo announcement\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/announcements/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/announcements/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Delete an announcement"
+          }
+        },
+        {
+          "name": "GET /admin/risk-config",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/risk-config",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get the active risk configuration"
+          }
+        },
+        {
+          "name": "PUT /admin/risk-config",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/risk-config",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create a new validated risk configuration version",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"levels\": [\n    {\n      \"level\": \"green\",\n      \"min\": 0,\n      \"max\": 29\n    },\n    {\n      \"level\": \"yellow\",\n      \"min\": 30,\n      \"max\": 54\n    },\n    {\n      \"level\": \"orange\",\n      \"min\": 55,\n      \"max\": 74\n    },\n    {\n      \"level\": \"red\",\n      \"min\": 75,\n      \"max\": 100\n    }\n  ],\n  \"missing\": {\n    \"unknownAt\": 5,\n    \"confidenceFloor\": 0,\n    \"confidenceFactorCount\": 8\n  },\n  \"daylight\": {\n    \"startHour\": 6,\n    \"endHour\": 18\n  },\n  \"alerting\": {\n    \"cooldownMinutes\": 60,\n    \"hysteresisCycles\": 2\n  },\n  \"factors\": {\n    \"waveHeight\": {\n      \"max\": 25,\n      \"bands\": [\n        {\n          \"below\": 0.5,\n          \"points\": 0\n        },\n        {\n          \"below\": 1,\n          \"points\": 4\n        },\n        {\n          \"below\": 1.5,\n          \"points\": 9\n        },\n        {\n          \"below\": 2,\n          \"points\": 15\n        },\n        {\n          \"below\": 2.5,\n          \"points\": 20\n        },\n        {\n          \"below\": 3.5,\n          \"points\": 23\n        },\n        {\n          \"points\": 25\n        }\n      ],\n      \"criticalAt\": 3.5,\n      \"criticalFloor\": \"red\"\n    },\n    \"waveSteepness\": {\n      \"max\": 10,\n      \"bands\": [\n        {\n          \"below\": 0.015,\n          \"points\": 0\n        },\n        {\n          \"below\": 0.025,\n          \"points\": 3\n        },\n        {\n          \"below\": 0.04,\n          \"points\": 6\n        },\n        {\n          \"points\": 10\n        }\n      ]\n    },\n    \"wind\": {\n      \"max\": 15,\n      \"bands\": [\n        {\n          \"below\": 15,\n          \"points\": 0\n        },\n        {\n          \"below\": 25,\n          \"points\": 4\n        },\n        {\n          \"below\": 35,\n          \"points\": 8\n        },\n        {\n          \"below\": 50,\n          \"points\": 12\n        },\n        {\n          \"points\": 15\n        }\n      ],\n      \"offshoreFactor\": 1.35,\n      \"offshoreFlagAt\": 20,\n      \"onshoreAngleDeg\": 60,\n      \"offshoreAngleDeg\": 60\n    },\n    \"current\": {\n      \"max\": 12,\n      \"bands\": [\n        {\n          \"below\": 0.2,\n          \"points\": 0\n        },\n        {\n          \"below\": 0.5,\n          \"points\": 3\n        },\n        {\n          \"below\": 0.8,\n          \"points\": 6\n        },\n        {\n          \"below\": 1.2,\n          \"points\": 9\n        },\n        {\n          \"points\": 12\n        }\n      ]\n    },\n    \"swell\": {\n      \"max\": 12,\n      \"bands\": [\n        {\n          \"below\": 0.5,\n          \"points\": 0\n        },\n        {\n          \"below\": 1,\n          \"points\": 3\n        },\n        {\n          \"below\": 1.5,\n          \"points\": 6\n        },\n        {\n          \"below\": 2.5,\n          \"points\": 9\n        },\n        {\n          \"points\": 12\n        }\n      ],\n      \"periodLongSeconds\": 10,\n      \"longPeriodMultiplier\": 1.15\n    },\n    \"visibility\": {\n      \"max\": 6,\n      \"bands\": [\n        {\n          \"atLeast\": 10000,\n          \"points\": 0\n        },\n        {\n          \"atLeast\": 5000,\n          \"points\": 2\n        },\n        {\n          \"atLeast\": 1000,\n          \"points\": 4\n        },\n        {\n          \"points\": 6\n        }\n      ]\n    },\n    \"storm\": {\n      \"max\": 12,\n      \"thunderstormCodes\": [\n        95,\n        96,\n        99\n      ],\n      \"stormCodes\": [\n        65,\n        66,\n        67,\n        82,\n        86\n      ],\n      \"thunderstormFloor\": \"red\",\n      \"stormFloor\": \"orange\"\n    },\n    \"heatUv\": {\n      \"max\": 8,\n      \"uvBands\": [\n        {\n          \"below\": 3,\n          \"points\": 0\n        },\n        {\n          \"below\": 6,\n          \"points\": 2\n        },\n        {\n          \"below\": 8,\n          \"points\": 4\n        },\n        {\n          \"below\": 11,\n          \"points\": 6\n        },\n        {\n          \"points\": 8\n        }\n      ],\n      \"heatBands\": [\n        {\n          \"below\": 30,\n          \"points\": 0\n        },\n        {\n          \"below\": 35,\n          \"points\": 2\n        },\n        {\n          \"below\": 40,\n          \"points\": 4\n        },\n        {\n          \"points\": 6\n        }\n      ]\n    }\n  },\n  \"modifiers\": {\n    \"noLifeguard\": 8,\n    \"afterLifeguardHours\": 8,\n    \"afterDark\": 8\n  },\n  \"ripCurrent\": {\n    \"onshoreAngleDeg\": 60,\n    \"minimumWaveHeight\": 0.8,\n    \"minimumWavePeriod\": 6,\n    \"minimumCurrentVelocity\": 0.4,\n    \"minimumWindSpeed\": 15,\n    \"minimumSignals\": 2\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/risk-config/history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/risk-config/history?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List risk configuration versions"
+          }
+        },
+        {
+          "name": "POST /admin/risk-config/rollback",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/risk-config/rollback",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Activate a copy of a previous risk configuration",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/audit-log",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/audit-log?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Read the administrative audit log"
+          }
+        },
+        {
+          "name": "GET /admin/beaches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/beaches?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List beaches including inactive records"
+          }
+        },
+        {
+          "name": "POST /admin/beaches",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/beaches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create a beach",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"slug\": \"demo-beach\",\n  \"name_ar\": \"شاطئ تجريبي\",\n  \"name_en\": \"Demo Beach\",\n  \"sea\": \"red_sea\",\n  \"governorate_ar\": \"البحر الأحمر\",\n  \"governorate_en\": \"Red Sea\",\n  \"lat\": 27.2,\n  \"lng\": 33.8,\n  \"facing_direction_deg\": 180\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/beaches/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/beaches/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get an admin beach record"
+          }
+        },
+        {
+          "name": "PUT /admin/beaches/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/beaches/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update a beach",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/beaches/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/beaches/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Deactivate a beach without deleting its history"
+          }
+        },
+        {
+          "name": "GET /admin/lifeguard-stations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/lifeguard-stations?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List lifeguard stations"
+          }
+        },
+        {
+          "name": "POST /admin/lifeguard-stations",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/lifeguard-stations",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create a lifeguard station",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_ar\": \"محطة إنقاذ تجريبية\",\n  \"name_en\": \"Demo lifeguard station\",\n  \"lat\": 27.2,\n  \"lng\": 33.8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/lifeguard-stations/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/lifeguard-stations/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get a lifeguard station"
+          }
+        },
+        {
+          "name": "PUT /admin/lifeguard-stations/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/lifeguard-stations/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update a lifeguard station",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/lifeguard-stations/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/lifeguard-stations/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Deactivate a lifeguard station"
+          }
+        },
+        {
+          "name": "GET /admin/ambulance-points",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/ambulance-points?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List ambulance points"
+          }
+        },
+        {
+          "name": "POST /admin/ambulance-points",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/ambulance-points",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create an ambulance point",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_ar\": \"نقطة إسعاف تجريبية\",\n  \"name_en\": \"Demo ambulance point\",\n  \"lat\": 27.2,\n  \"lng\": 33.8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/ambulance-points/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/ambulance-points/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get an ambulance point"
+          }
+        },
+        {
+          "name": "PUT /admin/ambulance-points/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/ambulance-points/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update an ambulance point",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/ambulance-points/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/ambulance-points/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Deactivate an ambulance point"
+          }
+        },
+        {
+          "name": "GET /admin/hospitals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/hospitals?limit=20&offset=0",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "List hospitals"
+          }
+        },
+        {
+          "name": "POST /admin/hospitals",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/hospitals",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Create a hospital",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_ar\": \"مستشفى تجريبي\",\n  \"name_en\": \"Demo hospital\",\n  \"lat\": 27.2,\n  \"lng\": 33.8\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /admin/hospitals/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/hospitals/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Get a hospital"
+          }
+        },
+        {
+          "name": "PUT /admin/hospitals/{id}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/hospitals/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Update a hospital",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /admin/hospitals/{id}",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/admin/hospitals/{{id}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Deactivate a hospital"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cron",
+      "item": [
+        {
+          "name": "POST /cron/refresh",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Cron-Secret",
+                "value": "{{cronSecret}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/cron/refresh",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Trigger a refresh cycle from an external scheduler"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "slug",
+      "value": "agami",
+      "type": "string"
+    },
+    {
+      "key": "id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "replace-with-unsubscribe-token",
+      "type": "string"
+    },
+    {
+      "key": "verificationToken",
+      "value": "replace-with-email-verification-token",
+      "type": "string"
+    },
+    {
+      "key": "resetToken",
+      "value": "replace-with-password-reset-token",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "citizenToken",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "lifeguardToken",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "csrfToken",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "cronSecret",
+      "value": "",
+      "type": "secret"
+    },
+    {
+      "key": "sinceUtc",
+      "value": "2026-11-21T00:00:00.000Z",
+      "type": "string"
+    }
+  ]
+}

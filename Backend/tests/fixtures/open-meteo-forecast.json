@@ -1,0 +1,17 @@
+[
+  {
+    "latitude": 31.0936,
+    "longitude": 29.7681,
+    "hourly": {
+      "time": ["2026-11-21T12:00", "2026-11-21T13:00", "2026-11-21T14:00"],
+      "wind_speed_10m": [32, 48, 25],
+      "wind_gusts_10m": [42, 60, 35],
+      "wind_direction_10m": [330, 335, 320],
+      "precipitation": [0, null, 0],
+      "weather_code": [1, 2, 1],
+      "visibility": [25000, 18000, 30000],
+      "uv_index": [4.2, 3.1, 2.5],
+      "temperature_2m": [28, 29, 30]
+    }
+  }
+]
