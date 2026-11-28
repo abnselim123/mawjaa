@@ -27,6 +27,10 @@ export interface AuthResponse {
     id: number;
     email: string;
     display_name: string;
+    first_name?: string | null;
+    last_name?: string | null;
+    national_id?: string | null;
+    phone?: string | null;
     role: UserRole;
     preferred_lang: string;
     default_user_type: string;
@@ -78,6 +82,10 @@ export class AuthService {
           email: response.user.email,
           role: response.user.role,
           display_name: response.user.display_name,
+          first_name: response.user.first_name || undefined,
+          last_name: response.user.last_name || undefined,
+          national_id: response.user.national_id || undefined,
+          phone: response.user.phone || undefined,
           preferred_lang: response.user.preferred_lang,
           default_user_type: response.user.default_user_type,
         };

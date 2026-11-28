@@ -258,7 +258,8 @@ export class AuthService {
   async login({ email, password }) {
     const normalizedEmail = email.trim().toLowerCase();
     const [rows] = await this.database.execute(
-      `SELECT id, email, password_hash, role, display_name, preferred_lang,
+      `SELECT id, email, password_hash, role, display_name, first_name, last_name,
+              national_id, phone, preferred_lang,
               default_user_type, email_verified_at, is_active, failed_login_count, locked_until
        FROM users WHERE email = ? LIMIT 1`,
       [normalizedEmail],
