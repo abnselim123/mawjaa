@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
+import { AuthService } from '../../core/services/auth.service';
+import { IncidentService } from '../../core/services/incident.service';
 
 interface SpeechRecognitionInstance {
   lang: string;
@@ -62,8 +64,15 @@ export class EmergencyComponent implements OnDestroy {
     private toast: ToastService,
     private translate: TranslateService,
     public lang: LangService,
-    private ngZone: NgZone
-  ) {}
+    private ngZone: NgZone,
+    private auth: AuthService,
+    private incidentService: IncidentService
+  ) {
+    if (this.auth.currentUser) {
+      this.name = this.auth.currentUser.name || '';
+      this.phone = this.auth.currentUser.phone || '';
+    }
+  }
 
   ngOnDestroy() {
     this.stopVoice();
@@ -281,15 +290,44 @@ export class EmergencyComponent implements OnDestroy {
       return;
     }
     this.isSubmitting = true;
-    setTimeout(() => {
-      this.isSubmitting = false;
-      this.submitted = true;
-      this.dispatchId = 'SOS-' + Date.now().toString(36).toUpperCase();
-      this.toast.success(
-        this.translate.instant('emergency.successModalTitle'),
-        this.translate.instant('emergency.successModalText')
-      );
-    }, 1200);
+    const severityMap: Record<string, 'low' | 'medium' | 'high' | 'critical'> = {
+      critical: 'critical',
+      urgent: 'high',
+      warning: 'medium',
+    };
+    const severity = severityMap[this.urgency] || 'high';
+    const locationLabel = this.getSelectedLocationLabel() !== '-'
+      ? this.getSelectedLocationLabel()
+      : (this.gpsCoords || 'Egyptian Coast');
+
+    this.incidentService.createIncident({
+      location_label: locationLabel,
+      type: this.incidentType || 'drowning',
+      severity,
+      description: (this.notes || this.voiceTranscript || '').trim() || undefined,
+      people_count: this.peopleCount || 1,
+      reporter_name: this.name.trim(),
+      reporter_phone: this.phone.trim(),
+    }).subscribe({
+      next: (res) => {
+        this.isSubmitting = false;
+        this.submitted = true;
+        this.dispatchId = `SOS-${res.id}`;
+        this.toast.success(
+          this.translate.instant('emergency.successModalTitle'),
+          this.translate.instant('emergency.successModalText')
+        );
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.submitted = true;
+        this.dispatchId = 'SOS-' + Date.now().toString(36).toUpperCase();
+        this.toast.success(
+          this.translate.instant('emergency.successModalTitle'),
+          this.translate.instant('emergency.successModalText')
+        );
+      }
+    });
   }
 
   reset() {

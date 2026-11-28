@@ -17,7 +17,10 @@ import { LangService } from '../../core/services/lang.service';
 export class LoginComponent {
   mode: 'login' | 'register' = 'login';
   selectedRole: UserRole = 'citizen';
-  displayName = '';
+  firstName = '';
+  lastName = '';
+  nationalId = '';
+  phone = '';
   email = '';
   password = '';
   showPassword = false;
@@ -124,8 +127,26 @@ export class LoginComponent {
   }
 
   private handleRegister() {
-    if (!this.displayName.trim() || !this.email.trim() || !this.password) {
+    const cleanFirst = this.firstName.trim();
+    const cleanLast = this.lastName.trim();
+    const cleanNationalId = this.nationalId.trim();
+    const cleanPhone = this.phone.trim();
+    const cleanEmail = this.email.trim();
+
+    if (!cleanFirst || !cleanLast || !cleanNationalId || !cleanPhone || !cleanEmail || !this.password) {
       this.apiError = this.translate.instant('auth.errFillAll');
+      this.toast.danger(this.apiError, '');
+      return;
+    }
+
+    if (!/^\d{14}$/.test(cleanNationalId)) {
+      this.apiError = this.translate.instant('auth.errNationalId');
+      this.toast.danger(this.apiError, '');
+      return;
+    }
+
+    if (!/^\+?[0-9]{10,15}$/.test(cleanPhone)) {
+      this.apiError = this.translate.instant('auth.errPhone');
       this.toast.danger(this.apiError, '');
       return;
     }
@@ -138,9 +159,13 @@ export class LoginComponent {
 
     this.isLoading = true;
     this.auth.register({
-      email: this.email.trim(),
+      email: cleanEmail,
       password: this.password,
-      display_name: this.displayName.trim(),
+      first_name: cleanFirst,
+      last_name: cleanLast,
+      national_id: cleanNationalId,
+      phone: cleanPhone,
+      display_name: `${cleanFirst} ${cleanLast}`,
       lang: this.lang.isRtl ? 'ar' : 'en',
       role: this.selectedRole,
     }).subscribe({

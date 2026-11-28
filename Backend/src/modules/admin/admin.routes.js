@@ -686,9 +686,11 @@ router.get(
   asyncRoute(async (req, res) => {
     const { limit, offset } = req.validated.query;
     const [rows] = await db.execute(
-      `SELECT i.id, i.occurred_at, i.type, i.severity, i.description,
+      `SELECT i.id, i.occurred_at, i.type, i.severity, i.status, i.description,
+              i.reporter_name, i.reporter_phone, i.location_label, i.people_count,
               i.nearest_risk_snapshot_id, b.id AS beach_id, b.slug,
-              b.name_ar, b.name_en, u.display_name AS reporter
+              b.name_ar, b.name_en, u.display_name AS reporter,
+              u.national_id AS reporter_national_id, u.phone AS user_phone
        FROM incidents i
        JOIN beaches b ON b.id = i.beach_id
        LEFT JOIN users u ON u.id = i.reported_by
@@ -708,6 +710,37 @@ router.get(
         hasMore: offset + rows.length < Number(count[0].total),
       },
     });
+  }),
+);
+
+const incidentStatusSchema = z
+  .object({
+    status: z.enum(['active', 'accepted', 'rejected', 'resolved']),
+  })
+  .strict();
+
+router.patch(
+  '/admin/incidents/:id/status',
+  validate(idParams, 'params'),
+  validate(incidentStatusSchema),
+  asyncRoute(async (req, res) => {
+    const incidentId = req.validated.params.id;
+    const { status } = req.body;
+    const [existing] = await db.execute('SELECT id, status FROM incidents WHERE id = ? LIMIT 1', [
+      incidentId,
+    ]);
+    if (!existing.length) {
+      throw new ApiError(404, 'INCIDENT_NOT_FOUND', 'Incident not found');
+    }
+    await auditedWrite(req.user.id, 'incident.status_updated', 'incidents', async (connection) => {
+      await connection.execute('UPDATE incidents SET status = ? WHERE id = ?', [status, incidentId]);
+      return {
+        entityId: incidentId,
+        diff: { from: existing[0].status, to: status },
+        value: { id: incidentId, status },
+      };
+    });
+    res.json({ id: incidentId, status });
   }),
 );
 

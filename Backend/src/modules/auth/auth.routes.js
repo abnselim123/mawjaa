@@ -25,7 +25,11 @@ const registerSchema = z
   .object({
     email: emailSchema,
     password: passwordSchema,
-    display_name: z.string().trim().min(1).max(150),
+    first_name: z.string().trim().min(1).max(80),
+    last_name: z.string().trim().min(1).max(80),
+    national_id: z.string().trim().regex(/^\d{14}$/, 'National ID must be 14 digits'),
+    phone: z.string().trim().regex(/^\+?[0-9]{10,15}$/, 'Valid phone number is required'),
+    display_name: z.string().trim().min(1).max(150).optional(),
     lang: z.enum(['ar', 'en']),
     role: z.enum(['citizen', 'lifeguard', 'admin']).default('citizen'),
   })
@@ -151,6 +155,10 @@ router.post(
     await authService.register({
       email: req.body.email,
       password: req.body.password,
+      first_name: req.body.first_name,
+      last_name: req.body.last_name,
+      national_id: req.body.national_id,
+      phone: req.body.phone,
       display_name: req.body.display_name,
       lang: req.body.lang,
       role: req.body.role,

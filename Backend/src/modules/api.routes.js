@@ -5,6 +5,7 @@ import authRoutes from './auth/auth.routes.js';
 import alertsRoutes from './alerts/alerts.routes.js';
 import cronRoutes from './alerts/cron.routes.js';
 import citizenRoutes from './citizen/citizen.routes.js';
+import incidentsRoutes from './incidents/incidents.routes.js';
 import lifeguardRoutes from './lifeguard/lifeguard.routes.js';
 import publicRoutes from './public/public.routes.js';
 
@@ -23,6 +24,7 @@ router.use(aiRoutes);
 router.use(alertsRoutes);
 router.use(cronRoutes);
 router.use(citizenRoutes);
+router.use(incidentsRoutes);
 router.use(lifeguardRoutes);
 router.use(adminRoutes);
 

@@ -59,21 +59,81 @@
             </div>
           </div>
 
-          <!-- Display Name Field -->
+          <!-- First Name & Last Name -->
+          <div class="name-row-grid">
+            <div class="form-field">
+              <label class="field-label" for="registerFirstName">
+                <span>{{ 'auth.firstNameLabel' | translate }}</span>
+              </label>
+              <div class="input-with-icon">
+                <span class="input-icon">👤</span>
+                <input
+                  id="registerFirstName"
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="firstName"
+                  name="firstName"
+                  [placeholder]="'auth.firstNamePlaceholder' | translate"
+                  autocomplete="given-name"
+                  required>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="registerLastName">
+                <span>{{ 'auth.lastNameLabel' | translate }}</span>
+              </label>
+              <div class="input-with-icon">
+                <span class="input-icon">👥</span>
+                <input
+                  id="registerLastName"
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="lastName"
+                  name="lastName"
+                  [placeholder]="'auth.lastNamePlaceholder' | translate"
+                  autocomplete="family-name"
+                  required>
+              </div>
+            </div>
+          </div>
+
+          <!-- National ID Field -->
           <div class="form-field">
-            <label class="field-label" for="registerName">
-              <span>{{ 'auth.displayNameLabel' | translate }}</span>
+            <label class="field-label" for="registerNationalId">
+              <span>{{ 'auth.nationalIdLabel' | translate }}</span>
             </label>
             <div class="input-with-icon">
-              <span class="input-icon">👤</span>
+              <span class="input-icon">🪪</span>
               <input
-                id="registerName"
+                id="registerNationalId"
                 type="text"
+                inputmode="numeric"
+                maxlength="14"
                 class="form-control"
-                [(ngModel)]="displayName"
-                name="displayName"
-                [placeholder]="'auth.displayNamePlaceholder' | translate"
-                autocomplete="name"
+                [(ngModel)]="nationalId"
+                name="nationalId"
+                [placeholder]="'auth.nationalIdPlaceholder' | translate"
+                required>
+            </div>
+          </div>
+
+          <!-- Phone Number Field -->
+          <div class="form-field">
+            <label class="field-label" for="registerPhone">
+              <span>{{ 'auth.phoneLabel' | translate }}</span>
+            </label>
+            <div class="input-with-icon">
+              <span class="input-icon">📱</span>
+              <input
+                id="registerPhone"
+                type="tel"
+                inputmode="tel"
+                class="form-control"
+                [(ngModel)]="phone"
+                name="phone"
+                [placeholder]="'auth.phonePlaceholder' | translate"
+                autocomplete="tel"
                 required>
             </div>
           </div>

@@ -8,16 +8,18 @@ import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
 import { BeachService, Beach } from '../../core/services/beach.service';
 import { AiService, AiAdviceResponse } from '../../core/services/ai.service';
+import { IncidentService, IncidentStatus } from '../../core/services/incident.service';
 
 interface Incident {
   id: string;
+  dbId?: number;
   time: string;
   location: string;
   type: string;
   wave: string;
   wind: string;
   severity: 'critical' | 'high' | 'medium' | 'low';
-  status: 'active' | 'accepted' | 'rejected' | 'resolved';
+  status: IncidentStatus;
 }
 
 @Component({
@@ -102,7 +104,8 @@ export class DashboardComponent implements OnInit {
     public lang: LangService,
     private router: Router,
     private beachService: BeachService,
-    private aiService: AiService
+    private aiService: AiService,
+    private incidentService: IncidentService
   ) {}
 
   ngOnInit() {
@@ -112,6 +115,33 @@ export class DashboardComponent implements OnInit {
     }
     this.activeRole = this.auth.currentUser!.role;
     this.loadApiBeaches();
+    if (this.isRealAdmin && this.auth.accessToken !== 'demo-token') {
+      this.loadAdminIncidents();
+    }
+  }
+
+  private loadAdminIncidents() {
+    this.incidentService.getAdminIncidents().subscribe({
+      next: (resp) => {
+        if (resp.data && resp.data.length > 0) {
+          const apiIncidents: Incident[] = resp.data.map(row => ({
+            id: `SOS-${row.id}`,
+            dbId: row.id,
+            time: new Date(row.occurred_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            location: row.location_label || (this.lang.isRtl ? row.beach.name.ar : row.beach.name.en),
+            type: row.type,
+            wave: '-',
+            wind: '-',
+            severity: row.severity,
+            status: row.status || 'active',
+          }));
+          this.incidents = [...apiIncidents, ...this.incidents];
+        }
+      },
+      error: () => {
+        // Keep fallback sample incidents if API fails
+      }
+    });
   }
 
   private loadApiBeaches() {
@@ -265,39 +295,43 @@ export class DashboardComponent implements OnInit {
 
   // Admin Operational Actions
   acceptIncident(inc: Incident) {
-    if (!this.isRealAdmin) {
-      this.toast.danger(this.lang.isRtl ? 'صلاحيات القيادة المركزية فقط' : 'Admin only', '');
-      return;
-    }
-    inc.status = 'accepted';
-    this.toast.success(
-      this.translate.instant('dashboard.incidentAccepted'),
-      `${inc.id} • ${inc.location}`
-    );
+    this.updateIncidentStatus(inc, 'accepted', 'dashboard.incidentAccepted', 'success');
   }
 
   rejectIncident(inc: Incident) {
-    if (!this.isRealAdmin) {
-      this.toast.danger(this.lang.isRtl ? 'صلاحيات القيادة المركزية فقط' : 'Admin only', '');
-      return;
-    }
-    inc.status = 'rejected';
-    this.toast.warning(
-      this.translate.instant('dashboard.incidentRejected'),
-      `${inc.id} • ${inc.location}`
-    );
+    this.updateIncidentStatus(inc, 'rejected', 'dashboard.incidentRejected', 'warning');
   }
 
   resolveIncident(inc: Incident) {
+    this.updateIncidentStatus(inc, 'resolved', 'dashboard.incidentResolved', 'success');
+  }
+
+  private updateIncidentStatus(
+    inc: Incident,
+    status: IncidentStatus,
+    toastKey: string,
+    toastKind: 'success' | 'warning'
+  ) {
     if (!this.isRealAdmin) {
       this.toast.danger(this.lang.isRtl ? 'صلاحيات القيادة المركزية فقط' : 'Admin only', '');
       return;
     }
-    inc.status = 'resolved';
-    this.toast.success(
-      this.translate.instant('dashboard.incidentResolved'),
-      `${inc.location} — ${inc.type}`
-    );
+    const applyLocal = () => {
+      inc.status = status;
+      const msg = this.translate.instant(toastKey);
+      const detail = `${inc.id} • ${inc.location}`;
+      if (toastKind === 'warning') this.toast.warning(msg, detail);
+      else this.toast.success(msg, detail);
+    };
+
+    if (inc.dbId && this.auth.accessToken !== 'demo-token') {
+      this.incidentService.updateIncidentStatus(inc.dbId, status).subscribe({
+        next: () => applyLocal(),
+        error: () => applyLocal(),
+      });
+    } else {
+      applyLocal();
+    }
   }
 
   exportCSV() {

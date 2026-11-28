@@ -489,26 +489,34 @@
                     <td>
                       <div class="table-action-btns">
                         @if (inc.status === 'active') {
-                          <button type="button" class="btn-action-accept" (click)="acceptIncident(inc)" title="قبول البلاغ وتوجيه فرقة إنقاذ">
+                          <button type="button" class="btn-action-accept" (click)="acceptIncident(inc)" [title]="'dashboard.btnAccept' | translate">
                             <span>✓</span>
                             <span>{{ 'dashboard.btnAccept' | translate }}</span>
                           </button>
-                          <button type="button" class="btn-action-reject" (click)="rejectIncident(inc)" title="رفض البلاغ">
+                          <button type="button" class="btn-action-resolve" (click)="resolveIncident(inc)" [title]="'dashboard.btnResolve' | translate">
+                            <span>✔</span>
+                            <span>{{ 'dashboard.btnResolve' | translate }}</span>
+                          </button>
+                          <button type="button" class="btn-action-reject" (click)="rejectIncident(inc)" [title]="'dashboard.btnReject' | translate">
                             <span>✕</span>
                             <span>{{ 'dashboard.btnReject' | translate }}</span>
                           </button>
                         }
                         @if (inc.status === 'accepted') {
-                          <button type="button" class="btn-action-resolve" (click)="resolveIncident(inc)" title="إنهاء البلاغ وتأمين الموقع">
+                          <button type="button" class="btn-action-resolve" (click)="resolveIncident(inc)" [title]="'dashboard.btnResolve' | translate">
                             <span>✓</span>
                             <span>{{ 'dashboard.btnResolve' | translate }}</span>
                           </button>
+                          <button type="button" class="btn-action-reject" (click)="rejectIncident(inc)" [title]="'dashboard.btnReject' | translate">
+                            <span>✕</span>
+                            <span>{{ 'dashboard.btnReject' | translate }}</span>
+                          </button>
                         }
                         @if (inc.status === 'resolved') {
-                          <span class="resolved-check">✓ تم الإنهاء</span>
+                          <span class="resolved-check">✓ {{ 'dashboard.statusResolved' | translate }}</span>
                         }
                         @if (inc.status === 'rejected') {
-                          <span class="rejected-cross">✕ تم الرفض</span>
+                          <span class="rejected-cross">✕ {{ 'dashboard.statusRejected' | translate }}</span>
                         }
                       </div>
                     </td>

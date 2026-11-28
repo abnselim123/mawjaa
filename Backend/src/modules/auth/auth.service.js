@@ -43,6 +43,10 @@ function profile(user) {
     email: user.email,
     role: user.role,
     display_name: user.display_name,
+    first_name: user.first_name || null,
+    last_name: user.last_name || null,
+    national_id: user.national_id || null,
+    phone: user.phone || null,
     preferred_lang: user.preferred_lang,
     default_user_type: user.default_user_type,
     email_verified: Boolean(user.email_verified_at),
@@ -139,27 +143,50 @@ export class AuthService {
     );
   }
 
-  async register({ email, password, display_name, lang, role = 'citizen' }) {
+  async register({
+    email,
+    password,
+    first_name = '',
+    last_name = '',
+    national_id = null,
+    phone = null,
+    display_name,
+    lang,
+    role = 'citizen',
+  }) {
     const normalizedEmail = email.trim().toLowerCase();
     const allowedRoles = ['citizen', 'lifeguard', 'admin'];
     const assignedRole = allowedRoles.includes(role) ? role : 'citizen';
+    const cleanFirst = first_name.trim();
+    const cleanLast = last_name.trim();
+    const fullName = (display_name && display_name.trim()) || `${cleanFirst} ${cleanLast}`.trim();
     const passwordHash = await this.passwordHasher.hash(password, BCRYPT_COST);
     const autoVerify = env.NODE_ENV !== 'production' && !env.SMTP_HOST;
     try {
       await transaction(this.database, async (connection) => {
         const [result] = await connection.execute(
           `INSERT INTO users
-           (email, password_hash, role, display_name, preferred_lang, default_user_type,
-            email_verified_at, is_active, failed_login_count)
-           VALUES (?, ?, ?, ?, ?, 'swimmer', ${autoVerify ? 'UTC_TIMESTAMP()' : 'NULL'}, 1, 0)`,
-          [normalizedEmail, passwordHash, assignedRole, display_name.trim(), lang],
+           (email, password_hash, role, display_name, first_name, last_name, national_id, phone,
+            preferred_lang, default_user_type, email_verified_at, is_active, failed_login_count)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'swimmer', ${autoVerify ? 'UTC_TIMESTAMP()' : 'NULL'}, 1, 0)`,
+          [
+            normalizedEmail,
+            passwordHash,
+            assignedRole,
+            fullName,
+            cleanFirst || null,
+            cleanLast || null,
+            national_id ? national_id.trim() : null,
+            phone ? phone.trim() : null,
+            lang,
+          ],
         );
         if (!autoVerify) {
           await this.queueToken(connection, {
             user: {
               id: result.insertId,
               email: normalizedEmail,
-              display_name: display_name.trim(),
+              display_name: fullName,
             },
             table: 'email_verification_tokens',
             purpose: 'verify',

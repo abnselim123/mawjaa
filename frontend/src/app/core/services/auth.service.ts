@@ -11,6 +11,10 @@ export interface MawjaUser {
   email: string;
   role: UserRole;
   display_name?: string;
+  first_name?: string;
+  last_name?: string;
+  national_id?: string;
+  phone?: string;
   preferred_lang?: string;
   default_user_type?: string;
 }
@@ -132,7 +136,11 @@ export class AuthService {
   register(data: {
     email: string;
     password: string;
-    display_name: string;
+    first_name: string;
+    last_name: string;
+    national_id: string;
+    phone: string;
+    display_name?: string;
     lang: 'ar' | 'en';
     role: UserRole;
   }): Observable<{ accepted?: boolean; message?: { ar: string; en: string } }> {
