@@ -53,18 +53,9 @@ export class LoginComponent {
     this.showPassword = !this.showPassword;
   }
 
-  quickDemo(role: UserRole) {
-    this.mode = 'login';
+  selectRole(role: UserRole) {
     this.selectedRole = role;
-    const demoCredentials: Record<UserRole, { email: string; password: string }> = {
-      lifeguard: { email: 'lifeguard@mawja.gov.eg', password: 'rescue2024' },
-      admin:     { email: 'admin@mawja.gov.eg',     password: 'admin2024' },
-      citizen:   { email: 'citizen@mawja.eg',       password: 'beach2024' },
-    };
-    const demo = demoCredentials[role];
-    this.email = demo.email;
-    this.password = demo.password;
-    this.onSubmit();
+    this.apiError = '';
   }
 
   onSubmit() {
@@ -182,6 +173,17 @@ export class LoginComponent {
           this.apiError = this.lang.isRtl
             ? 'الخادم غير متاح حالياً لتسجيل حساب جديد.'
             : 'Backend unavailable for registration.';
+        } else if (err.status === 409) {
+          const code = err.error?.error?.code;
+          if (code === 'DUPLICATE_NATIONAL_ID') {
+            this.apiError = this.translate.instant('auth.errDuplicateNationalId');
+          } else if (code === 'DUPLICATE_PHONE') {
+            this.apiError = this.translate.instant('auth.errDuplicatePhone');
+          } else if (code === 'DUPLICATE_EMAIL') {
+            this.apiError = this.translate.instant('auth.errDuplicateEmail');
+          } else {
+            this.apiError = this.translate.instant('auth.errDuplicateAccount');
+          }
         } else if (err.status === 429) {
           this.apiError = this.lang.isRtl
             ? 'محاولات كثيرة. يرجى الانتظار قليلاً والمحاولة مجدداً.'

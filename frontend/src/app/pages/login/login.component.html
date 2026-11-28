@@ -41,24 +41,24 @@
 
       <!-- Login / Register Form -->
       <form (ngSubmit)="onSubmit()" class="login-form">
-        @if (mode === 'register') {
-          <!-- Role Selector -->
-          <div class="form-field">
-            <label class="field-label">{{ 'auth.roleSelect' | translate }}</label>
-            <div class="role-selector-grid">
-              @for (r of roles; track r.id) {
-                <button
-                  type="button"
-                  class="role-select-card"
-                  [class.selected]="selectedRole === r.id"
-                  (click)="selectedRole = r.id">
-                  <span class="role-icon">{{ r.icon }}</span>
-                  <span class="role-name">{{ r.labelKey | translate }}</span>
-                </button>
-              }
-            </div>
+        <!-- Role Selector (Both Login & Register - no auto-fill) -->
+        <div class="form-field">
+          <label class="field-label">{{ 'auth.roleSelect' | translate }}</label>
+          <div class="role-selector-grid">
+            @for (r of roles; track r.id) {
+              <button
+                type="button"
+                class="role-select-card"
+                [class.selected]="selectedRole === r.id"
+                (click)="selectRole(r.id)">
+                <span class="role-icon">{{ r.icon }}</span>
+                <span class="role-name">{{ r.labelKey | translate }}</span>
+              </button>
+            }
           </div>
+        </div>
 
+        @if (mode === 'register') {
           <!-- First Name & Last Name -->
           <div class="name-row-grid">
             <div class="form-field">
@@ -218,39 +218,6 @@
           }
         </button>
       </form>
-
-      @if (mode === 'login') {
-        <!-- Quick 1-Click Demo Section -->
-        <div class="demo-divider">
-          <span class="divider-text">{{ 'auth.quickDemoRoles' | translate }}</span>
-        </div>
-
-        <div class="demo-chips-grid">
-          <button type="button" class="demo-chip-btn chip-citizen" (click)="quickDemo('citizen')">
-            <span class="chip-icon">🏖️</span>
-            <div class="chip-text">
-              <span class="chip-role">{{ 'auth.demoCitizenBtn' | translate }}</span>
-              <span class="chip-desc">متابعة الشواطئ والأمان</span>
-            </div>
-          </button>
-
-          <button type="button" class="demo-chip-btn chip-lifeguard" (click)="quickDemo('lifeguard')">
-            <span class="chip-icon">🏄</span>
-            <div class="chip-text">
-              <span class="chip-role">{{ 'auth.demoLifeguardBtn' | translate }}</span>
-              <span class="chip-desc">الرايات والإنقاذ السريع</span>
-            </div>
-          </button>
-
-          <button type="button" class="demo-chip-btn chip-admin" (click)="quickDemo('admin')">
-            <span class="chip-icon">🏛️</span>
-            <div class="chip-text">
-              <span class="chip-role">{{ 'auth.demoAdminBtn' | translate }}</span>
-              <span class="chip-desc">القيادة والرقابة المركزية</span>
-            </div>
-          </button>
-        </div>
-      }
 
       <!-- Card Footer -->
       <div class="login-footer">

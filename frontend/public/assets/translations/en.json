@@ -93,7 +93,11 @@
     "phoneLabel": "Phone Number",
     "phonePlaceholder": "e.g., 01012345678",
     "errNationalId": "Please enter a valid 14-digit National ID.",
-    "errPhone": "Please enter a valid phone number (10 to 15 digits)."
+    "errPhone": "Please enter a valid phone number (10 to 15 digits).",
+    "errDuplicateNationalId": "This National ID is already registered to another account.",
+    "errDuplicatePhone": "This phone number is already registered to another account.",
+    "errDuplicateEmail": "This email is already registered to another account.",
+    "errDuplicateAccount": "Email, National ID, or phone number is already registered."
   },
   "hero": {
     "badge": "Real-Time Coastal Watch Egypt",

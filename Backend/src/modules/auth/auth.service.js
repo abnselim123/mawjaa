@@ -160,10 +160,31 @@ export class AuthService {
     const cleanFirst = first_name.trim();
     const cleanLast = last_name.trim();
     const fullName = (display_name && display_name.trim()) || `${cleanFirst} ${cleanLast}`.trim();
+    const cleanNationalId = national_id ? national_id.trim() : null;
+    const cleanPhone = phone ? phone.trim() : null;
     const passwordHash = await this.passwordHasher.hash(password, BCRYPT_COST);
     const autoVerify = env.NODE_ENV !== 'production' && !env.SMTP_HOST;
     try {
       await transaction(this.database, async (connection) => {
+        const [existing] = await connection.execute(
+          `SELECT email, national_id, phone FROM users
+           WHERE email = ? OR (? IS NOT NULL AND national_id = ?) OR (? IS NOT NULL AND phone = ?)
+           LIMIT 1`,
+          [normalizedEmail, cleanNationalId, cleanNationalId, cleanPhone, cleanPhone],
+        );
+        if (existing.length) {
+          const row = existing[0];
+          if (row.email === normalizedEmail) {
+            throw new ApiError(409, 'DUPLICATE_EMAIL', 'This email is already registered');
+          }
+          if (cleanNationalId && row.national_id === cleanNationalId) {
+            throw new ApiError(409, 'DUPLICATE_NATIONAL_ID', 'This National ID is already registered');
+          }
+          if (cleanPhone && row.phone === cleanPhone) {
+            throw new ApiError(409, 'DUPLICATE_PHONE', 'This phone number is already registered');
+          }
+        }
+
         const [result] = await connection.execute(
           `INSERT INTO users
            (email, password_hash, role, display_name, first_name, last_name, national_id, phone,
@@ -176,8 +197,8 @@ export class AuthService {
             fullName,
             cleanFirst || null,
             cleanLast || null,
-            national_id ? national_id.trim() : null,
-            phone ? phone.trim() : null,
+            cleanNationalId,
+            cleanPhone,
             lang,
           ],
         );
@@ -194,7 +215,9 @@ export class AuthService {
         }
       });
     } catch (error) {
-      if (error.code === 'ER_DUP_ENTRY') return { accepted: true };
+      if (error.code === 'ER_DUP_ENTRY') {
+        throw new ApiError(409, 'DUPLICATE_ACCOUNT', 'Email, National ID, or phone is already registered');
+      }
       throw error;
     }
     return { accepted: true };
