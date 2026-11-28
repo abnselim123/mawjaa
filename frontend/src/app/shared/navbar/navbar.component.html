@@ -40,7 +40,9 @@
       <a [routerLink]="['/home']"      routerLinkActive="active" class="nav-link">{{ 'nav.home' | translate }}</a>
       <a [routerLink]="['/map']"       routerLinkActive="active" class="nav-link">{{ 'nav.map' | translate }}</a>
       <a [routerLink]="['/safety']"    routerLinkActive="active" class="nav-link">{{ 'nav.safety' | translate }}</a>
-      <a [routerLink]="['/emergency']" routerLinkActive="active" class="nav-link">{{ 'nav.emergency' | translate }}</a>
+      @if (user) {
+        <a [routerLink]="['/emergency']" routerLinkActive="active" class="nav-link">{{ 'nav.emergency' | translate }}</a>
+      }
 
       <!-- Role-Based Dashboard Portal Link: ONLY shown when logged in -->
       @if (user) {
@@ -132,7 +134,9 @@
         <a [routerLink]="['/home']"      routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.home' | translate }}</a>
         <a [routerLink]="['/map']"       routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.map' | translate }}</a>
         <a [routerLink]="['/safety']"    routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.safety' | translate }}</a>
-        <a [routerLink]="['/emergency']" routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.emergency' | translate }}</a>
+        @if (user) {
+          <a [routerLink]="['/emergency']" routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.emergency' | translate }}</a>
+        }
 
         @if (user) {
           @if (user.role === 'admin') {

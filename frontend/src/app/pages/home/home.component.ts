@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
 import { BeachService, BeachRiskItem, AlertItem, AnnouncementItem } from '../../core/services/beach.service';
 import { LangService } from '../../core/services/lang.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-home',
@@ -45,7 +46,8 @@ export class HomeComponent implements OnInit {
 
   constructor(
     private beachService: BeachService,
-    public lang: LangService
+    public lang: LangService,
+    public auth: AuthService
   ) {}
 
   ngOnInit() {

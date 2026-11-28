@@ -18,7 +18,8 @@ export const routes: Routes = [
   },
   {
     path: 'emergency',
-    loadComponent: () => import('./pages/emergency/emergency.component').then(m => m.EmergencyComponent)
+    loadComponent: () => import('./pages/emergency/emergency.component').then(m => m.EmergencyComponent),
+    canActivate: [authGuard]
   },
   {
     path: 'safety',

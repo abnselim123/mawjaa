@@ -14,7 +14,9 @@
           <li><a [routerLink]="['/map']">{{ 'nav.map' | translate }}</a></li>
           <li><a [routerLink]="['/dashboard']">{{ 'nav.dashboard' | translate }}</a></li>
           <li><a [routerLink]="['/safety']">{{ 'nav.safety' | translate }}</a></li>
-          <li><a [routerLink]="['/emergency']">{{ 'nav.emergency' | translate }}</a></li>
+          @if (auth.isLoggedIn) {
+            <li><a [routerLink]="['/emergency']">{{ 'nav.emergency' | translate }}</a></li>
+          }
         </ul>
       </div>
       <div>
