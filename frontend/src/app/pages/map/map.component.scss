@@ -1,3 +1,6 @@
 :host { display: block; position: relative; }
-#leaflet-map { height: calc(100vh - 70px - 32px - 50px); flex: 1; min-height: 400px; }
+#leaflet-map { height: calc(100vh - 70px - 32px - 52px); flex: 1; min-height: 360px; }
+@media (max-width: 768px) {
+  #leaflet-map { height: 50vh; min-height: 320px; }
+}
 

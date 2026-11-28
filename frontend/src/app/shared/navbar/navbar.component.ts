@@ -41,6 +41,14 @@ export class NavbarComponent implements OnInit {
     this.lang.switch(l);
   }
 
+  toggleMobileMenu() {
+    this.mobileOpen = !this.mobileOpen;
+  }
+
+  closeMobileMenu() {
+    this.mobileOpen = false;
+  }
+
   logout() {
     const finishLogout = () => {
       const isAr = this.lang.isRtl;

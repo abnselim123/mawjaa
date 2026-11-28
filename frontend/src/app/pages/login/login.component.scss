@@ -308,11 +308,17 @@
     color: #94a3b8;
     margin-bottom: 0.75rem;
 
-    .signup-link {
+    .signup-link,
+    .signup-link-btn {
       color: #22d3ee;
       font-weight: 700;
       margin-inline-start: 0.35rem;
       text-decoration: none;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      cursor: pointer;
       &:hover { text-decoration: underline; }
     }
   }
@@ -323,4 +329,106 @@
     line-height: 1.5;
     margin: 0;
   }
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  background: rgba(2, 6, 23, 0.65);
+  padding: 0.35rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 1.5rem;
+
+  .mode-tab-btn {
+    padding: 0.65rem 0.75rem;
+    border: none;
+    border-radius: 0.65rem;
+    background: transparent;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &.active {
+      background: linear-gradient(135deg, #06b6d4, #22d3ee);
+      color: #020617;
+      box-shadow: 0 2px 10px rgba(34, 211, 238, 0.3);
+    }
+
+    &:hover:not(.active) {
+      color: #e2e8f0;
+    }
+  }
+}
+
+.role-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+
+  .role-select-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.75rem 0.4rem;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(2, 6, 23, 0.6);
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    .role-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .role-name {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    &:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    &.selected {
+      border-color: #22d3ee;
+      background: rgba(34, 211, 238, 0.16);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+    }
+  }
+}
+
+.field-hint {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-top: 0.15rem;
+}
+
+.auth-success-banner {
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid #10b981;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: #34d399;
+  margin-bottom: 1rem;
+}
+
+.auth-error-banner {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid #ef4444;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: #ef4444;
+  margin-bottom: 0.25rem;
 }

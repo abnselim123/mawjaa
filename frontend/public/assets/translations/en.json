@@ -70,7 +70,20 @@
     "badgeAdmin": "Admin",
     "badgeCitizen": "Citizen",
     "signedInAs": "Signed in as",
-    "backToHome": "Return to Home Page"
+    "backToHome": "Return to Home Page",
+    "registerTitle": "Create a Mawja Account",
+    "registerSubtitle": "Choose your role and enter your details to register on the platform",
+    "createAccountTab": "Create Account",
+    "roleSelect": "Select Account Role",
+    "displayNameLabel": "Full Name",
+    "displayNamePlaceholder": "e.g., Ahmed Mohamed",
+    "passwordHint": "Must be at least 12 characters with letters and numbers",
+    "createAccountBtn": "Create Account",
+    "creatingAccount": "Creating Account...",
+    "alreadyHaveAccount": "Already have an account?",
+    "signInLink": "Sign In",
+    "registerSuccess": "Account created successfully! You can sign in now.",
+    "errPasswordWeak": "Password must be at least 12 characters and include both letters and numbers."
   },
   "hero": {
     "badge": "Real-Time Coastal Watch Egypt",
@@ -341,7 +354,18 @@
     "dispatchId": "Dispatch Reference ID:",
     "etaText": "Estimated Rescue Response Time:",
     "etaVal": "2-4 minutes",
-    "closeBtn": "Acknowledge & Close"
+    "closeBtn": "Acknowledge & Close",
+    "modeManualTitle": "Type Report (Step-by-Step)",
+    "modeManualDesc": "Fill out the 4 emergency steps manually",
+    "modeVoiceTitle": "Voice SOS (Fast)",
+    "modeVoiceDesc": "Speak and auto-fill the emergency report",
+    "voiceStartBtn": "Speak Emergency Report",
+    "voiceStopBtn": "Stop Listening",
+    "voiceHint": "Example: \"Swimmer drowning at Sidi Bishr, 2 people, critical, phone 01012345678\"",
+    "voiceTranscriptLabel": "Spoken Report (editable)",
+    "voicePlaceholder": "Your spoken words will appear here and auto-fill the fields below...",
+    "voiceEditStepsBtn": "Review in 4 Steps",
+    "voiceErrEmpty": "Please speak or enter the emergency details first."
   },
   "safety": {
     "pageTitle": "Egyptian Coastal Safety Guide & Beach Protocols",

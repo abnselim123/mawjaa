@@ -27,6 +27,7 @@ const registerSchema = z
     password: passwordSchema,
     display_name: z.string().trim().min(1).max(150),
     lang: z.enum(['ar', 'en']),
+    role: z.enum(['citizen', 'lifeguard', 'admin']).default('citizen'),
   })
   .strict();
 const loginSchema = z
@@ -152,6 +153,7 @@ router.post(
       password: req.body.password,
       display_name: req.body.display_name,
       lang: req.body.lang,
+      role: req.body.role,
     });
     res.status(202).json({
       message: {

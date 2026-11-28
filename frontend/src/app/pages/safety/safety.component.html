@@ -89,81 +89,46 @@
 
           <!-- Beach Name + Source -->
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
-            <h3 style="font-weight:800;font-size:1.1rem;color:#22d3ee;">
-              {{ lang.isRtl ? adviceResult.beach.name.ar : adviceResult.beach.name.en }}
+            <h3 style="font-weight:800;font-size:1.15rem;color:#22d3ee;">
+              {{ getSelectedBeachLabel() }}
             </h3>
-            <span style="font-size:0.75rem;padding:0.2rem 0.6rem;border-radius:999px;background:rgba(34,211,238,0.1);color:#22d3ee;border:1px solid #22d3ee;">
+            <span style="font-size:0.8rem;padding:0.25rem 0.7rem;border-radius:999px;background:rgba(34,211,238,0.1);color:#22d3ee;border:1px solid #22d3ee;">
               {{ adviceResult.source === 'ai' ? '🤖 Claude AI' : '📋 Fallback' }}
             </span>
           </div>
 
-          <!-- Risk Level Card -->
-          <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-            <div class="glass-card" style="padding:1rem;flex:1;min-width:140px;">
-              <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.3rem;">{{ 'safety.riskLevel' | translate }}</div>
-              <div style="font-size:1.6rem;font-weight:800;" [style.color]="getRiskLevelColor(adviceResult.risk.level)">
-                {{ getRiskLevelEmoji(adviceResult.risk.level) }} {{ adviceResult.risk.level | uppercase }}
-              </div>
-            </div>
-
-            @if (adviceResult.risk.score !== null) {
-              <div class="glass-card" style="padding:1rem;flex:1;min-width:140px;">
-                <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.3rem;">{{ 'safety.riskScore' | translate }}</div>
-                <div style="font-size:1.6rem;font-weight:800;color:#22d3ee;">{{ adviceResult.risk.score | number:'1.0-1' }}</div>
-              </div>
-            }
-
-            @if (adviceResult.risk.confidence > 0) {
-              <div class="glass-card" style="padding:1rem;flex:1;min-width:140px;">
-                <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.3rem;">{{ 'safety.confidence' | translate }}</div>
-                <div style="font-size:1.6rem;font-weight:800;color:#34d399;">{{ adviceResult.risk.confidence | number:'1.0-0' }}%</div>
-              </div>
-            }
+          <!-- Summary -->
+          <div class="glass-card" style="padding:1rem;">
+            <div style="font-size:0.82rem;color:#94a3b8;margin-block-end:0.4rem;">{{ 'safety.riskLevel' | translate }}</div>
+            <p style="font-size:0.95rem;line-height:1.7;color:#e2e8f0;margin:0;">{{ getSummaryText(adviceResult) }}</p>
           </div>
 
-          <!-- Rip Current Status -->
-          @if (adviceResult.risk.ripCurrent) {
+          <!-- Advice List -->
+          @if (getAdviceList(adviceResult).length > 0) {
             <div class="glass-card" style="padding:1rem;">
-              <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.4rem;">{{ 'safety.ripCurrentStatus' | translate }}</div>
-              <div style="font-weight:700;" [style.color]="adviceResult.risk.ripCurrent.possible ? '#ef4444' : '#10b981'">
-                {{ adviceResult.risk.ripCurrent.possible ? '⚠️ ' + ('safety.ripPossible' | translate) : '✅ ' + ('safety.ripUnlikely' | translate) }}
-              </div>
-              <p style="font-size:0.8rem;color:#94a3b8;margin-block-start:0.3rem;">
-                {{ lang.isRtl ? adviceResult.risk.ripCurrent.reason_ar : adviceResult.risk.ripCurrent.reason_en }}
-              </p>
-            </div>
-          }
-
-          <!-- Risk Reasons -->
-          @if (getRiskReasons(adviceResult).length > 0) {
-            <div class="glass-card" style="padding:1rem;">
-              <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.5rem;">{{ 'safety.riskFactors' | translate }}</div>
-              @for (reason of getRiskReasons(adviceResult); track reason) {
-                <div style="font-size:0.85rem;color:#e2e8f0;line-height:1.6;padding:0.2rem 0;">• {{ reason }}</div>
+              <div style="font-size:0.82rem;color:#94a3b8;margin-block-end:0.5rem;">🤖 {{ 'safety.aiRecommendation' | translate }}</div>
+              @for (item of getAdviceList(adviceResult); track item) {
+                <div style="font-size:0.92rem;color:#e2e8f0;line-height:1.65;padding:0.25rem 0;">• {{ item }}</div>
               }
             </div>
           }
 
-          <!-- AI Advice Text -->
-          <div class="glass-card" style="padding:1rem;">
-            <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.5rem;">🤖 {{ 'safety.aiRecommendation' | translate }}</div>
-            <p style="font-size:0.9rem;line-height:1.7;color:#e2e8f0;">{{ getAdviceText(adviceResult) }}</p>
-          </div>
-
           <!-- Disclaimer -->
-          <p style="font-size:0.75rem;color:#64748b;padding:0.5rem;border-left:2px solid #334155;padding-inline-start:0.75rem;">
-            {{ adviceResult.disclaimer }}
-          </p>
+          @if (getDisclaimerText(adviceResult)) {
+            <p style="font-size:0.82rem;color:#94a3b8;padding:0.5rem;border-inline-start:2px solid #334155;padding-inline-start:0.75rem;">
+              {{ getDisclaimerText(adviceResult) }}
+            </p>
+          }
 
           <!-- Stale data notice -->
           @if (adviceResult.stale) {
-            <div style="font-size:0.8rem;color:#f59e0b;padding:0.5rem;border:1px solid #f59e0b;border-radius:6px;text-align:center;">
+            <div style="font-size:0.85rem;color:#f59e0b;padding:0.5rem;border:1px solid #f59e0b;border-radius:6px;text-align:center;">
               ⚠️ {{ 'safety.staleDataNotice' | translate }}
             </div>
           }
 
           <!-- Generated at -->
-          <p style="font-size:0.72rem;color:#475569;">
+          <p style="font-size:0.78rem;color:#64748b;">
             {{ 'safety.generatedAt' | translate }}: {{ adviceResult.generated_at | date:'medium' }}
           </p>
         </div>

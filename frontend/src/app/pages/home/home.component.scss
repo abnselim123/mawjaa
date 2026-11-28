@@ -376,3 +376,39 @@
     }
   }
 }
+
+@media (max-width: 768px) {
+  .telemetry-hero-card {
+    padding: 1.25rem;
+  }
+
+  .section-about,
+  .section-how,
+  .section-features,
+  .section-regions {
+    padding: 3rem 0;
+  }
+
+  .section-cta-banner {
+    padding: 2.5rem 0 3.5rem;
+
+    .cta-banner-card {
+      padding: 1.5rem;
+
+      .cta-content {
+        min-width: 0;
+
+        h2 { font-size: 1.35rem; }
+      }
+
+      .cta-buttons {
+        width: 100%;
+
+        .btn {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+  }
+}

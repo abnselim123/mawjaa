@@ -6,12 +6,79 @@
         <a routerLink="/home" class="login-brand" title="العودة للصفحة الرئيسية">
           <img src="/assets/images/mawja-logo.svg" alt="Mawja Logo" class="login-logo-img">
         </a>
-        <h1 class="login-title">{{ 'auth.loginTitle' | translate }}</h1>
-        <p class="login-subtitle">{{ 'auth.loginSubtitle' | translate }}</p>
+        <h1 class="login-title">
+          {{ (mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle') | translate }}
+        </h1>
+        <p class="login-subtitle">
+          {{ (mode === 'login' ? 'auth.loginSubtitle' : 'auth.registerSubtitle') | translate }}
+        </p>
       </div>
 
-      <!-- Standard Login Form -->
+      <!-- Mode Switcher Tabs -->
+      <div class="auth-mode-tabs">
+        <button
+          type="button"
+          class="mode-tab-btn"
+          [class.active]="mode === 'login'"
+          (click)="switchMode('login')">
+          {{ 'auth.signInBtn' | translate }}
+        </button>
+        <button
+          type="button"
+          class="mode-tab-btn"
+          [class.active]="mode === 'register'"
+          (click)="switchMode('register')">
+          {{ 'auth.createAccountTab' | translate }}
+        </button>
+      </div>
+
+      <!-- Registration Success Banner -->
+      @if (registerSuccess) {
+        <div class="auth-success-banner">
+          ✅ {{ registerSuccess }}
+        </div>
+      }
+
+      <!-- Login / Register Form -->
       <form (ngSubmit)="onSubmit()" class="login-form">
+        @if (mode === 'register') {
+          <!-- Role Selector -->
+          <div class="form-field">
+            <label class="field-label">{{ 'auth.roleSelect' | translate }}</label>
+            <div class="role-selector-grid">
+              @for (r of roles; track r.id) {
+                <button
+                  type="button"
+                  class="role-select-card"
+                  [class.selected]="selectedRole === r.id"
+                  (click)="selectedRole = r.id">
+                  <span class="role-icon">{{ r.icon }}</span>
+                  <span class="role-name">{{ r.labelKey | translate }}</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <!-- Display Name Field -->
+          <div class="form-field">
+            <label class="field-label" for="registerName">
+              <span>{{ 'auth.displayNameLabel' | translate }}</span>
+            </label>
+            <div class="input-with-icon">
+              <span class="input-icon">👤</span>
+              <input
+                id="registerName"
+                type="text"
+                class="form-control"
+                [(ngModel)]="displayName"
+                name="displayName"
+                [placeholder]="'auth.displayNamePlaceholder' | translate"
+                autocomplete="name"
+                required>
+            </div>
+          </div>
+        }
+
         <!-- Email / Identifier Field -->
         <div class="form-field">
           <label class="field-label" for="loginEmail">
@@ -19,12 +86,12 @@
           </label>
           <div class="input-with-icon">
             <span class="input-icon">✉️</span>
-            <input 
+            <input
               id="loginEmail"
-              type="text" 
-              class="form-control" 
-              [(ngModel)]="email" 
-              name="email" 
+              type="email"
+              class="form-control"
+              [(ngModel)]="email"
+              name="email"
               [placeholder]="'auth.emailPlaceholder' | translate"
               autocomplete="username"
               required>
@@ -37,38 +104,45 @@
             <label class="field-label" for="loginPassword">
               <span>{{ 'auth.passwordLabel' | translate }}</span>
             </label>
-            <a href="javascript:void(0)" class="forgot-link" (click)="$event.preventDefault()">
-              {{ 'auth.forgotPassword' | translate }}
-            </a>
+            @if (mode === 'login') {
+              <a href="javascript:void(0)" class="forgot-link" (click)="$event.preventDefault()">
+                {{ 'auth.forgotPassword' | translate }}
+              </a>
+            }
           </div>
           <div class="input-with-icon">
             <span class="input-icon">🔒</span>
-            <input 
+            <input
               id="loginPassword"
-              [type]="showPassword ? 'text' : 'password'" 
-              class="form-control" 
-              [(ngModel)]="password" 
-              name="password" 
+              [type]="showPassword ? 'text' : 'password'"
+              class="form-control"
+              [(ngModel)]="password"
+              name="password"
               [placeholder]="'auth.passwordPlaceholder' | translate"
-              autocomplete="current-password"
+              [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
               required>
             <button type="button" class="btn-toggle-pwd" (click)="togglePassword()" [title]="showPassword ? 'إخفاء' : 'إظهار'">
               {{ showPassword ? '🙈' : '👁️' }}
             </button>
           </div>
+          @if (mode === 'register') {
+            <span class="field-hint">{{ 'auth.passwordHint' | translate }}</span>
+          }
         </div>
 
         <!-- Options: Remember Me -->
-        <div class="form-options">
-          <label class="checkbox-label">
-            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe">
-            <span>{{ 'auth.rememberMe' | translate }}</span>
-          </label>
-        </div>
+        @if (mode === 'login') {
+          <div class="form-options">
+            <label class="checkbox-label">
+              <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe">
+              <span>{{ 'auth.rememberMe' | translate }}</span>
+            </label>
+          </div>
+        }
 
         <!-- API Error Message -->
         @if (apiError) {
-          <div style="background:rgba(239,68,68,0.1);border:1px solid #ef4444;border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:#ef4444;margin-block-end:0.75rem;">
+          <div class="auth-error-banner">
             ⚠️ {{ apiError }}
           </div>
         }
@@ -77,51 +151,64 @@
         <button type="submit" class="btn btn-login-submit" [disabled]="isLoading">
           @if (isLoading) {
             <span class="spinner-btn"></span>
-            <span>{{ 'auth.signingIn' | translate }}</span>
+            <span>{{ (mode === 'login' ? 'auth.signingIn' : 'auth.creatingAccount') | translate }}</span>
           } @else {
-            <span>{{ 'auth.signInBtn' | translate }}</span>
+            <span>{{ (mode === 'login' ? 'auth.signInBtn' : 'auth.createAccountBtn') | translate }}</span>
             <span class="arrow-icon">←</span>
           }
         </button>
       </form>
 
-      <!-- Quick 1-Click Demo Section (زي أي منصة تجريبية احترافية) -->
-      <div class="demo-divider">
-        <span class="divider-text">{{ 'auth.quickDemoRoles' | translate }}</span>
-      </div>
+      @if (mode === 'login') {
+        <!-- Quick 1-Click Demo Section -->
+        <div class="demo-divider">
+          <span class="divider-text">{{ 'auth.quickDemoRoles' | translate }}</span>
+        </div>
 
-      <div class="demo-chips-grid">
-        <button type="button" class="demo-chip-btn chip-citizen" (click)="quickDemo('citizen')">
-          <span class="chip-icon">🏖️</span>
-          <div class="chip-text">
-            <span class="chip-role">{{ 'auth.demoCitizenBtn' | translate }}</span>
-            <span class="chip-desc">متابعة الشواطئ والأمان</span>
-          </div>
-        </button>
+        <div class="demo-chips-grid">
+          <button type="button" class="demo-chip-btn chip-citizen" (click)="quickDemo('citizen')">
+            <span class="chip-icon">🏖️</span>
+            <div class="chip-text">
+              <span class="chip-role">{{ 'auth.demoCitizenBtn' | translate }}</span>
+              <span class="chip-desc">متابعة الشواطئ والأمان</span>
+            </div>
+          </button>
 
-        <button type="button" class="demo-chip-btn chip-lifeguard" (click)="quickDemo('lifeguard')">
-          <span class="chip-icon">🏄</span>
-          <div class="chip-text">
-            <span class="chip-role">{{ 'auth.demoLifeguardBtn' | translate }}</span>
-            <span class="chip-desc">الرايات والإنقاذ السريع</span>
-          </div>
-        </button>
+          <button type="button" class="demo-chip-btn chip-lifeguard" (click)="quickDemo('lifeguard')">
+            <span class="chip-icon">🏄</span>
+            <div class="chip-text">
+              <span class="chip-role">{{ 'auth.demoLifeguardBtn' | translate }}</span>
+              <span class="chip-desc">الرايات والإنقاذ السريع</span>
+            </div>
+          </button>
 
-        <button type="button" class="demo-chip-btn chip-admin" (click)="quickDemo('admin')">
-          <span class="chip-icon">🏛️</span>
-          <div class="chip-text">
-            <span class="chip-role">{{ 'auth.demoAdminBtn' | translate }}</span>
-            <span class="chip-desc">القيادة والرقابة المركزية</span>
-          </div>
-        </button>
-      </div>
+          <button type="button" class="demo-chip-btn chip-admin" (click)="quickDemo('admin')">
+            <span class="chip-icon">🏛️</span>
+            <div class="chip-text">
+              <span class="chip-role">{{ 'auth.demoAdminBtn' | translate }}</span>
+              <span class="chip-desc">القيادة والرقابة المركزية</span>
+            </div>
+          </button>
+        </div>
+      }
 
       <!-- Card Footer -->
       <div class="login-footer">
-        <p class="signup-prompt">
-          <span>{{ 'auth.noAccount' | translate }}</span>
-          <a routerLink="/emergency" class="signup-link">{{ 'auth.registerCitizen' | translate }}</a>
-        </p>
+        @if (mode === 'login') {
+          <p class="signup-prompt">
+            <span>{{ 'auth.noAccount' | translate }}</span>
+            <button type="button" class="signup-link-btn" (click)="switchMode('register')">
+              {{ 'auth.createAccountTab' | translate }}
+            </button>
+          </p>
+        } @else {
+          <p class="signup-prompt">
+            <span>{{ 'auth.alreadyHaveAccount' | translate }}</span>
+            <button type="button" class="signup-link-btn" (click)="switchMode('login')">
+              {{ 'auth.signInLink' | translate }}
+            </button>
+          </p>
+        }
         <p class="terms-text">{{ 'auth.termsNote' | translate }}</p>
       </div>
     </div>

@@ -1176,3 +1176,45 @@
     }
   }
 }
+
+@media (max-width: 768px) {
+  .role-switcher-banner {
+    padding: 1rem;
+  }
+
+  .role-switcher-controls .switcher-buttons {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .tower-header-card {
+    padding: 1.25rem;
+
+    .tower-quick-stats {
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+  }
+
+  .beach-telemetry-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .table-responsive,
+  .incidents-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  .flag-selector-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .beach-telemetry-row {
+    grid-template-columns: 1fr;
+  }
+}

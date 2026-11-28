@@ -3,32 +3,16 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-export interface AiAdviceRipCurrent {
-  possible: boolean;
-  estimated: boolean;
-  reason_ar: string;
-  reason_en: string;
-}
-
-export interface AiAdviceRisk {
-  score: number | null;
-  level: string;
-  reasons_ar: string[];
-  reasons_en: string[];
-  missing: string[];
-  confidence: number;
-  ripCurrent: AiAdviceRipCurrent;
-  forecastTime: string | null;
+export interface BilingualText {
+  ar: string;
+  en: string;
 }
 
 export interface AiAdviceResponse {
-  beach: { slug: string; name: { ar: string; en: string }; sea: string };
-  userType: string;
-  lang: string;
-  risk: AiAdviceRisk;
-  advice_ar: string;
-  advice_en: string;
-  disclaimer: string;
+  summary_ar: string;
+  summary_en: string;
+  advice: BilingualText[];
+  disclaimer: BilingualText;
   generated_at: string;
   source: 'ai' | 'fallback';
   stale: boolean;
@@ -36,7 +20,7 @@ export interface AiAdviceResponse {
 
 export interface AiBriefItem {
   rank: number;
-  beach: { slug: string; name: { ar: string; en: string }; sea: string };
+  beach: { slug: string; name: BilingualText; sea: string };
   score: number | null;
   level: string;
   priorityScore: number;

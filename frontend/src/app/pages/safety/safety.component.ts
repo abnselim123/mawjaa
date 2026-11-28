@@ -123,33 +123,22 @@ export class SafetyComponent implements OnInit {
     });
   }
 
-  getRiskLevelColor(level: string): string {
-    const colors: Record<string, string> = {
-      green: '#10b981',
-      yellow: '#f59e0b',
-      orange: '#f97316',
-      red: '#ef4444',
-      unknown: '#94a3b8'
-    };
-    return colors[level] ?? '#94a3b8';
+  getSelectedBeachLabel(): string {
+    const found = this.beaches.find(b => b.slug === this.selectedBeachSlug);
+    return found ? this.getBeachName(found) : this.selectedBeachSlug;
   }
 
-  getRiskLevelEmoji(level: string): string {
-    const emojis: Record<string, string> = {
-      green: '🟢',
-      yellow: '🟡',
-      orange: '🟠',
-      red: '🔴',
-      unknown: '⚫'
-    };
-    return emojis[level] ?? '⚫';
+  getSummaryText(result: AiAdviceResponse): string {
+    return this.lang.isRtl ? result.summary_ar : result.summary_en;
   }
 
-  getAdviceText(result: AiAdviceResponse): string {
-    return this.lang.isRtl ? result.advice_ar : result.advice_en;
+  getAdviceList(result: AiAdviceResponse): string[] {
+    if (!Array.isArray(result.advice)) return [];
+    return result.advice.map(item => (this.lang.isRtl ? item.ar : item.en));
   }
 
-  getRiskReasons(result: AiAdviceResponse): string[] {
-    return this.lang.isRtl ? result.risk.reasons_ar : result.risk.reasons_en;
+  getDisclaimerText(result: AiAdviceResponse): string {
+    if (!result.disclaimer) return '';
+    return this.lang.isRtl ? result.disclaimer.ar : result.disclaimer.en;
   }
 }

@@ -139,27 +139,32 @@ export class AuthService {
     );
   }
 
-  async register({ email, password, display_name, lang }) {
+  async register({ email, password, display_name, lang, role = 'citizen' }) {
     const normalizedEmail = email.trim().toLowerCase();
+    const allowedRoles = ['citizen', 'lifeguard', 'admin'];
+    const assignedRole = allowedRoles.includes(role) ? role : 'citizen';
     const passwordHash = await this.passwordHasher.hash(password, BCRYPT_COST);
+    const autoVerify = env.NODE_ENV !== 'production' && !env.SMTP_HOST;
     try {
       await transaction(this.database, async (connection) => {
         const [result] = await connection.execute(
           `INSERT INTO users
            (email, password_hash, role, display_name, preferred_lang, default_user_type,
             email_verified_at, is_active, failed_login_count)
-           VALUES (?, ?, 'citizen', ?, ?, 'swimmer', NULL, 1, 0)`,
-          [normalizedEmail, passwordHash, display_name.trim(), lang],
+           VALUES (?, ?, ?, ?, ?, 'swimmer', ${autoVerify ? 'UTC_TIMESTAMP()' : 'NULL'}, 1, 0)`,
+          [normalizedEmail, passwordHash, assignedRole, display_name.trim(), lang],
         );
-        await this.queueToken(connection, {
-          user: {
-            id: result.insertId,
-            email: normalizedEmail,
-            display_name: display_name.trim(),
-          },
-          table: 'email_verification_tokens',
-          purpose: 'verify',
-        });
+        if (!autoVerify) {
+          await this.queueToken(connection, {
+            user: {
+              id: result.insertId,
+              email: normalizedEmail,
+              display_name: display_name.trim(),
+            },
+            table: 'email_verification_tokens',
+            purpose: 'verify',
+          });
+        }
       });
     } catch (error) {
       if (error.code === 'ER_DUP_ENTRY') return { accepted: true };

@@ -134,8 +134,9 @@ export class AuthService {
     password: string;
     display_name: string;
     lang: 'ar' | 'en';
-  }): Observable<{ message: { ar: string; en: string } }> {
-    return this.http.post<{ message: { ar: string; en: string } }>(
+    role: UserRole;
+  }): Observable<{ accepted?: boolean; message?: { ar: string; en: string } }> {
+    return this.http.post<{ accepted?: boolean; message?: { ar: string; en: string } }>(
       `${this.base}/auth/register`,
       data
     );

@@ -93,7 +93,7 @@
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
               <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
             </svg>
-            <span>{{ 'nav.logout' | translate }}</span>
+            <span class="logout-text">{{ 'nav.logout' | translate }}</span>
           </button>
         </div>
       } @else {
@@ -104,8 +104,60 @@
           <span>{{ 'nav.loginToPortal' | translate }}</span>
         </a>
       }
+
+      <!-- Mobile Hamburger Toggle -->
+      <button
+        type="button"
+        class="nav-mobile-toggle"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="mobileOpen"
+        [attr.aria-label]="'nav.toggleMenu' | translate">
+        @if (mobileOpen) {
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        } @else {
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+        }
+      </button>
     </div>
   </div>
+
+  <!-- Mobile Navigation Drawer -->
+  @if (mobileOpen) {
+    <div class="mobile-nav-drawer">
+      <nav class="mobile-nav-links">
+        <a [routerLink]="['/home']"      routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.home' | translate }}</a>
+        <a [routerLink]="['/map']"       routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.map' | translate }}</a>
+        <a [routerLink]="['/safety']"    routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.safety' | translate }}</a>
+        <a [routerLink]="['/emergency']" routerLinkActive="active" class="mobile-nav-link" (click)="closeMobileMenu()">{{ 'nav.emergency' | translate }}</a>
+
+        @if (user) {
+          @if (user.role === 'admin') {
+            <a [routerLink]="['/dashboard']" routerLinkActive="active" class="mobile-nav-link portal-admin" (click)="closeMobileMenu()">
+              🏛️ {{ 'nav.portalAdmin' | translate }}
+            </a>
+          }
+          @if (user.role === 'lifeguard') {
+            <a [routerLink]="['/dashboard']" routerLinkActive="active" class="mobile-nav-link portal-lifeguard" (click)="closeMobileMenu()">
+              🏄 {{ 'nav.portalLifeguard' | translate }}
+            </a>
+          }
+          @if (user.role === 'citizen') {
+            <a [routerLink]="['/dashboard']" routerLinkActive="active" class="mobile-nav-link portal-citizen" (click)="closeMobileMenu()">
+              🏖️ {{ 'nav.portalCitizen' | translate }}
+            </a>
+          }
+        } @else {
+          <a [routerLink]="['/login']" class="mobile-nav-link mobile-login-link" (click)="closeMobileMenu()">
+            👤 {{ 'nav.loginToPortal' | translate }}
+          </a>
+        }
+      </nav>
+    </div>
+  }
 </header>
 
 <!-- Toast Container -->

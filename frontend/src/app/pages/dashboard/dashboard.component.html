@@ -290,12 +290,15 @@
               <div style="font-size:0.85rem;color:#94a3b8;padding:0.5rem 0;">🤖 {{ 'safety.analyzingText' | translate }}</div>
             } @else if (aiAdvice) {
               <div style="margin-block-start:1rem;padding:1rem;border-radius:8px;background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.25);">
-                <div style="font-size:0.75rem;color:#22d3ee;margin-block-end:0.35rem;font-weight:700;">
+                <div style="font-size:0.82rem;color:#22d3ee;margin-block-end:0.35rem;font-weight:700;">
                   🤖 {{ 'safety.aiRecommendation' | translate }} ({{ aiAdvice.source === 'ai' ? 'Claude AI' : 'Fallback' }})
                 </div>
-                <p style="font-size:0.9rem;line-height:1.6;color:#e2e8f0;margin:0;">
-                  {{ lang.isRtl ? aiAdvice.advice_ar : aiAdvice.advice_en }}
+                <p style="font-size:0.92rem;line-height:1.65;color:#e2e8f0;margin:0 0 0.5rem;">
+                  {{ lang.isRtl ? aiAdvice.summary_ar : aiAdvice.summary_en }}
                 </p>
+                @for (tip of aiAdvice.advice; track tip.en) {
+                  <div style="font-size:0.88rem;color:#cbd5e1;padding:0.15rem 0;">• {{ lang.isRtl ? tip.ar : tip.en }}</div>
+                }
               </div>
             }
           } @else if (beachForecastError) {

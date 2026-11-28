@@ -15,13 +15,22 @@ import { LangService } from '../../core/services/lang.service';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent {
+  mode: 'login' | 'register' = 'login';
   selectedRole: UserRole = 'citizen';
+  displayName = '';
   email = '';
   password = '';
   showPassword = false;
   rememberMe = true;
   isLoading = false;
   apiError = '';
+  registerSuccess = '';
+
+  readonly roles: { id: UserRole; icon: string; labelKey: string }[] = [
+    { id: 'citizen', icon: '🏖️', labelKey: 'auth.badgeCitizen' },
+    { id: 'lifeguard', icon: '🏄', labelKey: 'auth.badgeLifeguard' },
+    { id: 'admin', icon: '🏛️', labelKey: 'auth.badgeAdmin' },
+  ];
 
   constructor(
     private auth: AuthService,
@@ -31,11 +40,18 @@ export class LoginComponent {
     private router: Router
   ) {}
 
+  switchMode(newMode: 'login' | 'register') {
+    this.mode = newMode;
+    this.apiError = '';
+    this.registerSuccess = '';
+  }
+
   togglePassword() {
     this.showPassword = !this.showPassword;
   }
 
   quickDemo(role: UserRole) {
+    this.mode = 'login';
     this.selectedRole = role;
     const demoCredentials: Record<UserRole, { email: string; password: string }> = {
       lifeguard: { email: 'lifeguard@mawja.gov.eg', password: 'rescue2024' },
@@ -50,6 +66,13 @@ export class LoginComponent {
 
   onSubmit() {
     this.apiError = '';
+    this.registerSuccess = '';
+
+    if (this.mode === 'register') {
+      this.handleRegister();
+      return;
+    }
+
     if (!this.email || !this.password) {
       this.toast.danger(this.translate.instant('auth.errFillAll'), '');
       return;
@@ -96,6 +119,52 @@ export class LoginComponent {
           this.apiError = `Error ${err.status}: ${err.error?.message || 'Unknown error'}`;
           this.toast.danger(this.apiError, '');
         }
+      }
+    });
+  }
+
+  private handleRegister() {
+    if (!this.displayName.trim() || !this.email.trim() || !this.password) {
+      this.apiError = this.translate.instant('auth.errFillAll');
+      this.toast.danger(this.apiError, '');
+      return;
+    }
+
+    if (this.password.length < 12 || !/[A-Za-z]/.test(this.password) || !/[0-9]/.test(this.password)) {
+      this.apiError = this.translate.instant('auth.errPasswordWeak');
+      this.toast.danger(this.apiError, '');
+      return;
+    }
+
+    this.isLoading = true;
+    this.auth.register({
+      email: this.email.trim(),
+      password: this.password,
+      display_name: this.displayName.trim(),
+      lang: this.lang.isRtl ? 'ar' : 'en',
+      role: this.selectedRole,
+    }).subscribe({
+      next: () => {
+        this.isLoading = false;
+        const msg = this.translate.instant('auth.registerSuccess');
+        this.toast.success(msg, '');
+        this.mode = 'login';
+        this.registerSuccess = msg;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        if (err.status === 0) {
+          this.apiError = this.lang.isRtl
+            ? 'الخادم غير متاح حالياً لتسجيل حساب جديد.'
+            : 'Backend unavailable for registration.';
+        } else if (err.status === 429) {
+          this.apiError = this.lang.isRtl
+            ? 'محاولات كثيرة. يرجى الانتظار قليلاً والمحاولة مجدداً.'
+            : 'Too many attempts. Please wait and try again.';
+        } else {
+          this.apiError = err.error?.error?.message || err.error?.message || `Error ${err.status}`;
+        }
+        this.toast.danger(this.apiError, '');
       }
     });
   }
