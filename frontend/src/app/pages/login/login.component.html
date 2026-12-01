@@ -59,6 +59,30 @@
         </div>
 
         @if (mode === 'register') {
+          @if (selectedRole === 'lifeguard') {
+            <!-- Assigned Lifeguard Zone / Beach -->
+            <div class="form-field">
+              <label class="field-label" for="registerZone">
+                <span>📍 {{ 'auth.assignedZoneLabel' | translate }}</span>
+              </label>
+              <div class="input-with-icon">
+                <span class="input-icon">🏖️</span>
+                <select
+                  id="registerZone"
+                  class="form-control"
+                  [(ngModel)]="selectedBeachSlug"
+                  name="selectedBeachSlug"
+                  required>
+                  <option value="">{{ 'auth.assignedZonePlaceholder' | translate }}</option>
+                  @for (beach of beaches; track beach.slug) {
+                    <option [value]="beach.slug">{{ getBeachLabel(beach) }}</option>
+                  }
+                </select>
+              </div>
+              <span class="field-hint">{{ 'auth.assignedZoneHint' | translate }}</span>
+            </div>
+          }
+
           <!-- First Name & Last Name -->
           <div class="name-row-grid">
             <div class="form-field">

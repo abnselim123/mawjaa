@@ -688,12 +688,15 @@ router.get(
     const [rows] = await db.execute(
       `SELECT i.id, i.occurred_at, i.type, i.severity, i.status, i.description,
               i.reporter_name, i.reporter_phone, i.location_label, i.people_count,
+              i.claimed_at, i.resolved_at, i.assigned_lifeguard_id,
               i.nearest_risk_snapshot_id, b.id AS beach_id, b.slug,
-              b.name_ar, b.name_en, u.display_name AS reporter,
-              u.national_id AS reporter_national_id, u.phone AS user_phone
+              b.name_ar, b.name_en, b.governorate_ar, b.governorate_en,
+              u.display_name AS reporter, u.national_id AS reporter_national_id,
+              u.phone AS user_phone, lg.display_name AS assigned_lifeguard_name
        FROM incidents i
        JOIN beaches b ON b.id = i.beach_id
        LEFT JOIN users u ON u.id = i.reported_by
+       LEFT JOIN users lg ON lg.id = i.assigned_lifeguard_id
        ORDER BY i.occurred_at DESC LIMIT ? OFFSET ?`,
       [limit, offset],
     );
@@ -701,7 +704,12 @@ router.get(
     res.json({
       data: rows.map((row) => ({
         ...row,
-        beach: { id: row.beach_id, slug: row.slug, name: { ar: row.name_ar, en: row.name_en } },
+        beach: {
+          id: row.beach_id,
+          slug: row.slug,
+          name: { ar: row.name_ar, en: row.name_en },
+          governorate: { ar: row.governorate_ar, en: row.governorate_en },
+        },
       })),
       pagination: {
         limit,
@@ -715,7 +723,7 @@ router.get(
 
 const incidentStatusSchema = z
   .object({
-    status: z.enum(['active', 'accepted', 'rejected', 'resolved']),
+    status: z.enum(['active', 'in_progress', 'accepted', 'rejected', 'resolved']),
   })
   .strict();
 
@@ -733,7 +741,17 @@ router.patch(
       throw new ApiError(404, 'INCIDENT_NOT_FOUND', 'Incident not found');
     }
     await auditedWrite(req.user.id, 'incident.status_updated', 'incidents', async (connection) => {
-      await connection.execute('UPDATE incidents SET status = ? WHERE id = ?', [status, incidentId]);
+      if (status === 'resolved') {
+        await connection.execute(
+          'UPDATE incidents SET status = ?, resolved_at = COALESCE(resolved_at, UTC_TIMESTAMP()) WHERE id = ?',
+          [status, incidentId],
+        );
+      } else {
+        await connection.execute('UPDATE incidents SET status = ? WHERE id = ?', [
+          status,
+          incidentId,
+        ]);
+      }
       return {
         entityId: incidentId,
         diff: { from: existing[0].status, to: status },

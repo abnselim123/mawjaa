@@ -39,6 +39,17 @@
 
     .lifeguard-dot { background: #fbbf24; box-shadow: 0 0 6px #fbbf24; }
 
+    .nav-alert-pill {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.1rem 0.45rem;
+      border-radius: 9999px;
+      line-height: 1.2;
+      animation: bell-pulse 1.6s infinite;
+    }
+
     &:hover, &.active {
       background: rgba(245, 158, 11, 0.3);
       color: #fff !important;
@@ -59,6 +70,51 @@
       border-color: #34d399;
     }
   }
+}
+
+.nav-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: all 0.2s ease;
+
+  &.has-alerts {
+    border-color: rgba(239, 68, 68, 0.65);
+    background: rgba(239, 68, 68, 0.16);
+    animation: bell-pulse 1.6s infinite;
+  }
+
+  .bell-badge {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #020617;
+  }
+}
+
+@keyframes bell-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 }
 
 .nav-user-profile {
@@ -232,7 +288,52 @@
     padding: 0.5rem 0.65rem;
   }
 
-  .nav-user-profile {
+  .nav-bell-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: all 0.2s ease;
+
+  &.has-alerts {
+    border-color: rgba(239, 68, 68, 0.65);
+    background: rgba(239, 68, 68, 0.16);
+    animation: bell-pulse 1.6s infinite;
+  }
+
+  .bell-badge {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #020617;
+  }
+}
+
+@keyframes bell-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); }
+  70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+.nav-user-profile {
     gap: 0.4rem;
     padding: 0.25rem 0.45rem;
 

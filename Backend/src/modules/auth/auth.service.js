@@ -37,7 +37,7 @@ function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-function profile(user) {
+function profile(user, assignedBeaches = undefined) {
   return {
     id: user.id,
     email: user.email,
@@ -51,7 +51,21 @@ function profile(user) {
     default_user_type: user.default_user_type,
     email_verified: Boolean(user.email_verified_at),
     is_active: Boolean(user.is_active),
+    assigned_beaches: assignedBeaches ?? user.assigned_beaches ?? [],
   };
+}
+
+async function loadAssignedBeaches(database, userId, role) {
+  if (role !== 'lifeguard' || !userId) return [];
+  const [rows] = await database.execute(
+    `SELECT b.id, b.slug, b.name_ar, b.name_en, b.governorate_ar, b.governorate_en
+     FROM lifeguard_assignments la
+     JOIN beaches b ON b.id = la.beach_id
+     WHERE la.user_id = ? AND b.is_active = 1
+     ORDER BY b.name_en ASC`,
+    [userId],
+  );
+  return rows;
 }
 
 function makeAccessToken(user) {
@@ -153,6 +167,7 @@ export class AuthService {
     display_name,
     lang,
     role = 'citizen',
+    beach_slug = null,
   }) {
     const normalizedEmail = email.trim().toLowerCase();
     const allowedRoles = ['citizen', 'lifeguard', 'admin'];
@@ -162,10 +177,26 @@ export class AuthService {
     const fullName = (display_name && display_name.trim()) || `${cleanFirst} ${cleanLast}`.trim();
     const cleanNationalId = national_id ? national_id.trim() : null;
     const cleanPhone = phone ? phone.trim() : null;
+    const cleanBeachSlug = beach_slug ? beach_slug.trim().toLowerCase() : null;
+    if (assignedRole === 'lifeguard' && !cleanBeachSlug) {
+      throw new ApiError(400, 'BEACH_REQUIRED', 'Please select an assigned coastal zone for the lifeguard');
+    }
     const passwordHash = await this.passwordHasher.hash(password, BCRYPT_COST);
     const autoVerify = env.NODE_ENV !== 'production' && !env.SMTP_HOST;
     try {
       await transaction(this.database, async (connection) => {
+        let assignedBeachId = null;
+        if (assignedRole === 'lifeguard') {
+          const [beaches] = await connection.execute(
+            'SELECT id FROM beaches WHERE slug = ? AND is_active = 1 LIMIT 1',
+            [cleanBeachSlug],
+          );
+          if (!beaches.length) {
+            throw new ApiError(400, 'INVALID_BEACH', 'Selected coastal zone is not available');
+          }
+          assignedBeachId = beaches[0].id;
+        }
+
         const [existing] = await connection.execute(
           `SELECT email, national_id, phone FROM users
            WHERE email = ? OR (? IS NOT NULL AND national_id = ?) OR (? IS NOT NULL AND phone = ?)
@@ -202,6 +233,12 @@ export class AuthService {
             lang,
           ],
         );
+        if (assignedRole === 'lifeguard' && assignedBeachId) {
+          await connection.execute(
+            'INSERT INTO lifeguard_assignments (user_id, beach_id) VALUES (?, ?)',
+            [result.insertId, assignedBeachId],
+          );
+        }
         if (!autoVerify) {
           await this.queueToken(connection, {
             user: {
@@ -321,10 +358,15 @@ export class AuthService {
       return { user, refresh };
     });
     const accessToken = makeAccessToken(loginSession.user);
+    const assignedBeaches = await loadAssignedBeaches(
+      this.database,
+      loginSession.user.id,
+      loginSession.user.role,
+    );
     return {
       accessToken,
       refreshToken: loginSession.refresh.token,
-      user: profile(loginSession.user),
+      user: profile(loginSession.user, assignedBeaches),
     };
   }
 
@@ -374,10 +416,15 @@ export class AuthService {
       throw new ApiError(401, 'REFRESH_TOKEN_REUSE', 'The refresh token family was revoked');
     }
     if (!result.user) throw new ApiError(401, 'INVALID_REFRESH_TOKEN', 'Refresh token is invalid');
+    const assignedBeaches = await loadAssignedBeaches(
+      this.database,
+      result.user.id,
+      result.user.role,
+    );
     return {
       accessToken: makeAccessToken(result.user),
       refreshToken: result.refreshToken,
-      user: profile(result.user),
+      user: profile(result.user, assignedBeaches),
     };
   }
 
@@ -555,4 +602,11 @@ export function equalCsrfTokens(cookieToken, headerToken, refreshToken) {
 
 export const authService = new AuthService();
 
-export { GENERIC_AUTH_MESSAGE, GENERIC_RESET_MESSAGE, hashToken, profile, makeAccessToken };
+export {
+  GENERIC_AUTH_MESSAGE,
+  GENERIC_RESET_MESSAGE,
+  hashToken,
+  loadAssignedBeaches,
+  profile,
+  makeAccessToken,
+};

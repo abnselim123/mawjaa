@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService, MawjaUser } from '../../core/services/auth.service';
 import { LangService } from '../../core/services/lang.service';
+import { LifeguardAlertService } from '../../core/services/lifeguard-alert.service';
 import { ToastService } from '../../core/services/toast.service';
 import { ToastContainerComponent } from '../toast-container/toast-container.component';
 
@@ -16,12 +17,14 @@ import { ToastContainerComponent } from '../toast-container/toast-container.comp
 })
 export class NavbarComponent implements OnInit {
   user: MawjaUser | null = null;
+  activeAlertCount = 0;
   isScrolled = false;
   mobileOpen = false;
 
   constructor(
     public auth: AuthService,
     public lang: LangService,
+    private lifeguardAlert: LifeguardAlertService,
     private toast: ToastService,
     private translate: TranslateService,
     private router: Router
@@ -29,7 +32,13 @@ export class NavbarComponent implements OnInit {
 
   ngOnInit() {
     this.auth.user$.subscribe(u => this.user = u);
+    this.lifeguardAlert.activeCount$.subscribe(count => this.activeAlertCount = count);
     this.lang.init();
+  }
+
+  openLifeguardAlerts() {
+    this.lifeguardAlert.refreshNow();
+    this.router.navigate(['/dashboard']);
   }
 
   @HostListener('window:scroll')

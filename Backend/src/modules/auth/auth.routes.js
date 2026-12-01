@@ -6,7 +6,14 @@ import { ApiError } from '../../middleware/errors.js';
 import { requireRole } from '../../middleware/rbac.js';
 import { createRateLimit } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
-import { authService, createCsrfToken, equalCsrfTokens, profile } from './auth.service.js';
+import {
+  authService,
+  createCsrfToken,
+  equalCsrfTokens,
+  loadAssignedBeaches,
+  profile,
+} from './auth.service.js';
+import { db } from '../../db/connection.js';
 
 const router = Router();
 const emailSchema = z
@@ -32,8 +39,18 @@ const registerSchema = z
     display_name: z.string().trim().min(1).max(150).optional(),
     lang: z.enum(['ar', 'en']),
     role: z.enum(['citizen', 'lifeguard', 'admin']).default('citizen'),
+    beach_slug: z.string().trim().min(1).max(100).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.role === 'lifeguard' && !value.beach_slug) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'A lifeguard must select an assigned coastal zone',
+        path: ['beach_slug'],
+      });
+    }
+  });
 const loginSchema = z
   .object({
     email: emailSchema,
@@ -162,6 +179,7 @@ router.post(
       display_name: req.body.display_name,
       lang: req.body.lang,
       role: req.body.role,
+      beach_slug: req.body.beach_slug,
     });
     res.status(202).json({
       message: {
@@ -238,9 +256,15 @@ router.post(
   }),
 );
 
-router.get('/auth/me', noStore, authenticate, (req, res) => {
-  res.json({ user: profile(req.user) });
-});
+router.get(
+  '/auth/me',
+  noStore,
+  authenticate,
+  asyncRoute(async (req, res) => {
+    const assignedBeaches = await loadAssignedBeaches(db, req.user.id, req.user.role);
+    res.json({ user: profile(req.user, assignedBeaches) });
+  }),
+);
 
 router.patch(
   '/auth/me',

@@ -5,6 +5,15 @@ import { environment } from '../../../environments/environment';
 
 export type UserRole = 'lifeguard' | 'admin' | 'citizen';
 
+export interface AssignedBeach {
+  id: number;
+  slug: string;
+  name_ar: string;
+  name_en: string;
+  governorate_ar: string;
+  governorate_en: string;
+}
+
 export interface MawjaUser {
   id?: number;
   name: string;
@@ -17,6 +26,7 @@ export interface MawjaUser {
   phone?: string;
   preferred_lang?: string;
   default_user_type?: string;
+  assigned_beaches?: AssignedBeach[];
 }
 
 export interface AuthResponse {
@@ -34,6 +44,7 @@ export interface AuthResponse {
     role: UserRole;
     preferred_lang: string;
     default_user_type: string;
+    assigned_beaches?: AssignedBeach[];
   };
 }
 
@@ -88,6 +99,7 @@ export class AuthService {
           phone: response.user.phone || undefined,
           preferred_lang: response.user.preferred_lang,
           default_user_type: response.user.default_user_type,
+          assigned_beaches: response.user.assigned_beaches || [],
         };
         localStorage.setItem('mawja_user', JSON.stringify(user));
         localStorage.setItem('mawja_token', response.accessToken);
@@ -126,6 +138,14 @@ export class AuthService {
           name: response.user.display_name,
           email: response.user.email,
           role: response.user.role,
+          display_name: response.user.display_name,
+          first_name: response.user.first_name || undefined,
+          last_name: response.user.last_name || undefined,
+          national_id: response.user.national_id || undefined,
+          phone: response.user.phone || undefined,
+          preferred_lang: response.user.preferred_lang,
+          default_user_type: response.user.default_user_type,
+          assigned_beaches: response.user.assigned_beaches || [],
         };
         localStorage.setItem('mawja_user', JSON.stringify(user));
         localStorage.setItem('mawja_token', response.accessToken);
@@ -151,11 +171,20 @@ export class AuthService {
     display_name?: string;
     lang: 'ar' | 'en';
     role: UserRole;
+    beach_slug?: string;
   }): Observable<{ accepted?: boolean; message?: { ar: string; en: string } }> {
     return this.http.post<{ accepted?: boolean; message?: { ar: string; en: string } }>(
       `${this.base}/auth/register`,
       data
     );
+  }
+
+  updateUserAssignedBeaches(beaches: AssignedBeach[]): void {
+    const current = this.currentUser;
+    if (!current) return;
+    const updated: MawjaUser = { ...current, assigned_beaches: beaches };
+    localStorage.setItem('mawja_user', JSON.stringify(updated));
+    this.userSubject.next(updated);
   }
 
   private getCsrfToken(): string {

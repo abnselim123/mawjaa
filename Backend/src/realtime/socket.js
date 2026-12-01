@@ -156,3 +156,10 @@ export function emitRiskUpdate(event) {
   socketServer.to(`lifeguard:${event.beachSlug}`).emit('risk:update', payload);
   return true;
 }
+
+export function emitIncidentEvent(eventName, payload) {
+  if (!socketServer || !payload?.beachSlug) return false;
+  socketServer.to(`lifeguard:${payload.beachSlug}`).emit(eventName, payload);
+  socketServer.to('risk:admin').emit(eventName, payload);
+  return true;
+}

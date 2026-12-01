@@ -1,10 +1,11 @@
-import { Component, NgZone, OnDestroy } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
 import { AuthService } from '../../core/services/auth.service';
+import { Beach, BeachService, FALLBACK_BEACHES } from '../../core/services/beach.service';
 import { IncidentService } from '../../core/services/incident.service';
 
 interface SpeechRecognitionInstance {
@@ -25,7 +26,7 @@ interface SpeechRecognitionInstance {
   templateUrl: './emergency.component.html',
   styleUrls: ['./emergency.component.scss']
 })
-export class EmergencyComponent implements OnDestroy {
+export class EmergencyComponent implements OnInit, OnDestroy {
   reportMode: 'manual' | 'voice' = 'manual';
   currentStep = 1;
   incidentType = '';
@@ -49,16 +50,11 @@ export class EmergencyComponent implements OnDestroy {
   voiceError = '';
   private recognition: SpeechRecognitionInstance | null = null;
 
-  locations = [
-    { key: 'alexAgami',       enName: 'Alexandria — Agami',          arName: 'الإسكندرية — العجمي' },
-    { key: 'alexSidiBishr',   enName: 'Alexandria — Sidi Bishr',     arName: 'الإسكندرية — سيدي بشر' },
-    { key: 'northAlamein',    enName: 'North Coast — Alamein',       arName: 'الساحل الشمالي — العلمين' },
-    { key: 'hurghadaMarina',  enName: 'Hurghada — Marina',           arName: 'الغردقة — المارينا' },
-    { key: 'sharmNaama',      enName: 'Sharm El-Sheikh — Naama Bay', arName: 'شرم الشيخ — خليج نعمة' },
-    { key: 'portSaidWest',    enName: 'Port Said — West Breakwater', arName: 'بورسعيد — حاجز الأمواج' },
-    { key: 'matrouhRommel',   enName: 'Marsa Matrouh — Rommel Beach',arName: 'مرسى مطروح — شاطئ روميل' },
-    { key: 'dahabLighthouse', enName: 'Dahab — Lighthouse Reef',     arName: 'دهب — فنار اللاجونا' }
-  ];
+  locations: { key: string; enName: string; arName: string }[] = FALLBACK_BEACHES.map(b => ({
+    key: b.slug,
+    enName: `${b.governorate.en} — ${b.name.en}`,
+    arName: `${b.governorate.ar} — ${b.name.ar}`,
+  }));
 
   constructor(
     private toast: ToastService,
@@ -66,12 +62,30 @@ export class EmergencyComponent implements OnDestroy {
     public lang: LangService,
     private ngZone: NgZone,
     private auth: AuthService,
+    private beachService: BeachService,
     private incidentService: IncidentService
   ) {
     if (this.auth.currentUser) {
       this.name = this.auth.currentUser.name || '';
       this.phone = this.auth.currentUser.phone || '';
     }
+  }
+
+  ngOnInit() {
+    this.beachService.getBeachList({ limit: 100 }).subscribe({
+      next: (resp) => {
+        if (resp.data && resp.data.length > 0) {
+          this.locations = resp.data.map((b: Beach) => ({
+            key: b.slug,
+            enName: `${b.governorate.en} — ${b.name.en}`,
+            arName: `${b.governorate.ar} — ${b.name.ar}`,
+          }));
+        }
+      },
+      error: () => {
+        // Keep FALLBACK_BEACHES mapping
+      }
+    });
   }
 
   ngOnDestroy() {
@@ -186,16 +200,20 @@ export class EmergencyComponent implements OnDestroy {
       this.incidentType = 'drowning';
     }
 
-    // 2. Location detection
+    // 2. Location detection (mapped to real beach slugs)
     const locationPatterns: Array<{ key: string; pattern: RegExp }> = [
-      { key: 'alexAgami',       pattern: /عجمي|العجمي|agami/ },
-      { key: 'alexSidiBishr',   pattern: /سيدي بشر|sidi\s*bishr|اسكندرية|إسكندرية|alexandria/ },
-      { key: 'northAlamein',    pattern: /علمين|العلمين|الساحل|alamein|north\s*coast/ },
-      { key: 'hurghadaMarina',  pattern: /غردقة|الغردقة|مارينا|hurghada/ },
-      { key: 'sharmNaama',      pattern: /شرم|نعمة|sharm|naama/ },
-      { key: 'portSaidWest',    pattern: /بورسعيد|port\s*said/ },
-      { key: 'matrouhRommel',   pattern: /مطروح|روميل|matrouh|rommel/ },
-      { key: 'dahabLighthouse', pattern: /دهب|لاجونا|dahab|lighthouse/ }
+      { key: 'agami',            pattern: /عجمي|العجمي|أجامي|agami/ },
+      { key: 'stanley',          pattern: /ستانلي|stanley/ },
+      { key: 'miami-alexandria', pattern: /ميامي|سيدي بشر|اسكندرية|إسكندرية|miami|alexandria/ },
+      { key: 'montaza',          pattern: /منتزه|المنتزه|montaza/ },
+      { key: 'marina',           pattern: /مارينا|علمين|العلمين|الساحل|marina|alamein|north\s*coast/ },
+      { key: 'hurghada-marina',  pattern: /غردقة|الغردقة|hurghada/ },
+      { key: 'sharm-el-sheikh',  pattern: /شرم|نعمة|sharm|naama/ },
+      { key: 'port-said',        pattern: /بورسعيد|port\s*said/ },
+      { key: 'marsa-matrouh',    pattern: /مطروح|روميل|matrouh|rommel/ },
+      { key: 'dahab-red-sea',    pattern: /دهب|لاجونا|dahab|lighthouse/ },
+      { key: 'ain-sokhna',       pattern: /سخنة|السخنة|sokhna/ },
+      { key: 'damietta',         pattern: /دمياط|damietta/ },
     ];
     for (const item of locationPatterns) {
       if (item.pattern.test(text)) {
@@ -301,6 +319,7 @@ export class EmergencyComponent implements OnDestroy {
       : (this.gpsCoords || 'Egyptian Coast');
 
     this.incidentService.createIncident({
+      beach_slug: this.location || undefined,
       location_label: locationLabel,
       type: this.incidentType || 'drowning',
       severity,

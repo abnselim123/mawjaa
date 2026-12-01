@@ -51,29 +51,192 @@
       <!-- Tower Profile Header Card -->
       <div class="glass-card tower-header-card">
         <div class="tower-details">
-          <div class="tower-badge">T-04</div>
+          <div class="tower-badge">🏄 SOS</div>
           <div>
-            <h2 class="tower-title">{{ 'dashboard.lifeguardTower' | translate }}</h2>
+            <h2 class="tower-title">
+              {{ 'dashboard.assignedZoneTitle' | translate }} {{ assignedZoneLabel }}
+            </h2>
             <div class="tower-status">
               <span class="pulse-indicator"></span>
-              {{ 'dashboard.lifeguardStatus' | translate }}
+              <span>{{ 'dashboard.lifeguardStatus' | translate }}</span>
+              @if (isRealLifeguard && auth.accessToken !== 'demo-token') {
+                <button type="button" class="btn-change-zone" (click)="showZoneEditor = !showZoneEditor">
+                  {{ 'dashboard.changeZoneBtn' | translate }}
+                </button>
+              }
             </div>
           </div>
         </div>
         <div class="tower-quick-stats">
           <div class="quick-stat">
-            <span class="stat-num">45</span>
-            <span class="stat-lbl">{{ 'dashboard.swimmersInWater' | translate }}</span>
+            <span class="stat-num" [class.text-danger-alert]="activeLifeguardCount > 0">{{ activeLifeguardCount }}</span>
+            <span class="stat-lbl">{{ 'dashboard.newAlertsCount' | translate }}</span>
           </div>
           <div class="quick-stat">
-            <span class="stat-num text-amber">1.8m</span>
-            <span class="stat-lbl">{{ 'map.waveHeight' | translate }}</span>
+            <span class="stat-num text-amber">{{ inProgressLifeguardCount }}</span>
+            <span class="stat-lbl">{{ 'dashboard.inProgressCount' | translate }}</span>
           </div>
           <div class="quick-stat">
-            <span class="stat-num text-cyan">28 km/h</span>
-            <span class="stat-lbl">{{ 'map.windSpeed' | translate }}</span>
+            <span class="stat-num text-cyan">{{ resolvedLifeguardCount }}</span>
+            <span class="stat-lbl">{{ 'dashboard.resolvedCount' | translate }}</span>
           </div>
         </div>
+      </div>
+
+      <!-- Zone Selector (shown if no zone assigned yet OR toggled) -->
+      @if (isRealLifeguard && auth.accessToken !== 'demo-token' && (assignedBeaches.length === 0 || showZoneEditor)) {
+        <div class="glass-card zone-picker-card">
+          <div class="zone-picker-text">
+            <h4>📍 {{ 'auth.assignedZoneLabel' | translate }}</h4>
+            <p>{{ assignedBeaches.length === 0 ? ('dashboard.noZoneAssigned' | translate) : ('auth.assignedZoneHint' | translate) }}</p>
+          </div>
+          <div class="zone-picker-controls">
+            <select class="form-control" [(ngModel)]="zoneToAssign">
+              <option value="">{{ 'auth.assignedZonePlaceholder' | translate }}</option>
+              @for (beach of apiBeaches; track beach.slug) {
+                <option [value]="beach.slug">{{ getBeachOptionLabel(beach) }}</option>
+              }
+            </select>
+            <button
+              type="button"
+              class="btn btn-primary"
+              [disabled]="!zoneToAssign || savingZone"
+              (click)="saveLifeguardZone()">
+              {{ savingZone ? '...' : ('dashboard.saveZoneBtn' | translate) }}
+            </button>
+          </div>
+        </div>
+      }
+
+      <!-- Live Incoming Zone Emergency Alerts & Incidents -->
+      <div class="glass-card zone-incidents-card">
+        <div class="zone-incidents-header">
+          <div class="card-header-styled" style="margin-bottom:0;">
+            <div class="header-icon sos-icon">🚨</div>
+            <div>
+              <h3>{{ 'dashboard.zoneIncidentsTitle' | translate }}</h3>
+              <p>{{ 'dashboard.zoneIncidentsSub' | translate }}</p>
+            </div>
+          </div>
+
+          <div class="zone-filter-controls">
+            <div class="filter-pills">
+              <button type="button" class="filter-pill" [class.active]="lifeguardFilter === 'all'" (click)="lifeguardFilter = 'all'">
+                {{ 'dashboard.filterAll' | translate }} ({{ lifeguardIncidents.length }})
+              </button>
+              <button type="button" class="filter-pill pill-new" [class.active]="lifeguardFilter === 'active'" (click)="lifeguardFilter = 'active'">
+                {{ 'dashboard.filterNew' | translate }} ({{ activeLifeguardCount }})
+              </button>
+              <button type="button" class="filter-pill pill-progress" [class.active]="lifeguardFilter === 'in_progress'" (click)="lifeguardFilter = 'in_progress'">
+                {{ 'dashboard.filterInProgress' | translate }} ({{ inProgressLifeguardCount }})
+              </button>
+              <button type="button" class="filter-pill pill-resolved" [class.active]="lifeguardFilter === 'resolved'" (click)="lifeguardFilter = 'resolved'">
+                {{ 'dashboard.filterResolved' | translate }} ({{ resolvedLifeguardCount }})
+              </button>
+            </div>
+            <button type="button" class="btn-refresh-zone" (click)="refreshLifeguardIncidents()">
+              🔄 {{ 'common.refresh' | translate }}
+            </button>
+          </div>
+        </div>
+
+        @if (activeLifeguardCount > 0) {
+          <div class="urgent-zone-banner">
+            <span class="pulse-dot-red"></span>
+            <span>{{ 'dashboard.liveAlertBanner' | translate }} ({{ activeLifeguardCount }})</span>
+          </div>
+        }
+
+        @if (filteredLifeguardIncidents.length > 0) {
+          <div class="zone-incidents-list">
+            @for (inc of filteredLifeguardIncidents; track inc.id) {
+              <div class="zone-incident-item" [ngClass]="'inc-state-' + inc.status">
+                <div class="inc-top-row">
+                  <div class="inc-id-group">
+                    <span class="inc-id">#SOS-{{ inc.id }}</span>
+                    <span class="badge" [ngClass]="severityClass(inc.severity)">{{ inc.severity }}</span>
+                    <span class="badge" [ngClass]="statusClass(inc.status)">
+                      @if (inc.status === 'active') { {{ 'dashboard.statusActive' | translate }} }
+                      @if (inc.status === 'in_progress') { {{ 'dashboard.statusInProgress' | translate }} }
+                      @if (inc.status === 'accepted') { {{ 'dashboard.statusAccepted' | translate }} }
+                      @if (inc.status === 'resolved') { {{ 'dashboard.statusResolved' | translate }} }
+                      @if (inc.status === 'rejected') { {{ 'dashboard.statusRejected' | translate }} }
+                    </span>
+                  </div>
+                  <span class="inc-time">{{ formatIncidentTime(inc.occurred_at) }}</span>
+                </div>
+
+                <div class="inc-body-grid">
+                  <div class="inc-main-info">
+                    <div class="inc-type">🌊 {{ formatIncidentType(inc.type) }}</div>
+                    <div class="inc-location">
+                      📍 {{ inc.location_label || (lang.isRtl ? inc.beach.name.ar : inc.beach.name.en) }}
+                      <span class="inc-beach-tag">
+                        ({{ lang.isRtl ? inc.beach.name.ar : inc.beach.name.en }})
+                      </span>
+                    </div>
+                    @if (inc.description) {
+                      <div class="inc-desc">{{ inc.description }}</div>
+                    }
+                  </div>
+
+                  <div class="inc-meta-info">
+                    <div class="meta-chip">
+                      <span>👥 {{ 'dashboard.peopleAtRisk' | translate }}:</span>
+                      <strong>{{ inc.people_count }}</strong>
+                    </div>
+                    @if (inc.reporter_name || inc.reporter_phone) {
+                      <div class="meta-chip">
+                        <span>📞 {{ 'dashboard.reporterInfo' | translate }}:</span>
+                        <strong>{{ inc.reporter_name || '-' }}</strong>
+                        @if (inc.reporter_phone) {
+                          <a [href]="'tel:' + inc.reporter_phone" class="reporter-phone-link">{{ inc.reporter_phone }}</a>
+                        }
+                      </div>
+                    }
+                    @if (inc.assigned_lifeguard) {
+                      <div class="meta-chip">
+                        <span>🏄 {{ 'dashboard.handledBy' | translate }}:</span>
+                        <strong>{{ inc.assigned_lifeguard.name }}</strong>
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                <div class="inc-actions-row">
+                  @if (inc.status === 'active' || inc.status === 'accepted') {
+                    <button
+                      type="button"
+                      class="btn-lifeguard-progress"
+                      [disabled]="updatingIncidentId === inc.id"
+                      (click)="markLifeguardInProgress(inc)">
+                      <span>⚡</span>
+                      <span>{{ 'dashboard.btnInProgress' | translate }}</span>
+                    </button>
+                  }
+                  @if (inc.status === 'active' || inc.status === 'in_progress' || inc.status === 'accepted') {
+                    <button
+                      type="button"
+                      class="btn-lifeguard-resolve"
+                      [disabled]="updatingIncidentId === inc.id"
+                      (click)="markLifeguardResolved(inc)">
+                      <span>✅</span>
+                      <span>{{ 'dashboard.btnResolve' | translate }}</span>
+                    </button>
+                  }
+                  @if (inc.status === 'resolved') {
+                    <span class="resolved-check">✔ {{ 'dashboard.statusResolved' | translate }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-zone-incidents">
+            <span>🛡️</span>
+            <p>{{ 'dashboard.noZoneIncidents' | translate }}</p>
+          </div>
+        }
       </div>
 
       <!-- Main Operational Row: Flag Controller + SOS Dispatch -->
@@ -481,6 +644,7 @@
                     <td>
                       <span class="badge" [ngClass]="statusClass(inc.status)">
                         @if (inc.status === 'active') { {{ 'dashboard.statusActive' | translate }} }
+                        @if (inc.status === 'in_progress') { {{ 'dashboard.statusInProgress' | translate }} }
                         @if (inc.status === 'accepted') { {{ 'dashboard.statusAccepted' | translate }} }
                         @if (inc.status === 'rejected') { {{ 'dashboard.statusRejected' | translate }} }
                         @if (inc.status === 'resolved') { {{ 'dashboard.statusResolved' | translate }} }
@@ -502,7 +666,7 @@
                             <span>{{ 'dashboard.btnReject' | translate }}</span>
                           </button>
                         }
-                        @if (inc.status === 'accepted') {
+                        @if (inc.status === 'accepted' || inc.status === 'in_progress') {
                           <button type="button" class="btn-action-resolve" (click)="resolveIncident(inc)" [title]="'dashboard.btnResolve' | translate">
                             <span>✓</span>
                             <span>{{ 'dashboard.btnResolve' | translate }}</span>

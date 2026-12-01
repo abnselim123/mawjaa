@@ -17,6 +17,20 @@ export interface Beach {
   lifeguard: BeachLifeguard;
 }
 
+export const FALLBACK_BEACHES: Beach[] = [
+  { id: 1, slug: 'agami', name: { ar: 'أجامي', en: 'Agami' }, sea: 'mediterranean', governorate: { ar: 'الإسكندرية', en: 'Alexandria' }, location: { lat: 31.0936, lng: 29.7681 }, facingDirectionDeg: 0, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 2, slug: 'stanley', name: { ar: 'ستانلي', en: 'Stanley' }, sea: 'mediterranean', governorate: { ar: 'الإسكندرية', en: 'Alexandria' }, location: { lat: 31.2363, lng: 29.9437 }, facingDirectionDeg: 0, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 3, slug: 'miami-alexandria', name: { ar: 'ميامي', en: 'Miami' }, sea: 'mediterranean', governorate: { ar: 'الإسكندرية', en: 'Alexandria' }, location: { lat: 31.2738, lng: 30.0034 }, facingDirectionDeg: 0, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 4, slug: 'montaza', name: { ar: 'منتزه', en: 'Montaza' }, sea: 'mediterranean', governorate: { ar: 'الإسكندرية', en: 'Alexandria' }, location: { lat: 31.2885, lng: 30.0184 }, facingDirectionDeg: 15, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 5, slug: 'marsa-matrouh', name: { ar: 'مرسى مطروح', en: 'Marsa Matrouh' }, sea: 'mediterranean', governorate: { ar: 'مطروح', en: 'Matrouh' }, location: { lat: 31.3543, lng: 27.2453 }, facingDirectionDeg: 15, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 8, slug: 'marina', name: { ar: 'مارينا', en: 'Marina' }, sea: 'mediterranean', governorate: { ar: 'مطروح', en: 'Matrouh' }, location: { lat: 31.0205, lng: 28.6748 }, facingDirectionDeg: 15, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 11, slug: 'port-said', name: { ar: 'بورسعيد', en: 'Port Said' }, sea: 'mediterranean', governorate: { ar: 'بورسعيد', en: 'Port Said' }, location: { lat: 31.2653, lng: 32.3019 }, facingDirectionDeg: 10, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 13, slug: 'hurghada-marina', name: { ar: 'مرسى الغردقة', en: 'Hurghada Marina' }, sea: 'red_sea', governorate: { ar: 'البحر الأحمر', en: 'Red Sea' }, location: { lat: 27.2579, lng: 33.8116 }, facingDirectionDeg: 90, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 19, slug: 'sharm-el-sheikh', name: { ar: 'شرم الشيخ', en: 'Sharm El-Sheikh' }, sea: 'red_sea', governorate: { ar: 'جنوب سيناء', en: 'South Sinai' }, location: { lat: 27.9158, lng: 34.33 }, facingDirectionDeg: 60, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 20, slug: 'dahab-red-sea', name: { ar: 'دهب', en: 'Dahab' }, sea: 'gulf_aqaba', governorate: { ar: 'جنوب سيناء', en: 'South Sinai' }, location: { lat: 28.5094, lng: 34.5149 }, facingDirectionDeg: 120, lifeguard: { available: true, hours: { open: null, close: null } } },
+  { id: 22, slug: 'ain-sokhna', name: { ar: 'عين السخنة', en: 'Ain Sokhna' }, sea: 'gulf_suez', governorate: { ar: 'السويس', en: 'Suez' }, location: { lat: 29.592, lng: 32.3356 }, facingDirectionDeg: 90, lifeguard: { available: true, hours: { open: null, close: null } } },
+];
+
 export interface BeachRiskItem {
   beach: Beach;
   forecastTime: string | null;

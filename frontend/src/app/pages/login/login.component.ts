@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService, UserRole } from '../../core/services/auth.service';
+import { Beach, BeachService, FALLBACK_BEACHES } from '../../core/services/beach.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
 
@@ -14,9 +15,11 @@ import { LangService } from '../../core/services/lang.service';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   mode: 'login' | 'register' = 'login';
   selectedRole: UserRole = 'citizen';
+  selectedBeachSlug = '';
+  beaches: Beach[] = FALLBACK_BEACHES;
   firstName = '';
   lastName = '';
   nationalId = '';
@@ -37,11 +40,31 @@ export class LoginComponent {
 
   constructor(
     private auth: AuthService,
+    private beachService: BeachService,
     private toast: ToastService,
     private translate: TranslateService,
     public lang: LangService,
     private router: Router
   ) {}
+
+  ngOnInit() {
+    this.beachService.getBeachList({ limit: 100 }).subscribe({
+      next: (resp) => {
+        if (resp.data && resp.data.length > 0) {
+          this.beaches = resp.data;
+        }
+      },
+      error: () => {
+        // Keep FALLBACK_BEACHES
+      }
+    });
+  }
+
+  getBeachLabel(beach: Beach): string {
+    const gov = this.lang.isRtl ? beach.governorate.ar : beach.governorate.en;
+    const name = this.lang.isRtl ? beach.name.ar : beach.name.en;
+    return `${gov} — ${name}`;
+  }
 
   switchMode(newMode: 'login' | 'register') {
     this.mode = newMode;
@@ -130,6 +153,12 @@ export class LoginComponent {
       return;
     }
 
+    if (this.selectedRole === 'lifeguard' && !this.selectedBeachSlug) {
+      this.apiError = this.translate.instant('auth.errSelectZone');
+      this.toast.danger(this.apiError, '');
+      return;
+    }
+
     if (!/^\d{14}$/.test(cleanNationalId)) {
       this.apiError = this.translate.instant('auth.errNationalId');
       this.toast.danger(this.apiError, '');
@@ -159,6 +188,7 @@ export class LoginComponent {
       display_name: `${cleanFirst} ${cleanLast}`,
       lang: this.lang.isRtl ? 'ar' : 'en',
       role: this.selectedRole,
+      beach_slug: this.selectedRole === 'lifeguard' ? this.selectedBeachSlug : undefined,
     }).subscribe({
       next: () => {
         this.isLoading = false;

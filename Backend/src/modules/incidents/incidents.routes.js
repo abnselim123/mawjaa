@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '../../db/connection.js';
 import { authenticate } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
+import { emitIncidentEvent } from '../../realtime/socket.js';
 
 const router = Router();
 
@@ -31,23 +32,33 @@ router.post(
   validate(createIncidentSchema),
   asyncRoute(async (req, res) => {
     const body = req.body;
-    let beachId = null;
+    let beach = null;
 
     if (body.beach_slug) {
       const [found] = await db.execute(
-        'SELECT id FROM beaches WHERE slug = ? AND is_active = 1 LIMIT 1',
+        `SELECT id, slug, name_ar, name_en, governorate_ar, governorate_en
+         FROM beaches WHERE slug = ? AND is_active = 1 LIMIT 1`,
         [body.beach_slug],
       );
-      if (found.length) beachId = found[0].id;
+      if (found.length) beach = found[0];
     }
 
-    if (!beachId) {
+    if (!beach) {
       const [fallback] = await db.execute(
-        'SELECT id FROM beaches WHERE is_active = 1 ORDER BY id ASC LIMIT 1',
+        `SELECT id, slug, name_ar, name_en, governorate_ar, governorate_en
+         FROM beaches WHERE is_active = 1 ORDER BY id ASC LIMIT 1`,
       );
-      beachId = fallback[0]?.id || 1;
+      beach = fallback[0] || {
+        id: 1,
+        slug: 'agami',
+        name_ar: 'أجامي',
+        name_en: 'Agami',
+        governorate_ar: 'الإسكندرية',
+        governorate_en: 'Alexandria',
+      };
     }
 
+    const beachId = beach.id;
     const reporterName = body.reporter_name || req.user.display_name || req.user.email;
     const reporterPhone = body.reporter_phone || req.user.phone || null;
 
@@ -69,6 +80,29 @@ router.post(
       ],
     );
 
+    const occurredAt = new Date().toISOString();
+    const beachPayload = {
+      id: beach.id,
+      slug: beach.slug,
+      name: { ar: beach.name_ar, en: beach.name_en },
+      governorate: { ar: beach.governorate_ar, en: beach.governorate_en },
+    };
+
+    emitIncidentEvent('incident:new', {
+      id: result.insertId,
+      beachSlug: beach.slug,
+      beach: beachPayload,
+      status: 'active',
+      type: body.type,
+      severity: body.severity,
+      location_label: body.location_label,
+      people_count: body.people_count,
+      reporter_name: reporterName,
+      reporter_phone: reporterPhone,
+      description: body.description || null,
+      occurred_at: occurredAt,
+    });
+
     res.status(201).json({
       id: result.insertId,
       status: 'active',
@@ -76,7 +110,8 @@ router.post(
       severity: body.severity,
       location_label: body.location_label,
       people_count: body.people_count,
-      occurred_at: new Date().toISOString(),
+      occurred_at: occurredAt,
+      beach: beachPayload,
     });
   }),
 );
@@ -87,15 +122,28 @@ router.get(
   asyncRoute(async (req, res) => {
     const [rows] = await db.execute(
       `SELECT i.id, i.occurred_at, i.type, i.severity, i.status, i.description,
-              i.location_label, i.people_count, b.name_ar, b.name_en, b.slug
+              i.location_label, i.people_count, i.claimed_at, i.resolved_at,
+              b.id AS beach_id, b.name_ar, b.name_en, b.governorate_ar, b.governorate_en, b.slug,
+              lg.display_name AS assigned_lifeguard_name
        FROM incidents i
        JOIN beaches b ON b.id = i.beach_id
+       LEFT JOIN users lg ON lg.id = i.assigned_lifeguard_id
        WHERE i.reported_by = ?
        ORDER BY i.occurred_at DESC
        LIMIT 50`,
       [req.user.id],
     );
-    res.json({ data: rows });
+    res.json({
+      data: rows.map((row) => ({
+        ...row,
+        beach: {
+          id: row.beach_id,
+          slug: row.slug,
+          name: { ar: row.name_ar, en: row.name_en },
+          governorate: { ar: row.governorate_ar, en: row.governorate_en },
+        },
+      })),
+    });
   }),
 );
 

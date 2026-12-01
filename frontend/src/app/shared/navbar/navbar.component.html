@@ -56,6 +56,9 @@
           <a [routerLink]="['/dashboard']" routerLinkActive="active" class="nav-link nav-portal-btn portal-lifeguard">
             <span class="portal-dot lifeguard-dot"></span>
             <span>🏄 {{ 'nav.portalLifeguard' | translate }}</span>
+            @if (activeAlertCount > 0) {
+              <span class="nav-alert-pill">{{ activeAlertCount }}</span>
+            }
           </a>
         }
         @if (user.role === 'citizen') {
@@ -83,6 +86,21 @@
                 (click)="switchLang('ar')"
                 title="تحويل واجهة الموقع إلى اللغة العربية">AR</button>
       </div>
+
+      <!-- Lifeguard Alert Bell -->
+      @if (user?.role === 'lifeguard') {
+        <button
+          type="button"
+          class="nav-bell-btn"
+          [class.has-alerts]="activeAlertCount > 0"
+          (click)="openLifeguardAlerts()"
+          [title]="'nav.notifications' | translate">
+          <span>🔔</span>
+          @if (activeAlertCount > 0) {
+            <span class="bell-badge">{{ activeAlertCount }}</span>
+          }
+        </button>
+      }
 
       <!-- Auth Section -->
       @if (user) {

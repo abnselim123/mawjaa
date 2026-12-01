@@ -75,6 +75,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         this.isLoading = false;
         if (this.mapReady) {
           this.addMarkers();
+          setTimeout(() => this.map?.invalidateSize(), 50);
         }
       },
       error: (err) => {
@@ -82,6 +83,7 @@ export class MapComponent implements OnInit, AfterViewInit, OnDestroy {
         this.errorMessage = err.status === 0
           ? 'Backend server is unavailable. Please ensure the server is running.'
           : `Failed to load beach data (${err.status}).`;
+        setTimeout(() => this.map?.invalidateSize(), 50);
         console.error('Map forecast error:', err);
       }
     });

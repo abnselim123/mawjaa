@@ -1,14 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { AuthService, UserRole } from '../../core/services/auth.service';
+import { Subscription } from 'rxjs';
+import { AssignedBeach, AuthService, UserRole } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
-import { BeachService, Beach } from '../../core/services/beach.service';
+import { BeachService, Beach, FALLBACK_BEACHES } from '../../core/services/beach.service';
 import { AiService, AiAdviceResponse } from '../../core/services/ai.service';
-import { IncidentService, IncidentStatus } from '../../core/services/incident.service';
+import { IncidentService, IncidentStatus, LifeguardIncidentRow, MyIncidentRow } from '../../core/services/incident.service';
+import { LifeguardAlertService } from '../../core/services/lifeguard-alert.service';
 
 interface Incident {
   id: string;
@@ -20,6 +22,7 @@ interface Incident {
   wind: string;
   severity: 'critical' | 'high' | 'medium' | 'low';
   status: IncidentStatus;
+  assignedLifeguard?: string | null;
 }
 
 @Component({
@@ -29,7 +32,7 @@ interface Incident {
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent implements OnInit, OnDestroy {
   activeRole: UserRole = 'citizen';
   activeTab = 'overview';
   searchQuery = '';
@@ -38,9 +41,17 @@ export class DashboardComponent implements OnInit {
   currentFlag: 'green' | 'yellow' | 'red' | 'double-red' = 'yellow';
   dispatchingJetSki = false;
   dispatchingAmbulance = false;
+  lifeguardIncidents: LifeguardIncidentRow[] = [];
+  assignedBeaches: AssignedBeach[] = [];
+  lifeguardFilter: 'all' | 'active' | 'in_progress' | 'resolved' = 'all';
+  updatingIncidentId: number | null = null;
+  zoneToAssign = '';
+  savingZone = false;
+  showZoneEditor = false;
+  private subs = new Subscription();
 
   // Citizen Beach - API loaded
-  apiBeaches: Beach[] = [];
+  apiBeaches: Beach[] = FALLBACK_BEACHES;
   apiBeachesLoading = true;
   selectedBeachSlug = '';
   beachForecast: { level: string; score: number | null; reasons_ar: string[]; reasons_en: string[]; confidence: number; stale: boolean } | null = null;
@@ -105,7 +116,8 @@ export class DashboardComponent implements OnInit {
     private router: Router,
     private beachService: BeachService,
     private aiService: AiService,
-    private incidentService: IncidentService
+    private incidentService: IncidentService,
+    private lifeguardAlert: LifeguardAlertService
   ) {}
 
   ngOnInit() {
@@ -115,9 +127,74 @@ export class DashboardComponent implements OnInit {
     }
     this.activeRole = this.auth.currentUser!.role;
     this.loadApiBeaches();
+
+    this.subs.add(
+      this.lifeguardAlert.zoneIncidents$.subscribe((rows) => {
+        this.lifeguardIncidents = rows;
+      })
+    );
+    this.subs.add(
+      this.lifeguardAlert.assignedBeaches$.subscribe((beaches) => {
+        this.assignedBeaches = beaches;
+        if (beaches.length > 0 && !this.zoneToAssign) {
+          this.zoneToAssign = beaches[0].slug;
+        }
+      })
+    );
+
+    if (this.isRealLifeguard && this.auth.accessToken !== 'demo-token') {
+      if (this.auth.currentUser?.assigned_beaches?.length) {
+        this.assignedBeaches = this.auth.currentUser.assigned_beaches;
+        this.zoneToAssign = this.assignedBeaches[0].slug;
+      }
+      this.lifeguardAlert.refreshNow();
+    }
+
+    if (this.isRealCitizen && this.auth.accessToken !== 'demo-token') {
+      this.loadMyCitizenIncidents();
+    }
+
     if (this.isRealAdmin && this.auth.accessToken !== 'demo-token') {
       this.loadAdminIncidents();
     }
+  }
+
+  ngOnDestroy() {
+    this.subs.unsubscribe();
+  }
+
+  private loadMyCitizenIncidents() {
+    this.incidentService.getMyIncidents().subscribe({
+      next: (resp) => {
+        if (resp.data) {
+          this.myCitizenReports = resp.data.map((row: MyIncidentRow) => ({
+            id: `SOS-${row.id}`,
+            time: new Date(row.occurred_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            location: row.location_label || (this.lang.isRtl ? row.beach.name.ar : row.beach.name.en),
+            type: this.formatIncidentType(row.type),
+            status: row.status,
+            statusLabelEn: this.getCitizenStatusLabel(row.status, row.assigned_lifeguard_name, false),
+            statusLabelAr: this.getCitizenStatusLabel(row.status, row.assigned_lifeguard_name, true),
+            eta: row.status === 'resolved' ? '✓' : row.status === 'in_progress' ? '2-4 mins' : 'Waiting'
+          }));
+        }
+      },
+      error: () => {
+        // Keep fallback sample report if offline
+      }
+    });
+  }
+
+  private getCitizenStatusLabel(status: IncidentStatus, lifeguardName: string | null, ar: boolean): string {
+    if (status === 'in_progress') {
+      return ar
+        ? `جارٍ العمل عليه${lifeguardName ? ' (' + lifeguardName + ')' : ''}`
+        : `In Progress${lifeguardName ? ' (' + lifeguardName + ')' : ''}`;
+    }
+    if (status === 'resolved') return ar ? 'تم حل المشكلة وتأمين الموقع' : 'Resolved & Secured';
+    if (status === 'accepted') return ar ? 'مؤكد — فريق الإنقاذ في الطريق' : 'Confirmed — Unit En Route';
+    if (status === 'rejected') return ar ? 'ملغي' : 'Cancelled';
+    return ar ? 'بلاغ جديد — في انتظار استلام المنقذ' : 'New Alert — Waiting for Lifeguard';
   }
 
   private loadAdminIncidents() {
@@ -134,6 +211,7 @@ export class DashboardComponent implements OnInit {
             wind: '-',
             severity: row.severity,
             status: row.status || 'active',
+            assignedLifeguard: row.assigned_lifeguard_name || null,
           }));
           this.incidents = [...apiIncidents, ...this.incidents];
         }
@@ -245,6 +323,118 @@ export class DashboardComponent implements OnInit {
     if (this.isRealAdmin) {
       this.activeRole = role;
     }
+  }
+
+  // Lifeguard Zone & Incident Actions
+  get assignedZoneLabel(): string {
+    if (!this.assignedBeaches.length) {
+      return this.lang.isRtl ? 'غير معيّن بعد' : 'Not Assigned';
+    }
+    return this.assignedBeaches
+      .map(b => this.lang.isRtl ? `${b.governorate_ar} — ${b.name_ar}` : `${b.governorate_en} — ${b.name_en}`)
+      .join(' • ');
+  }
+
+  get activeLifeguardCount(): number {
+    return this.lifeguardIncidents.filter(i => i.status === 'active').length;
+  }
+
+  get inProgressLifeguardCount(): number {
+    return this.lifeguardIncidents.filter(i => i.status === 'in_progress').length;
+  }
+
+  get resolvedLifeguardCount(): number {
+    return this.lifeguardIncidents.filter(i => i.status === 'resolved').length;
+  }
+
+  get filteredLifeguardIncidents(): LifeguardIncidentRow[] {
+    if (this.lifeguardFilter === 'all') return this.lifeguardIncidents;
+    return this.lifeguardIncidents.filter(i => i.status === this.lifeguardFilter);
+  }
+
+  refreshLifeguardIncidents() {
+    this.lifeguardAlert.refreshNow();
+  }
+
+  markLifeguardInProgress(inc: LifeguardIncidentRow) {
+    if (!this.isRealLifeguard) return;
+    this.updatingIncidentId = inc.id;
+    this.incidentService.updateLifeguardIncidentStatus(inc.id, 'in_progress').subscribe({
+      next: () => {
+        this.updatingIncidentId = null;
+        this.toast.success(
+          this.translate.instant('dashboard.incidentInProgress'),
+          `#SOS-${inc.id} • ${inc.location_label || (this.lang.isRtl ? inc.beach.name.ar : inc.beach.name.en)}`
+        );
+        this.lifeguardAlert.refreshNow();
+      },
+      error: (err) => {
+        this.updatingIncidentId = null;
+        this.toast.danger(err.error?.error?.message || 'Unable to update status', '');
+      }
+    });
+  }
+
+  markLifeguardResolved(inc: LifeguardIncidentRow) {
+    if (!this.isRealLifeguard) return;
+    this.updatingIncidentId = inc.id;
+    this.incidentService.updateLifeguardIncidentStatus(inc.id, 'resolved').subscribe({
+      next: () => {
+        this.updatingIncidentId = null;
+        this.toast.success(
+          this.translate.instant('dashboard.incidentResolved'),
+          `#SOS-${inc.id} • ${inc.location_label || (this.lang.isRtl ? inc.beach.name.ar : inc.beach.name.en)}`
+        );
+        this.lifeguardAlert.refreshNow();
+      },
+      error: (err) => {
+        this.updatingIncidentId = null;
+        this.toast.danger(err.error?.error?.message || 'Unable to update status', '');
+      }
+    });
+  }
+
+  saveLifeguardZone() {
+    if (!this.zoneToAssign || !this.isRealLifeguard) return;
+    this.savingZone = true;
+    this.incidentService.assignLifeguardZone(this.zoneToAssign).subscribe({
+      next: (resp) => {
+        this.savingZone = false;
+        this.showZoneEditor = false;
+        this.assignedBeaches = resp.assignedBeaches;
+        this.auth.updateUserAssignedBeaches(resp.assignedBeaches);
+        this.toast.success(this.translate.instant('dashboard.zoneUpdatedSuccess'), this.assignedZoneLabel);
+        this.lifeguardAlert.refreshNow();
+      },
+      error: (err) => {
+        this.savingZone = false;
+        this.toast.danger(err.error?.error?.message || 'Failed to update zone', '');
+      }
+    });
+  }
+
+  formatIncidentType(type: string): string {
+    const ar = this.lang.isRtl;
+    const map: Record<string, { ar: string; en: string }> = {
+      drowning: { ar: 'غريق / حالة غرق', en: 'Swimmer in Distress / Drowning' },
+      rip: { ar: 'تيار سحب جارف', en: 'Rip Current Trapped' },
+      vessel: { ar: 'انقلاب قارب / تصادم', en: 'Boat / Jet-Ski Incident' },
+      marine: { ar: 'كائنات بحرية خطرة', en: 'Dangerous Marine Hazard' },
+      weather: { ar: 'مد بحري / انجراف', en: 'High Surge / Swept Offshore' },
+    };
+    const found = map[type];
+    return found ? (ar ? found.ar : found.en) : type;
+  }
+
+  formatIncidentTime(iso: string): string {
+    const d = new Date(iso);
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' • ' + d.toLocaleDateString();
+  }
+
+  getBeachOptionLabel(beach: Beach): string {
+    const gov = this.lang.isRtl ? beach.governorate.ar : beach.governorate.en;
+    const name = this.lang.isRtl ? beach.name.ar : beach.name.en;
+    return `${gov} — ${name}`;
   }
 
   // Lifeguard Actions
@@ -372,6 +562,7 @@ export class DashboardComponent implements OnInit {
   statusClass(status: string): string {
     const map: Record<string, string> = {
       active: 'badge-warning',
+      in_progress: 'badge-amber',
       accepted: 'badge-cyan',
       resolved: 'badge-success',
       rejected: 'badge-danger'

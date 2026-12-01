@@ -20,8 +20,8 @@ async function loadAuthenticatedUser(claims, database) {
   const userId = Number(claims.sub ?? claims.id ?? claims.userId);
   if (!Number.isSafeInteger(userId) || userId < 1) return null;
   const [rows] = await database.execute(
-    `SELECT id, email, role, display_name, preferred_lang, default_user_type,
-            email_verified_at, is_active
+    `SELECT id, email, role, display_name, first_name, last_name, national_id, phone,
+            preferred_lang, default_user_type, email_verified_at, is_active
      FROM users WHERE id = ? AND is_active = 1 LIMIT 1`,
     [userId],
   );
