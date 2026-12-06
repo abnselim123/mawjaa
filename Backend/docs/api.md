@@ -46,6 +46,7 @@ All paths below are relative to `/api/v1`.
 | `GET /beaches/safest?lat=&lng=&limit=`          | Lowest risk beaches; distance breaks risk ties when coordinates are supplied                                               |
 | `GET /help/nearest?beach=:slug` or `?lat=&lng=` | Listed lifeguard stations, ambulance points and hospitals, plus Egypt emergency numbers                                    |
 | `GET /alerts/feed?since=&limit=&offset=`        | Risk-level changes and unexpired announcements                                                                             |
+| `GET /danger-zones?beach=`                      | Active lifeguard-marked zones (green/yellow/red) for all beaches or one beach; cached for 15 seconds                       |
 | `GET /meta/risk-model`                          | Active risk weights, thresholds, missing-data policy and floors                                                            |
 | `POST /ai/advice`                               | Public, rate-limited personalized explanation; Claude or deterministic fallback                                            |
 | `POST /alerts/subscribe`                        | Anonymous email or web-push subscription; optional bearer identity                                                         |
@@ -93,13 +94,16 @@ CSRF cookie value in `X-CSRF-Token`.
 
 ### Lifeguard
 
-| Method and path             | Purpose                                                                                   |
-| --------------------------- | ----------------------------------------------------------------------------------------- |
-| `POST /density-reports`     | Submit a density report for an assigned beach                                             |
-| `POST /incidents`           | Record an incident for an assigned beach and link its closest available forecast snapshot |
-| `GET /incidents`            | List the signed-in lifeguard's own submitted incidents                                    |
-| `GET /lifeguard/my-beaches` | Assigned beach risk/trends/help and recent crowd reports                                  |
-| `GET /ai/brief/beach/:slug` | Beach-level brief for an assigned beach                                                   |
+| Method and path                      | Purpose                                                                                      |
+| ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `POST /density-reports`              | Submit a density report for an assigned beach                                                |
+| `POST /incidents`                    | Record an incident for an assigned beach and link its closest available forecast snapshot    |
+| `GET /incidents`                     | List the signed-in lifeguard's own submitted incidents                                       |
+| `POST /lifeguard/danger-zones`       | Mark a green/yellow/red zone (centre, radius 20-500 m, optional note) near an assigned beach |
+| `PATCH /lifeguard/danger-zones/:id`  | Change the level, note, radius or position of a zone on an assigned beach                    |
+| `DELETE /lifeguard/danger-zones/:id` | Remove a zone (soft delete)                                                                  |
+| `GET /lifeguard/my-beaches`          | Assigned beach risk/trends/help and recent crowd reports                                     |
+| `GET /ai/brief/beach/:slug`          | Beach-level brief for an assigned beach                                                      |
 
 ### Admin
 

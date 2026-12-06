@@ -2,19 +2,17 @@
 <aside class="telemetry-ticker">
   <div class="ticker-label">
     <span class="ticker-indicator safe"></span>
-    {{ 'hero.tickerLabel' | translate }}
+    {{ 'home.boardTitle' | translate }}
   </div>
   <div class="ticker-content">
-    <span><span class="ticker-indicator safe"></span> {{ 'hero.tickerAlexandria' | translate }}</span>
-    <span><span class="ticker-indicator caution"></span> {{ 'hero.tickerNorthCoast' | translate }}</span>
-    <span><span class="ticker-indicator safe"></span> {{ 'hero.tickerHurghada' | translate }}</span>
-    <span><span class="ticker-indicator safe"></span> {{ 'hero.tickerSharm' | translate }}</span>
-    <span><span class="ticker-indicator caution"></span> {{ 'hero.tickerPortSaid' | translate }}</span>
-    <span><span class="ticker-indicator safe"></span> {{ 'hero.tickerAlexandria' | translate }}</span>
-    <span><span class="ticker-indicator caution"></span> {{ 'hero.tickerNorthCoast' | translate }}</span>
-    <span><span class="ticker-indicator safe"></span> {{ 'hero.tickerHurghada' | translate }}</span>
-    <span><span class="ticker-indicator safe"></span> {{ 'hero.tickerSharm' | translate }}</span>
-    <span><span class="ticker-indicator caution"></span> {{ 'hero.tickerPortSaid' | translate }}</span>
+    @for (copy of [0, 1]; track copy) {
+      @for (item of tickerItems(); track item.name) {
+        <span><span class="ticker-indicator" [ngClass]="item.tone"></span> {{ item.name }}: {{ item.label }}</span>
+      }
+    }
+    @if (tickerItems().length === 0) {
+      <span>{{ 'home.boardLoading' | translate }}</span>
+    }
   </div>
 </aside>
 

@@ -19,9 +19,9 @@ textarea.form-control { resize: vertical; }
   text-align: start;
   padding: 1rem 1.25rem;
   border-radius: 14px;
-  background: rgba(11, 30, 56, 0.7);
-  border: 1px solid rgba(34, 211, 238, 0.16);
-  color: #cbd5e1;
+  background: var(--sd-foam);
+  border: 1px solid rgba(10, 122, 127, 0.16);
+  color: var(--text-primary);
   cursor: pointer;
   transition: all 0.2s ease;
 
@@ -40,24 +40,24 @@ textarea.form-control { resize: vertical; }
   .mode-title {
     font-size: 1rem;
     font-weight: 800;
-    color: #fff;
+    color: var(--text-primary);
   }
 
   .mode-desc {
     font-size: 0.85rem;
-    color: #94a3b8;
+    color: var(--text-secondary);
   }
 
   &.active {
-    background: rgba(6, 182, 212, 0.16);
-    border-color: #22d3ee;
-    box-shadow: 0 0 18px rgba(34, 211, 238, 0.18);
+    background: rgba(10, 122, 127, 0.16);
+    border-color: var(--sd-turq-deep);
+    box-shadow: 0 0 18px rgba(10, 122, 127, 0.18);
   }
 
   &.mode-voice.active {
-    background: rgba(239, 68, 68, 0.14);
-    border-color: #f87171;
-    box-shadow: 0 0 18px rgba(239, 68, 68, 0.2);
+    background: rgba(210, 64, 47, 0.14);
+    border-color: var(--sd-stop);
+    box-shadow: 0 0 18px rgba(210, 64, 47, 0.2);
   }
 }
 
@@ -76,9 +76,9 @@ textarea.form-control { resize: vertical; }
   gap: 0.75rem;
   padding: 1rem 2rem;
   border-radius: 999px;
-  border: 2px solid #22d3ee;
-  background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(14, 165, 233, 0.2));
-  color: #fff;
+  border: 2px solid var(--sd-turq-deep);
+  background: linear-gradient(135deg, rgba(10, 122, 127, 0.25), rgba(14, 165, 233, 0.2));
+  color: var(--text-primary);
   font-size: 1.05rem;
   font-weight: 800;
   cursor: pointer;
@@ -87,22 +87,22 @@ textarea.form-control { resize: vertical; }
   .mic-emoji { font-size: 1.4rem; }
 
   &.listening {
-    border-color: #ef4444;
-    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    border-color: var(--sd-stop);
+    background: linear-gradient(135deg, var(--sd-stop), var(--sd-stop));
     animation: micPulse 1.4s infinite;
   }
 }
 
 @keyframes micPulse {
-  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
-  70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(210, 64, 47, 0.65); }
+  70% { box-shadow: 0 0 0 14px rgba(210, 64, 47, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(210, 64, 47, 0); }
 }
 
 .voice-hint {
   margin-block-start: 0.75rem;
   font-size: 0.9rem;
-  color: #94a3b8;
+  color: var(--text-secondary);
   max-width: 540px;
 }
 
@@ -110,9 +110,9 @@ textarea.form-control { resize: vertical; }
   margin-block-start: 0.75rem;
   padding: 0.65rem 1rem;
   border-radius: 8px;
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.4);
-  color: #fca5a5;
+  background: rgba(210, 64, 47, 0.12);
+  border: 1px solid rgba(210, 64, 47, 0.4);
+  color: #b3321f;
   font-size: 0.88rem;
 }
 

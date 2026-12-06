@@ -7,7 +7,7 @@ import { Subscription } from 'rxjs';
 import { AssignedBeach, AuthService, UserRole } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
-import { BeachService, Beach, FALLBACK_BEACHES } from '../../core/services/beach.service';
+import { BeachService, Beach, FALLBACK_BEACHES, sortBeachesForDisplay } from '../../core/services/beach.service';
 import { AiService, AiAdviceResponse } from '../../core/services/ai.service';
 import { IncidentService, IncidentStatus, LifeguardIncidentRow, MyIncidentRow } from '../../core/services/incident.service';
 import { LifeguardAlertService } from '../../core/services/lifeguard-alert.service';
@@ -84,8 +84,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   ];
 
-  // Admin KPIs
-  stats = [
+  /** Opening hours of the selected beach's lifeguards, only when the data actually has them. */
+  get selectedLifeguardHours(): string | null {
+    const hours = this.apiBeaches.find(b => b.slug === this.selectedBeachSlug)?.lifeguard?.hours;
+    return hours?.open && hours?.close ? `${hours.open} – ${hours.close}` : null;
+  }
+
+  /** Demo accounts (token 'demo-token') keep the sample data below; real accounts only ever see API data. */
+  get isDemo(): boolean {
+    return this.auth.accessToken === 'demo-token';
+  }
+
+  // Admin KPIs (sample values, demo accounts only; real accounts get counts from the API)
+  stats: { labelKey: string; value: string; color: string }[] = [
     { labelKey: 'dashboard.statWaveAvg',         value: '1.4m',    color: '#22d3ee' },
     { labelKey: 'dashboard.statSwellMax',         value: '2.1m',    color: '#60a5fa' },
     { labelKey: 'dashboard.statWaterTemp',        value: '24.5°C',  color: '#34d399' },
@@ -126,6 +137,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
       return;
     }
     this.activeRole = this.auth.currentUser!.role;
+    if (!this.isDemo) {
+      // Never mix invented sample rows with real data.
+      this.incidents = [];
+      this.myCitizenReports = [];
+      this.stats = [];
+    }
     this.loadApiBeaches();
 
     this.subs.add(
@@ -156,7 +173,29 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     if (this.isRealAdmin && this.auth.accessToken !== 'demo-token') {
       this.loadAdminIncidents();
+      this.loadAdminStats();
     }
+  }
+
+  /** Real KPI cards: how many beaches are watched and how many are at each flag level. */
+  private loadAdminStats() {
+    this.beachService.getMapForecast({ lang: this.lang.isRtl ? 'ar' : 'en' }).subscribe({
+      next: (resp) => {
+        const count = (levels: string[]) => resp.beaches.filter(b => levels.includes(b.level)).length;
+        this.stats = [
+          { labelKey: 'home.watched', value: String(resp.beaches.length), color: 'var(--sd-ink)' },
+          { labelKey: 'home.levelGreen', value: String(count(['green'])), color: 'var(--sd-go)' },
+          { labelKey: 'home.levelYellow', value: String(count(['yellow', 'orange'])), color: '#8a5a00' },
+          { labelKey: 'home.levelRed', value: String(count(['red'])), color: 'var(--sd-stop)' }
+        ];
+      },
+      error: () => { this.stats = []; }
+    });
+  }
+
+  /** The analytics and sensor tabs only contain sample charts, so real accounts do not get them. */
+  get visibleTabs() {
+    return this.isDemo ? this.tabs : this.tabs.filter(t => t.key === 'overview' || t.key === 'incidents');
   }
 
   ngOnDestroy() {
@@ -175,12 +214,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
             status: row.status,
             statusLabelEn: this.getCitizenStatusLabel(row.status, row.assigned_lifeguard_name, false),
             statusLabelAr: this.getCitizenStatusLabel(row.status, row.assigned_lifeguard_name, true),
-            eta: row.status === 'resolved' ? '✓' : row.status === 'in_progress' ? '2-4 mins' : 'Waiting'
+            eta: ''  // no arrival estimate exists in the data, so none is shown
           }));
         }
       },
       error: () => {
-        // Keep fallback sample report if offline
+        // Nothing to show when offline (no invented report).
       }
     });
   }
@@ -217,19 +256,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }
       },
       error: () => {
-        // Keep fallback sample incidents if API fails
+        // The list simply stays empty when the API is unreachable (no invented rows).
       }
     });
   }
 
   private loadApiBeaches() {
     this.apiBeachesLoading = true;
-    this.beachService.getBeachList({ limit: 50 }).subscribe({
-      next: (resp) => {
-        this.apiBeaches = resp.data;
-        if (resp.data.length > 0) {
-          this.selectedBeachSlug = resp.data[0].slug;
-          this.loadBeachForecastFromApi(resp.data[0].slug);
+    this.beachService.getAllBeaches().subscribe({
+      next: (all) => {
+        this.apiBeaches = sortBeachesForDisplay(all, this.lang.isRtl);
+        if (this.apiBeaches.length > 0) {
+          this.selectedBeachSlug = this.apiBeaches[0].slug;
+          this.loadBeachForecastFromApi(this.apiBeaches[0].slug);
         }
         this.apiBeachesLoading = false;
       },
@@ -295,9 +334,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   getRiskLevelColor(level: string): string {
     const colors: Record<string, string> = {
-      green: '#10b981', yellow: '#f59e0b', orange: '#f97316', red: '#ef4444', unknown: '#94a3b8'
+      green: '#16a06b', yellow: '#e3a008', orange: '#d9650f', red: '#d2402f', unknown: '#8fa3ab'
     };
-    return colors[level] ?? '#94a3b8';
+    return colors[level] ?? '#8fa3ab';
   }
 
   getRiskLevelEmoji(level: string): string {

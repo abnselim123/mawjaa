@@ -5,7 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Beach, BeachService, FALLBACK_BEACHES } from '../../core/services/beach.service';
+import { Beach, BeachService, FALLBACK_BEACHES, sortBeachesForDisplay } from '../../core/services/beach.service';
 import { IncidentService } from '../../core/services/incident.service';
 
 interface SpeechRecognitionInstance {
@@ -72,10 +72,10 @@ export class EmergencyComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.beachService.getBeachList({ limit: 100 }).subscribe({
-      next: (resp) => {
-        if (resp.data && resp.data.length > 0) {
-          this.locations = resp.data.map((b: Beach) => ({
+    this.beachService.getAllBeaches().subscribe({
+      next: (all) => {
+        if (all.length > 0) {
+          this.locations = sortBeachesForDisplay(all, this.lang.isRtl).map((b: Beach) => ({
             key: b.slug,
             enName: `${b.governorate.en} — ${b.name.en}`,
             arName: `${b.governorate.ar} — ${b.name.ar}`,
@@ -338,12 +338,11 @@ export class EmergencyComponent implements OnInit, OnDestroy {
         );
       },
       error: () => {
+        // Never tell someone help is coming when the report did not reach the server.
         this.isSubmitting = false;
-        this.submitted = true;
-        this.dispatchId = 'SOS-' + Date.now().toString(36).toUpperCase();
-        this.toast.success(
-          this.translate.instant('emergency.successModalTitle'),
-          this.translate.instant('emergency.successModalText')
+        this.toast.danger(
+          this.translate.instant('emergency.sendFailedTitle'),
+          this.translate.instant('emergency.sendFailedText')
         );
       }
     });

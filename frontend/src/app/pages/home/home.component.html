@@ -1,218 +1,182 @@
-<!-- 1. Hero Section -->
-<section class="ocean-home-hero">
-  <div class="container" style="position:relative;z-index:5;">
-    <div class="hero-grid">
-      <!-- Hero Copy -->
-      <div class="hero-text-col">
-        <div class="hero-badge-wrap">
-          <span class="badge badge-cyan">
-            <span>🇪🇬</span>
-            <span>{{ 'hero.badge' | translate }}</span>
-          </span>
-        </div>
+<!-- Hero: sand above the waterline, headline first, the wave carries the live data -->
+<section class="sd-hero">
+  <div class="sd-wrap sd-hero-copy">
+    <h1 class="sd-h1">{{ 'home.title' | translate }}</h1>
+    <p class="sd-lead">{{ 'home.subtitle' | translate }}</p>
 
-        <h1 class="hero-headline">
-          {{ 'hero.title' | translate }}
-        </h1>
+    <div class="sd-actions">
+      <a routerLink="/map" class="sd-btn sd-btn-solid">{{ 'home.ctaMap' | translate }}</a>
+      @if (auth.isLoggedIn) {
+        <a routerLink="/emergency" class="sd-btn sd-btn-stop">{{ 'home.ctaEmergency' | translate }}</a>
+      } @else {
+        <a routerLink="/login" class="sd-btn sd-btn-line">{{ 'home.ctaLogin' | translate }}</a>
+      }
+    </div>
 
-        <p class="hero-lead">
-          {{ 'hero.subtitle' | translate }}
-        </p>
+    @if (counts().total > 0) {
+      <p class="sd-counts" aria-live="polite">
+        <span class="sd-count"><i class="sd-dot sd-dot-go"></i><b>{{ counts().safe }}</b> {{ 'home.levelGreen' | translate }}</span>
+        <span class="sd-count"><i class="sd-dot sd-dot-warn"></i><b>{{ counts().caution }}</b> {{ 'home.levelYellow' | translate }}</span>
+        <span class="sd-count"><i class="sd-dot sd-dot-stop"></i><b>{{ counts().danger }}</b> {{ 'home.levelRed' | translate }}</span>
+        <span class="sd-count-total"><b>{{ counts().total }}</b> {{ 'home.watched' | translate }}</span>
+      </p>
+    }
+  </div>
 
-        <div class="hero-cta-group">
-          <a [routerLink]="['/map']" class="btn btn-primary btn-lg">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/>
-            </svg>
-            <span>{{ 'hero.ctaExplore' | translate }}</span>
-          </a>
+  <!-- The wave swells with the average risk score of the beaches -->
+  <svg class="sd-waves" viewBox="0 0 1600 130" preserveAspectRatio="none" aria-hidden="true" focusable="false"
+       [style.--swell]="waveScale()">
+    <g class="sd-swell sd-swell-back"><g class="sd-drift sd-drift-slow"><path [attr.d]="waveBack" fill="var(--sd-turq)" fill-opacity="0.5"/></g></g>
+    <g class="sd-swell"><g class="sd-drift"><path [attr.d]="waveFront" fill="var(--sd-sea)"/></g></g>
+  </svg>
+</section>
 
-          <a [routerLink]="['/login']" class="btn btn-login-hero btn-lg">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-            </svg>
-            <span>{{ 'nav.loginToPortal' | translate }}</span>
-          </a>
+<!-- Live board -->
+<section class="sd-sea" aria-labelledby="board-title">
+  <div class="sd-wrap sd-board">
+    <div class="sd-board-head">
+      <h2 id="board-title" class="sd-board-title">{{ 'home.boardTitle' | translate }}</h2>
+      <p class="sd-board-note">{{ 'home.boardNote' | translate }}</p>
+      <a routerLink="/map" class="sd-board-link">{{ 'home.boardAll' | translate }}</a>
+    </div>
 
-          @if (auth.isLoggedIn) {
-            <a [routerLink]="['/emergency']" class="btn btn-sos btn-lg">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+    <div class="sd-board-body">
+      @if (telemetryLoading()) {
+        <p class="sd-board-msg">{{ 'home.boardLoading' | translate }}</p>
+      } @else if (apiUnavailable()) {
+        <p class="sd-board-msg">{{ 'home.boardOffline' | translate }}</p>
+      } @else {
+        <ul class="sd-rows">
+          @for (item of board(); track item.beach.slug) {
+            <li class="sd-row">
+              <svg class="sd-flag" viewBox="0 0 16 20" aria-hidden="true" [style.color]="levelColor(item.level)">
+                <path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                <path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/>
               </svg>
-              <span>{{ 'hero.ctaEmergency' | translate }}</span>
-            </a>
+              <span class="sd-row-name">
+                <span>{{ getBeachName(item) }}</span>
+                <small>{{ getGovernorate(item) }}</small>
+              </span>
+              <span class="sd-row-level">{{ levelKey(item.level) | translate }}</span>
+              <span class="sd-meter" aria-hidden="true"><span [style.inline-size.%]="item.score ?? 0" [style.background]="levelColor(item.level)"></span></span>
+            </li>
           }
-        </div>
-      </div>
-
-      <!-- Live Telemetry Card (Real API data) -->
-      <div class="hero-telemetry-col">
-        <div class="glass-card telemetry-hero-card">
-          <div class="telemetry-card-top">
-            <span class="live-pulse"></span>
-            <span class="telemetry-card-title">● LIVE COASTAL TELEMETRY</span>
-          </div>
-          <div class="telemetry-rows-list">
-            @if (telemetryLoading) {
-              <div style="text-align:center;color:#94a3b8;padding:1rem;font-size:0.85rem;">⏳ Loading live data...</div>
-            }
-            @if (!telemetryLoading && apiUnavailable) {
-              <div style="text-align:center;color:#f59e0b;padding:0.5rem;font-size:0.8rem;">⚠️ Backend offline — start the server to see live data.</div>
-            }
-            @for (item of liveTelemetry; track item.beach.slug) {
-              <div class="telemetry-row-item">
-                <div class="item-loc">
-                  <span class="item-flag">{{ getLevelEmoji(item.level) }}</span>
-                  <span>{{ getBeachName(item) }}</span>
-                </div>
-                <div class="item-stats">
-                  <span class="wave-val" style="font-size:0.75rem;">{{ getLevelLabel(item.level) }}</span>
-                  <span class="dot-indicator" [style.background]="getLevelColor(item.level)"></span>
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-      </div>
+        </ul>
+      }
     </div>
   </div>
+
+  <svg class="sd-shore" viewBox="0 0 1600 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 30 Q100 0 200 30 T400 30 T600 30 T800 30 T1000 30 T1200 30 T1400 30 T1600 30 V60 H0 Z" fill="var(--sd-sand)"/>
+  </svg>
 </section>
 
-<!-- 2. نبذة شاملة عن منصة موجة (About Section) -->
-<section class="section-about">
-  <div class="container">
-    <div class="section-header-center">
-      <div class="section-tag">{{ 'about.tag' | translate }}</div>
-      <h2 class="section-title">{{ 'about.title' | translate }}</h2>
-      <p class="section-desc">{{ 'about.desc' | translate }}</p>
-    </div>
-
-    <div class="about-pillars-grid">
-      <div class="glass-card pillar-card">
-        <div class="pillar-icon">📡</div>
-        <h3 class="pillar-title">{{ 'about.p1Title' | translate }}</h3>
-        <p class="pillar-desc">{{ 'about.p1Desc' | translate }}</p>
-      </div>
-
-      <div class="glass-card pillar-card">
-        <div class="pillar-icon">🤖</div>
-        <h3 class="pillar-title">{{ 'about.p2Title' | translate }}</h3>
-        <p class="pillar-desc">{{ 'about.p2Desc' | translate }}</p>
-      </div>
-
-      <div class="glass-card pillar-card">
-        <div class="pillar-icon">🚤</div>
-        <h3 class="pillar-title">{{ 'about.p3Title' | translate }}</h3>
-        <p class="pillar-desc">{{ 'about.p3Desc' | translate }}</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 3. كيف تعمل المنظومة؟ (How It Works) -->
-<section class="section-how">
-  <div class="container">
-    <div class="section-header-center">
-      <div class="section-tag">{{ 'howItWorks.tag' | translate }}</div>
-      <h2 class="section-title">{{ 'howItWorks.title' | translate }}</h2>
-    </div>
-
-    <div class="how-steps-grid">
-      <div class="how-step-card">
-        <div class="step-num">{{ 'howItWorks.step1Num' | translate }}</div>
-        <h3 class="step-title">{{ 'howItWorks.step1Title' | translate }}</h3>
-        <p class="step-desc">{{ 'howItWorks.step1Desc' | translate }}</p>
-      </div>
-
-      <div class="step-arrow-divider">➔</div>
-
-      <div class="how-step-card highlight-step">
-        <div class="step-num">{{ 'howItWorks.step2Num' | translate }}</div>
-        <h3 class="step-title">{{ 'howItWorks.step2Title' | translate }}</h3>
-        <p class="step-desc">{{ 'howItWorks.step2Desc' | translate }}</p>
-      </div>
-
-      <div class="step-arrow-divider">➔</div>
-
-      <div class="how-step-card">
-        <div class="step-num">{{ 'howItWorks.step3Num' | translate }}</div>
-        <h3 class="step-title">{{ 'howItWorks.step3Title' | translate }}</h3>
-        <p class="step-desc">{{ 'howItWorks.step3Desc' | translate }}</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 4. KPI Section -->
-<section class="section-kpis">
-  <div class="container">
-    <div class="kpi-grid">
-      @for (kpi of kpis; track kpi.key) {
-        <div class="kpi-card">
-          <div class="kpi-value">{{ kpi.valKey | translate }}</div>
-          <div class="kpi-label">{{ kpi.key | translate }}</div>
-        </div>
+<!-- About: three columns, no cards -->
+<section class="sd-section">
+  <div class="sd-wrap">
+    <h2 class="sd-h2">{{ 'home.aboutTitle' | translate }}</h2>
+    <div class="sd-pillars">
+      @for (p of pillars; track p.titleKey) {
+        <article class="sd-pillar">
+          <ng-container *ngTemplateOutlet="icon; context: { name: p.icon }"></ng-container>
+          <h3>{{ p.titleKey | translate }}</h3>
+          <p>{{ p.descKey | translate }}</p>
+        </article>
       }
     </div>
   </div>
 </section>
 
-<!-- 5. Features Section -->
-<section class="section-features">
-  <div class="container">
-    <div class="section-header-center">
-      <div class="section-tag">{{ 'features.tag' | translate }}</div>
-      <h2 class="section-title">{{ 'features.title' | translate }}</h2>
-      <p class="section-desc">{{ 'features.desc' | translate }}</p>
-    </div>
-    <div class="feature-grid">
+<!-- How a flag is decided: a real sequence, so numbered -->
+<section class="sd-section sd-section-tint">
+  <div class="sd-wrap">
+    <h2 class="sd-h2">{{ 'home.howTitle' | translate }}</h2>
+    <ol class="sd-steps">
+      @for (s of steps; track s.titleKey; let i = $index) {
+        <li class="sd-step">
+          <span class="sd-step-num" aria-hidden="true">{{ i + 1 }}</span>
+          <h3>{{ s.titleKey | translate }}</h3>
+          <p>{{ s.descKey | translate }}</p>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
+
+<section class="sd-section">
+  <div class="sd-wrap">
+    <h2 class="sd-h2">{{ 'home.featuresTitle' | translate }}</h2>
+    <div class="sd-features">
       @for (f of features; track f.titleKey) {
-        <div class="glass-card feature-item-card">
-          <div class="feature-icon">{{ f.icon }}</div>
-          <h3 class="feature-title">{{ f.titleKey | translate }}</h3>
-          <p class="feature-desc">{{ f.descKey | translate }}</p>
-        </div>
+        <article class="sd-feature">
+          <span class="sd-feature-icon"><ng-container *ngTemplateOutlet="icon; context: { name: f.icon }"></ng-container></span>
+          <div>
+            <h3>{{ f.titleKey | translate }}</h3>
+            <p>{{ f.descKey | translate }}</p>
+          </div>
+        </article>
       }
     </div>
   </div>
 </section>
 
-<!-- 6. Regions Section -->
-<section class="section-regions">
-  <div class="container">
-    <div class="section-header-center">
-      <div class="section-tag">{{ 'regions.tag' | translate }}</div>
-      <h2 class="section-title">{{ 'regions.title' | translate }}</h2>
-    </div>
-    <div class="region-grid">
+<section class="sd-section sd-section-tint">
+  <div class="sd-wrap">
+    <h2 class="sd-h2">{{ 'home.regionsTitle' | translate }}</h2>
+    <ul class="sd-regions">
       @for (r of regions; track r.titleKey) {
-        <div class="glass-card region-item-card">
-          <div class="region-icon">{{ r.icon }}</div>
-          <h3 class="region-title">{{ r.titleKey | translate }}</h3>
-          <p class="region-desc">{{ r.descKey | translate }}</p>
-        </div>
+        <li>
+          <h3>{{ r.titleKey | translate }}</h3>
+          <p>{{ r.descKey | translate }}</p>
+        </li>
       }
+    </ul>
+  </div>
+</section>
+
+<section class="sd-section sd-section-last">
+  <div class="sd-wrap">
+    <div class="sd-cta">
+      <div>
+        <h2>{{ 'home.ctaTitle' | translate }}</h2>
+        <p>{{ 'home.ctaBody' | translate }}</p>
+      </div>
+      <div class="sd-actions">
+        <a routerLink="/map" class="sd-btn sd-btn-foam">{{ 'home.ctaMap' | translate }}</a>
+        @if (!auth.isLoggedIn) {
+          <a routerLink="/login" class="sd-btn sd-btn-ghost">{{ 'home.ctaLogin' | translate }}</a>
+        }
+      </div>
     </div>
   </div>
 </section>
 
-<!-- 7. Call To Action (CTA Banner) -->
-<section class="section-cta-banner">
-  <div class="container">
-    <div class="cta-banner-card glass-card">
-      <div class="cta-content">
-        <h2>جاهز لتجربة ساحلية آمنة وذكية؟</h2>
-        <p>انضم الآن لمنظومة «موجة» للتحقق من أمان شاطئك المفضل والتواصل الفوري مع فرق الإنقاذ الساحلية في مصر.</p>
-      </div>
-      <div class="cta-buttons">
-        <a [routerLink]="['/login']" class="btn btn-primary btn-lg">
-          <span>تسجيل الدخول للمنظومة</span>
-          <span>←</span>
-        </a>
-        <a [routerLink]="['/map']" class="btn btn-secondary btn-lg">
-          <span>استعراض الخريطة الحية</span>
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- Line icons -->
+<ng-template #icon let-name="name">
+  <svg class="sd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch (name) {
+      @case ('forecast') {
+        <circle cx="17.5" cy="6" r="2.5"/>
+        <path d="M3 12c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/>
+        <path d="M3 17c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0"/>
+      }
+      @case ('flag') {
+        <path d="M6 3v18"/>
+        <path d="M6 4h12l-3.2 4.5L18 13H6"/>
+      }
+      @case ('lifeguard') {
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="12" r="3.6"/>
+        <path d="M5.6 5.6l3.9 3.9M18.4 5.6l-3.9 3.9M5.6 18.4l3.9-3.9M18.4 18.4l-3.9-3.9"/>
+      }
+      @case ('reasons') {
+        <path d="M7 4h10a2 2 0 0 1 2 2v14l-3-2-2 2-2-2-2 2-2-2-3 2V6a2 2 0 0 1 2-2z"/>
+        <path d="M9 9h6M9 13h4"/>
+      }
+      @case ('bell') {
+        <path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/>
+        <path d="M10 21h4"/>
+      }
+    }
+  </svg>
+</ng-template>

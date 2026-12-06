@@ -1,10 +1,26 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CommonModule } from '@angular/common';
-import { BeachService, BeachRiskItem, AlertItem, AnnouncementItem } from '../../core/services/beach.service';
+import { BeachService, BeachRiskItem } from '../../core/services/beach.service';
 import { LangService } from '../../core/services/lang.service';
 import { AuthService } from '../../core/services/auth.service';
+
+type IconName = 'forecast' | 'flag' | 'lifeguard' | 'reasons' | 'bell';
+
+/**
+ * A sine-like wave built from smooth quadratic curves. One period is 400 units, so shifting the
+ * path by 400 units loops seamlessly. Closed at the bottom so it can be filled as sea.
+ */
+function wavePath(phase: number): string {
+  const half = 200;
+  const mid = 44;
+  const amp = 26;
+  const x0 = -400 + phase;
+  let d = `M ${x0} ${mid} Q ${x0 + half / 2} ${mid - amp * 2} ${x0 + half} ${mid}`;
+  for (let x = x0 + 2 * half; x <= 2000 + phase; x += half) d += ` T ${x} ${mid}`;
+  return `${d} L ${2000 + phase} 400 L ${x0} 400 Z`;
+}
 
 @Component({
   selector: 'app-home',
@@ -14,35 +30,64 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
-  kpis = [
-    { key: 'kpi.coastlineMonitored', valKey: 'kpi.coastlineVal' },
-    { key: 'kpi.activeBuoys',        valKey: 'kpi.activeBuoysVal' },
-    { key: 'kpi.earlyWarningRate',   valKey: 'kpi.earlyWarningVal' },
-    { key: 'kpi.avgResponseTime',    valKey: 'kpi.avgResponseVal' }
+  readonly pillars: { icon: IconName; titleKey: string; descKey: string }[] = [
+    { icon: 'forecast', titleKey: 'home.p1Title', descKey: 'home.p1Desc' },
+    { icon: 'flag', titleKey: 'home.p2Title', descKey: 'home.p2Desc' },
+    { icon: 'lifeguard', titleKey: 'home.p3Title', descKey: 'home.p3Desc' }
   ];
 
-  features = [
-    { icon: '🤖', titleKey: 'features.f1Title', descKey: 'features.f1Desc' },
-    { icon: '📡', titleKey: 'features.f2Title', descKey: 'features.f2Desc' },
-    { icon: '🚩', titleKey: 'features.f3Title', descKey: 'features.f3Desc' },
-    { icon: '🚨', titleKey: 'features.f4Title', descKey: 'features.f4Desc' }
+  readonly steps = [
+    { titleKey: 'home.s1Title', descKey: 'home.s1Desc' },
+    { titleKey: 'home.s2Title', descKey: 'home.s2Desc' },
+    { titleKey: 'home.s3Title', descKey: 'home.s3Desc' }
   ];
 
-  regions = [
-    { icon: '🌊', titleKey: 'regions.alexandria', descKey: 'regions.alexandriaDesc' },
-    { icon: '🏖️', titleKey: 'regions.northCoast', descKey: 'regions.northCoastDesc' },
-    { icon: '🤿', titleKey: 'regions.redSea',     descKey: 'regions.redSeaDesc' },
-    { icon: '⚓', titleKey: 'regions.sinai',      descKey: 'regions.sinaiDesc' },
-    { icon: '🛳️', titleKey: 'regions.portSaid',   descKey: 'regions.portSaidDesc' }
+  readonly features: { icon: IconName; titleKey: string; descKey: string }[] = [
+    { icon: 'forecast', titleKey: 'home.f1Title', descKey: 'home.f1Desc' },
+    { icon: 'reasons', titleKey: 'home.f2Title', descKey: 'home.f2Desc' },
+    { icon: 'lifeguard', titleKey: 'home.f3Title', descKey: 'home.f3Desc' },
+    { icon: 'bell', titleKey: 'home.f4Title', descKey: 'home.f4Desc' }
   ];
 
-  // Live data from real API
-  liveTelemetry: BeachRiskItem[] = [];
-  recentAlerts: AlertItem[] = [];
-  recentAnnouncements: AnnouncementItem[] = [];
-  telemetryLoading = true;
-  alertsLoading = true;
-  apiUnavailable = false;
+  readonly regions = [
+    { titleKey: 'regions.northCoast', descKey: 'regions.northCoastDesc' },
+    { titleKey: 'regions.alexandria', descKey: 'regions.alexandriaDesc' },
+    { titleKey: 'regions.portSaid', descKey: 'regions.portSaidDesc' },
+    { titleKey: 'regions.sinai', descKey: 'regions.sinaiDesc' },
+    { titleKey: 'regions.redSea', descKey: 'regions.redSeaDesc' }
+  ];
+
+  readonly waveBack = wavePath(0);
+  readonly waveFront = wavePath(130);
+
+  /** Every beach from the live API (empty until loaded). Signals keep the view in sync with async data. */
+  readonly beaches = signal<BeachRiskItem[]>([]);
+  readonly telemetryLoading = signal(true);
+  readonly apiUnavailable = signal(false);
+
+  /** Highest risk first; beaches without a score go last. */
+  readonly board = computed(() =>
+    [...this.beaches()].sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 6)
+  );
+
+  readonly counts = computed(() => {
+    const all = this.beaches();
+    const count = (levels: string[]) => all.filter(b => levels.includes(b.level)).length;
+    return {
+      total: all.length,
+      safe: count(['green']),
+      caution: count(['yellow', 'orange']),
+      danger: count(['red'])
+    };
+  });
+
+  /** The wave swells with the average risk score: calm sea = low swell. */
+  readonly waveScale = computed(() => {
+    const scored = this.beaches().filter(b => b.score !== null);
+    if (!scored.length) return 0.8;
+    const avg = scored.reduce((sum, b) => sum + (b.score as number), 0) / scored.length;
+    return 0.45 + (Math.min(100, Math.max(0, avg)) / 100) * 1.1;
+  });
 
   constructor(
     private beachService: BeachService,
@@ -51,65 +96,39 @@ export class HomeComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.loadTelemetry();
-    this.loadAlerts();
-  }
-
-  private loadTelemetry() {
-    this.telemetryLoading = true;
     const lang = this.lang.isRtl ? 'ar' : 'en';
     this.beachService.getMapForecast({ lang }).subscribe({
       next: (resp) => {
-        this.liveTelemetry = resp.beaches.slice(0, 6);
-        this.telemetryLoading = false;
+        this.beaches.set(resp.beaches);
+        this.telemetryLoading.set(false);
       },
       error: (err) => {
-        this.telemetryLoading = false;
-        if (err.status === 0) this.apiUnavailable = true;
+        this.telemetryLoading.set(false);
+        if (err.status === 0) this.apiUnavailable.set(true);
       }
     });
-  }
-
-  private loadAlerts() {
-    this.alertsLoading = true;
-    const lang = this.lang.isRtl ? 'ar' : 'en';
-    this.beachService.getAlertsFeed({ limit: 5, lang }).subscribe({
-      next: (resp) => {
-        this.recentAlerts = resp.alerts;
-        this.recentAnnouncements = resp.announcements;
-        this.alertsLoading = false;
-      },
-      error: () => {
-        this.alertsLoading = false;
-      }
-    });
-  }
-
-  getLevelEmoji(level: string): string {
-    const map: Record<string, string> = {
-      green: '🟢', yellow: '🟡', orange: '🟠', red: '🔴', unknown: '⚫'
-    };
-    return map[level] ?? '⚫';
-  }
-
-  getLevelColor(level: string): string {
-    const map: Record<string, string> = {
-      green: '#10b981', yellow: '#f59e0b', orange: '#f97316', red: '#ef4444', unknown: '#94a3b8'
-    };
-    return map[level] ?? '#94a3b8';
   }
 
   getBeachName(item: BeachRiskItem): string {
     return this.lang.isRtl ? item.beach.name.ar : item.beach.name.en;
   }
 
-  getLevelLabel(level: string): string {
-    const labelsAr: Record<string, string> = {
-      green: 'آمن', yellow: 'تحذير', orange: 'تحذير عالي', red: 'خطر', unknown: 'غير معروف'
+  getGovernorate(item: BeachRiskItem): string {
+    const g = item.beach.governorate;
+    return g ? (this.lang.isRtl ? g.ar : g.en) : '';
+  }
+
+  levelColor(level: string): string {
+    const map: Record<string, string> = {
+      green: 'var(--sd-go)', yellow: 'var(--sd-warn)', orange: '#d9650f', red: 'var(--sd-stop)'
     };
-    const labelsEn: Record<string, string> = {
-      green: 'safe', yellow: 'caution', orange: 'high caution', red: 'danger', unknown: 'unknown'
+    return map[level] ?? '#8fa3ab';
+  }
+
+  levelKey(level: string): string {
+    const map: Record<string, string> = {
+      green: 'home.levelGreen', yellow: 'home.levelYellow', orange: 'home.levelYellow', red: 'home.levelRed'
     };
-    return this.lang.isRtl ? (labelsAr[level] ?? level) : (labelsEn[level] ?? level);
+    return map[level] ?? 'home.levelUnknown';
   }
 }

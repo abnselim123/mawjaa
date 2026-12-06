@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AiService, AiAdviceResponse, UserType, Lang } from '../../core/services/ai.service';
-import { BeachService, Beach } from '../../core/services/beach.service';
+import { BeachService, Beach, sortBeachesForDisplay } from '../../core/services/beach.service';
 import { LangService } from '../../core/services/lang.service';
 
 @Component({
@@ -65,9 +65,9 @@ export class SafetyComponent implements OnInit {
 
   private loadBeaches() {
     this.beachesLoading = true;
-    this.beachService.getBeachList({ limit: 100 }).subscribe({
-      next: (resp) => {
-        this.beaches = resp.data;
+    this.beachService.getAllBeaches().subscribe({
+      next: (all) => {
+        this.beaches = sortBeachesForDisplay(all, this.lang.isRtl);
         if (this.beaches.length > 0) {
           this.selectedBeachSlug = this.beaches[0].slug;
         }

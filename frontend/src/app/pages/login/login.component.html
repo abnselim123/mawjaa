@@ -1,11 +1,9 @@
 <div class="login-page-container">
+  <div class="login-stage">
   <div class="login-card-wrapper">
-    <div class="glass-card login-card">
+    <div class="login-card">
       <!-- Brand & Header -->
       <div class="login-header">
-        <a routerLink="/home" class="login-brand" title="العودة للصفحة الرئيسية">
-          <img src="/assets/images/mawja-logo.svg" alt="Mawja Logo" class="login-logo-img">
-        </a>
         <h1 class="login-title">
           {{ (mode === 'login' ? 'auth.loginTitle' : 'auth.registerTitle') | translate }}
         </h1>
@@ -34,8 +32,8 @@
 
       <!-- Registration Success Banner -->
       @if (registerSuccess) {
-        <div class="auth-success-banner">
-          ✅ {{ registerSuccess }}
+        <div class="auth-success-banner" role="status">
+          {{ registerSuccess }}
         </div>
       }
 
@@ -51,7 +49,7 @@
                 class="role-select-card"
                 [class.selected]="selectedRole === r.id"
                 (click)="selectRole(r.id)">
-                <span class="role-icon">{{ r.icon }}</span>
+                <span class="role-icon"><ng-container *ngTemplateOutlet="ic; context: { n: r.id }"></ng-container></span>
                 <span class="role-name">{{ r.labelKey | translate }}</span>
               </button>
             }
@@ -63,10 +61,10 @@
             <!-- Assigned Lifeguard Zone / Beach -->
             <div class="form-field">
               <label class="field-label" for="registerZone">
-                <span>📍 {{ 'auth.assignedZoneLabel' | translate }}</span>
+                <span>{{ 'auth.assignedZoneLabel' | translate }}</span>
               </label>
               <div class="input-with-icon">
-                <span class="input-icon">🏖️</span>
+                <span class="input-icon"><ng-container *ngTemplateOutlet="ic; context: { n: 'pin' }"></ng-container></span>
                 <select
                   id="registerZone"
                   class="form-control"
@@ -90,7 +88,7 @@
                 <span>{{ 'auth.firstNameLabel' | translate }}</span>
               </label>
               <div class="input-with-icon">
-                <span class="input-icon">👤</span>
+                <span class="input-icon"><ng-container *ngTemplateOutlet="ic; context: { n: 'user' }"></ng-container></span>
                 <input
                   id="registerFirstName"
                   type="text"
@@ -108,7 +106,7 @@
                 <span>{{ 'auth.lastNameLabel' | translate }}</span>
               </label>
               <div class="input-with-icon">
-                <span class="input-icon">👥</span>
+                <span class="input-icon"><ng-container *ngTemplateOutlet="ic; context: { n: 'users' }"></ng-container></span>
                 <input
                   id="registerLastName"
                   type="text"
@@ -128,7 +126,7 @@
               <span>{{ 'auth.nationalIdLabel' | translate }}</span>
             </label>
             <div class="input-with-icon">
-              <span class="input-icon">🪪</span>
+              <span class="input-icon"><ng-container *ngTemplateOutlet="ic; context: { n: 'id' }"></ng-container></span>
               <input
                 id="registerNationalId"
                 type="text"
@@ -148,7 +146,7 @@
               <span>{{ 'auth.phoneLabel' | translate }}</span>
             </label>
             <div class="input-with-icon">
-              <span class="input-icon">📱</span>
+              <span class="input-icon"><ng-container *ngTemplateOutlet="ic; context: { n: 'phone' }"></ng-container></span>
               <input
                 id="registerPhone"
                 type="tel"
@@ -169,7 +167,7 @@
             <span>{{ 'auth.emailLabel' | translate }}</span>
           </label>
           <div class="input-with-icon">
-            <span class="input-icon">✉️</span>
+            <span class="input-icon"><ng-container *ngTemplateOutlet="ic; context: { n: 'mail' }"></ng-container></span>
             <input
               id="loginEmail"
               type="email"
@@ -195,7 +193,7 @@
             }
           </div>
           <div class="input-with-icon">
-            <span class="input-icon">🔒</span>
+            <span class="input-icon"><ng-container *ngTemplateOutlet="ic; context: { n: 'lock' }"></ng-container></span>
             <input
               id="loginPassword"
               [type]="showPassword ? 'text' : 'password'"
@@ -205,8 +203,8 @@
               [placeholder]="'auth.passwordPlaceholder' | translate"
               [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'"
               required>
-            <button type="button" class="btn-toggle-pwd" (click)="togglePassword()" [title]="showPassword ? 'إخفاء' : 'إظهار'">
-              {{ showPassword ? '🙈' : '👁️' }}
+            <button type="button" class="btn-toggle-pwd" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'" [title]="showPassword ? 'إخفاء' : 'إظهار'">
+              <ng-container *ngTemplateOutlet="ic; context: { n: showPassword ? 'eye-off' : 'eye' }"></ng-container>
             </button>
           </div>
           @if (mode === 'register') {
@@ -226,8 +224,8 @@
 
         <!-- API Error Message -->
         @if (apiError) {
-          <div class="auth-error-banner">
-            ⚠️ {{ apiError }}
+          <div class="auth-error-banner" role="alert">
+            {{ apiError }}
           </div>
         }
 
@@ -262,6 +260,42 @@
         }
         <p class="terms-text">{{ 'auth.termsNote' | translate }}</p>
       </div>
+        </div>
+  </div>
+
+  <aside class="login-aside" aria-hidden="false">
+    <div class="aside-copy">
+      <h2>{{ 'auth.asideTitle' | translate }}</h2>
+      <p>{{ 'auth.asideBody' | translate }}</p>
+      <ul class="aside-flags">
+        <li><svg viewBox="0 0 16 20" aria-hidden="true" style="color:#5fd6a0"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>{{ 'home.levelGreen' | translate }}</li>
+        <li><svg viewBox="0 0 16 20" aria-hidden="true" style="color:#f6c340"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>{{ 'home.levelYellow' | translate }}</li>
+        <li><svg viewBox="0 0 16 20" aria-hidden="true" style="color:#ff7a68"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>{{ 'home.levelRed' | translate }}</li>
+      </ul>
     </div>
+    <svg class="aside-waves" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <g class="aside-drift aside-drift-slow"><path d="M0 50 Q100 8 200 50 T400 50 T600 50 T800 50 T1000 50 T1200 50 T1400 50 T1600 50 T1800 50 T2000 50 V200 H0Z" fill="#17bfb4" fill-opacity="0.45"/></g>
+      <g class="aside-drift"><path d="M0 74 Q100 36 200 74 T400 74 T600 74 T800 74 T1000 74 T1200 74 T1400 74 T1600 74 T1800 74 T2000 74 V200 H0Z" fill="#073f4b"/></g>
+    </svg>
+  </aside>
   </div>
 </div>
+
+<ng-template #ic let-n="n">
+  <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch (n) {
+      @case ('mail') { <rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/> }
+      @case ('lock') { <rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/> }
+      @case ('user') { <circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/> }
+      @case ('users') { <circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.6a3.2 3.2 0 0 1 0 5.8M18 14.8c1.7.6 2.8 2.2 3.2 4.7"/> }
+      @case ('id') { <rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.7-2.2 3-2.2s2.5.7 3 2.2M14.5 10h4M14.5 13.5h3"/> }
+      @case ('phone') { <rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/> }
+      @case ('pin') { <path d="M12 21s7-6.2 7-11.2A7 7 0 0 0 5 9.8C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/> }
+      @case ('eye') { <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/> }
+      @case ('eye-off') { <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/> }
+      @case ('citizen') { <path d="M3.5 12a8.5 8.5 0 0 1 17 0z"/><path d="M12 12v7a2 2 0 0 0 4 0"/> }
+      @case ('lifeguard') { <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M5.6 5.6l3.9 3.9M18.4 5.6l-3.9 3.9M5.6 18.4l3.9-3.9M18.4 18.4l-3.9-3.9"/> }
+      @case ('admin') { <path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/> }
+    }
+  </svg>
+</ng-template>

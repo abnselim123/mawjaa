@@ -108,9 +108,10 @@ export class LifeguardAlertService implements OnDestroy {
         const title = this.lang.isRtl
           ? `🚨 بلاغ طوارئ جديد في ${zoneName}!`
           : `🚨 New Emergency Report in ${zoneName}!`;
-        const details = this.lang.isRtl
-          ? `${inc.location_label || zoneName} • ${inc.people_count} شخص • #SOS-${inc.id}`
-          : `${inc.location_label || zoneName} • ${inc.people_count} person(s) • #SOS-${inc.id}`;
+        const people = inc.people_count && inc.people_count > 0
+          ? (this.lang.isRtl ? ` • ${inc.people_count} شخص` : ` • ${inc.people_count} person(s)`)
+          : '';
+        const details = `${inc.location_label || zoneName}${people} • #SOS-${inc.id}`;
         this.toast.show(title, details, 'danger', 8000);
       }
     }

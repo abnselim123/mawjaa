@@ -242,6 +242,7 @@
       <!-- Main Operational Row: Flag Controller + SOS Dispatch -->
       <div class="lifeguard-ops-grid">
         <!-- Interactive Flag Controller -->
+        @if (isDemo) {
         <div class="glass-card flag-controller-card">
           <div class="card-header-styled">
             <div class="header-icon">🚩</div>
@@ -303,17 +304,19 @@
             </button>
           </div>
         </div>
+        }
 
         <!-- Emergency Urgent Dispatch Actions -->
         <div class="glass-card dispatch-ops-card">
           <div class="card-header-styled">
             <div class="header-icon sos-icon">🚨</div>
             <div>
-              <h3>{{ 'dashboard.emergencyDispatch' | translate }}</h3>
+              <h3>{{ (isDemo ? 'dashboard.emergencyDispatch' : 'dashboard.callTitle') | translate }}</h3>
               <p>{{ 'emergency.bannerText' | translate }}</p>
             </div>
           </div>
 
+          @if (isDemo) {
           <div class="dispatch-actions-list">
             <button type="button" 
                     class="dispatch-action-btn jetski-btn" 
@@ -351,7 +354,28 @@
               </div>
             </button>
           </div>
+          } @else {
+          <div class="dispatch-actions-list">
+            <a class="dispatch-action-btn" href="tel:114">
+              <div class="dispatch-btn-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div>
+              <div class="dispatch-btn-text">
+                <span class="title">{{ 'dashboard.callCoastGuard' | translate }}</span>
+                <span class="sub" dir="ltr">114</span>
+              </div>
+              <div class="dispatch-btn-badge"><span>{{ 'dashboard.callNow' | translate }}</span></div>
+            </a>
+            <a class="dispatch-action-btn" href="tel:123">
+              <div class="dispatch-btn-icon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div>
+              <div class="dispatch-btn-text">
+                <span class="title">{{ 'dashboard.callAmbulance' | translate }}</span>
+                <span class="sub" dir="ltr">123</span>
+              </div>
+              <div class="dispatch-btn-badge"><span>{{ 'dashboard.callNow' | translate }}</span></div>
+            </a>
+          </div>
+          }
 
+          @if (isDemo) {
           <!-- Sector Marine Telemetry Strip -->
           <div class="tower-conditions-card">
             <h4>{{ 'dashboard.waterConditions' | translate }}</h4>
@@ -370,6 +394,7 @@
               </div>
             </div>
           </div>
+          }
         </div>
       </div>
     </div>
@@ -385,7 +410,9 @@
         <div class="citizen-hero-content">
           <div class="tag-badge">🇪🇬 {{ 'brand.slogan' | translate }}</div>
           <h2>{{ 'dashboard.citizenWelcome' | translate }}</h2>
-          <p>{{ 'dashboard.lifeguardOnDuty' | translate }}</p>
+          @if (selectedLifeguardHours) {
+            <p>{{ 'dashboard.lifeguardHoursLabel' | translate }}: {{ selectedLifeguardHours }}</p>
+          }
         </div>
 
         <div class="beach-selector-wrapper">
@@ -417,7 +444,7 @@
       @if (apiBeaches.length > 0) {
         <div class="glass-card beach-advisory-card" [ngClass]="'advisory-' + (beachForecast?.level || 'yellow')">
           @if (beachForecastLoading) {
-            <div style="text-align:center;padding:2rem;color:#94a3b8;">⏳ {{ 'common.loading' | translate }}</div>
+            <div style="text-align:center;padding:2rem;color:var(--text-secondary);">⏳ {{ 'common.loading' | translate }}</div>
           } @else if (beachForecast) {
             <div class="advisory-top">
               <div class="advisory-flag-badge">
@@ -442,30 +469,30 @@
             </div>
 
             @if (getForecastReasons().length > 0) {
-              <div style="margin-block:1rem;padding:0.75rem;border-radius:8px;background:rgba(15,23,42,0.4);">
+              <div style="margin-block:1rem;padding:0.75rem;border-radius:8px;background:rgba(11, 57, 71, 0.2);">
                 @for (reason of getForecastReasons(); track reason) {
-                  <div style="font-size:0.85rem;color:#e2e8f0;padding:0.15rem 0;">• {{ reason }}</div>
+                  <div style="font-size:0.85rem;color:var(--text-primary);padding:0.15rem 0;">• {{ reason }}</div>
                 }
               </div>
             }
 
             @if (aiAdviceLoading) {
-              <div style="font-size:0.85rem;color:#94a3b8;padding:0.5rem 0;">🤖 {{ 'safety.analyzingText' | translate }}</div>
+              <div style="font-size:0.85rem;color:var(--text-secondary);padding:0.5rem 0;">🤖 {{ 'safety.analyzingText' | translate }}</div>
             } @else if (aiAdvice) {
-              <div style="margin-block-start:1rem;padding:1rem;border-radius:8px;background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.25);">
-                <div style="font-size:0.82rem;color:#22d3ee;margin-block-end:0.35rem;font-weight:700;">
+              <div style="margin-block-start:1rem;padding:1rem;border-radius:8px;background:rgba(10, 122, 127, 0.08);border:1px solid rgba(10, 122, 127, 0.25);">
+                <div style="font-size:0.82rem;color:var(--sd-turq-deep);margin-block-end:0.35rem;font-weight:700;">
                   🤖 {{ 'safety.aiRecommendation' | translate }} ({{ aiAdvice.source === 'ai' ? 'Claude AI' : 'Fallback' }})
                 </div>
-                <p style="font-size:0.92rem;line-height:1.65;color:#e2e8f0;margin:0 0 0.5rem;">
+                <p style="font-size:0.92rem;line-height:1.65;color:var(--text-primary);margin:0 0 0.5rem;">
                   {{ lang.isRtl ? aiAdvice.summary_ar : aiAdvice.summary_en }}
                 </p>
                 @for (tip of aiAdvice.advice; track tip.en) {
-                  <div style="font-size:0.88rem;color:#cbd5e1;padding:0.15rem 0;">• {{ lang.isRtl ? tip.ar : tip.en }}</div>
+                  <div style="font-size:0.88rem;color:var(--text-primary);padding:0.15rem 0;">• {{ lang.isRtl ? tip.ar : tip.en }}</div>
                 }
               </div>
             }
           } @else if (beachForecastError) {
-            <div style="color:#ef4444;padding:1rem;">⚠️ {{ beachForecastError }}</div>
+            <div style="color:#b3321f;padding:1rem;">⚠️ {{ beachForecastError }}</div>
           }
         </div>
       } @else {
@@ -530,7 +557,7 @@
         <div class="card-header-flex">
           <div>
             <h3>{{ 'dashboard.myReportsTitle' | translate }}</h3>
-            <p style="color:#94a3b8;font-size:0.85rem;">متابعة حالة بلاغات الاستغاثة الصادرة من حسابك الشخصي (قراءة فقط)</p>
+            <p style="color:var(--text-secondary);font-size:0.85rem;">متابعة حالة بلاغات الاستغاثة الصادرة من حسابك الشخصي (قراءة فقط)</p>
           </div>
           <a routerLink="/emergency" class="btn btn-danger-action">
             <span>🚨</span>
@@ -555,7 +582,6 @@
                     <span class="pulse-indicator"></span>
                     <span>{{ lang.isRtl ? rep.statusLabelAr : rep.statusLabelEn }}</span>
                   </div>
-                  <span class="eta-tag">ETA: {{ rep.eta }}</span>
                 </div>
               </div>
             }
@@ -599,7 +625,7 @@
 
       <!-- Dash Tabs -->
       <div class="dash-tabs">
-        @for (tab of tabs; track tab.key) {
+        @for (tab of visibleTabs; track tab.key) {
           <button type="button" class="dash-tab" [class.active]="activeTab === tab.key" (click)="activeTab = tab.key">
             {{ tab.labelKey | translate }}
           </button>
@@ -706,8 +732,8 @@
             <svg viewBox="0 0 800 240" class="chart-svg" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="waveGradientAlex" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.4"/>
-                  <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.0"/>
+                  <stop offset="0%" stop-color="#0a7a7f" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="#0a7a7f" stop-opacity="0.0"/>
                 </linearGradient>
                 <linearGradient id="waveGradientNorth" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.3"/>
@@ -715,10 +741,10 @@
                 </linearGradient>
               </defs>
               <!-- Grid lines -->
-              <line x1="0" y1="40" x2="800" y2="40" stroke="rgba(255,255,255,0.06)" />
-              <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(255,255,255,0.06)" />
-              <line x1="0" y1="160" x2="800" y2="160" stroke="rgba(255,255,255,0.06)" />
-              <line x1="0" y1="220" x2="800" y2="220" stroke="rgba(255,255,255,0.06)" />
+              <line x1="0" y1="40" x2="800" y2="40" stroke="rgba(11,57,71,0.1)" />
+              <line x1="0" y1="100" x2="800" y2="100" stroke="rgba(11,57,71,0.1)" />
+              <line x1="0" y1="160" x2="800" y2="160" stroke="rgba(11,57,71,0.1)" />
+              <line x1="0" y1="220" x2="800" y2="220" stroke="rgba(11,57,71,0.1)" />
 
               <!-- North Coast Area & Line -->
               <path d="M 0,180 Q 200,90 400,140 T 800,100 L 800,240 L 0,240 Z" fill="url(#waveGradientNorth)" />
@@ -726,7 +752,7 @@
 
               <!-- Alexandria Area & Line -->
               <path d="M 0,140 Q 180,60 380,110 T 800,70 L 800,240 L 0,240 Z" fill="url(#waveGradientAlex)" />
-              <path d="M 0,140 Q 180,60 380,110 T 800,70" fill="none" stroke="#22d3ee" stroke-width="3" />
+              <path d="M 0,140 Q 180,60 380,110 T 800,70" fill="none" stroke="#0a7a7f" stroke-width="3" />
             </svg>
             <div class="chart-legend">
               <span class="legend-item"><span class="legend-color legend-cyan"></span> {{ 'locations.alexandria' | translate }} (1.8m)</span>

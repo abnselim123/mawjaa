@@ -163,3 +163,12 @@ export function emitIncidentEvent(eventName, payload) {
   socketServer.to('risk:admin').emit(eventName, payload);
   return true;
 }
+
+export function emitDangerZoneEvent(eventName, payload) {
+  const beachSlug = payload?.beach?.slug;
+  if (!socketServer || !beachSlug) return false;
+  socketServer.to('risk:global').emit(eventName, payload);
+  socketServer.to(`beach:${beachSlug}`).emit(eventName, payload);
+  socketServer.to(`lifeguard:${beachSlug}`).emit(eventName, payload);
+  return true;
+}

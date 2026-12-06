@@ -1,101 +1,212 @@
-<div style="position:relative;">
-  <!-- Filter Bar -->
-  <div class="map-filter-bar">
-    <span style="font-size:0.8rem;font-weight:700;color:#22d3ee;margin-inline-end:0.5rem;">{{ 'map.quickJump' | translate }}</span>
-    @if (isLoading) {
-      <span style="font-size:0.8rem;color:#94a3b8;">{{ 'map.loading' | translate }}</span>
-    }
-    @if (!isLoading && !errorMessage) {
-      @for (st of stations; track st.id) {
-        <button type="button" class="btn btn-outline btn-sm" (click)="jumpTo(st)" style="font-size:0.75rem;">
-          {{ getStationName(st) }}
-        </button>
-      }
-    }
-  </div>
-
-  <!-- Loading State -->
-  @if (isLoading) {
-    <div style="text-align:center;padding:4rem 0;color:#94a3b8;">
-      <div style="font-size:2rem;margin-block-end:0.5rem;animation:spin 1s linear infinite;display:inline-block;">⏳</div>
-      <p>{{ 'map.loadingBeaches' | translate }}</p>
-    </div>
-  }
-
-  <!-- Error State -->
-  @if (!isLoading && errorMessage) {
-    <div style="text-align:center;padding:4rem 1rem;color:#ef4444;">
-      <div style="font-size:2.5rem;margin-block-end:1rem;">⚠️</div>
-      <p style="font-size:0.95rem;margin-block-end:1rem;">{{ errorMessage }}</p>
-      <button type="button" class="btn btn-primary" (click)="retry()">{{ 'map.retry' | translate }}</button>
-    </div>
-  }
-
-  <div class="map-page-wrapper" [style.display]="isLoading ? 'none' : 'flex'">
-    <!-- Leaflet Map -->
+<div class="mp">
+  <!-- ================= Map ================= -->
+  <div class="mp-map">
     <div id="leaflet-map"></div>
 
-    <!-- Station Drawer -->
-    <aside class="station-drawer">
-      @if (selectedStation) {
-        <h3 style="font-weight:800;margin-block-end:1rem;font-size:1.1rem;color:#22d3ee;">
-          {{ getStationName(selectedStation) }}
-        </h3>
-        <div style="display:flex;flex-direction:column;gap:0.75rem;">
-
-          <!-- Risk Level (from real API) -->
-          <div class="glass-card" style="padding:1rem;">
-            <div style="font-size:0.75rem;color:#94a3b8;">{{ 'map.riskLevel' | translate }}</div>
-            <div style="font-size:1.5rem;font-weight:800;">
-              {{ selectedStation.flag }} {{ selectedStation.level | uppercase }}
-            </div>
-          </div>
-
-          <!-- Risk Score -->
-          @if (selectedStation.score !== null) {
-            <div class="glass-card" style="padding:1rem;">
-              <div style="font-size:0.75rem;color:#94a3b8;">{{ 'map.riskScore' | translate }}</div>
-              <div style="font-size:1.5rem;font-weight:800;color:#22d3ee;">{{ selectedStation.score | number:'1.0-1' }}</div>
-            </div>
+    <!-- Find a beach -->
+    <div class="mp-search">
+      <ng-container *ngTemplateOutlet="ico; context: { n: 'search' }"></ng-container>
+      <input type="search" class="mp-search-input" autocomplete="off"
+             [(ngModel)]="searchTerm" (focus)="searchOpen = true" (blur)="searchOpen = false"
+             [placeholder]="'map.searchPlaceholder' | translate"
+             [attr.aria-label]="'map.searchPlaceholder' | translate">
+      @if (searchOpen) {
+        <ul class="mp-results" role="listbox">
+          @for (st of filteredStations; track st.id) {
+            <li role="option">
+              <button type="button" (mousedown)="pickStation(st)">
+                <svg class="flag" viewBox="0 0 16 20" aria-hidden="true" [style.color]="levelColor(st.level)"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>
+                <span>{{ getStationName(st) }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="mp-empty">{{ 'map.noResults' | translate }}</li>
           }
-
-          <!-- Confidence -->
-          @if (selectedStation.confidence > 0) {
-            <div class="glass-card" style="padding:1rem;">
-              <div style="font-size:0.75rem;color:#94a3b8;">{{ 'map.confidence' | translate }}</div>
-              <div style="font-size:1.5rem;font-weight:800;color:#34d399;">{{ selectedStation.confidence | number:'1.0-0' }}%</div>
-            </div>
-          }
-
-          <!-- Flag Status (emoji) -->
-          <div class="glass-card" style="padding:1rem;">
-            <div style="font-size:0.75rem;color:#94a3b8;">{{ 'map.flagStatus' | translate }}</div>
-            <div style="font-size:1.8rem;">{{ selectedStation.flag }}</div>
-          </div>
-
-          <!-- Risk Reasons -->
-          @if (getReasons(selectedStation).length > 0) {
-            <div class="glass-card" style="padding:1rem;">
-              <div style="font-size:0.75rem;color:#94a3b8;margin-block-end:0.5rem;">{{ 'map.reasons' | translate }}</div>
-              @for (reason of getReasons(selectedStation); track reason) {
-                <div style="font-size:0.8rem;color:#e2e8f0;line-height:1.5;padding:0.2rem 0;">• {{ reason }}</div>
-              }
-            </div>
-          }
-
-          <!-- Stale data notice -->
-          @if (selectedStation.stale) {
-            <div style="font-size:0.75rem;color:#f59e0b;padding:0.5rem;border:1px solid #f59e0b;border-radius:6px;text-align:center;">
-              ⚠️ {{ 'map.staleData' | translate }}
-            </div>
-          }
-        </div>
-      } @else {
-        <div style="text-align:center;color:#64748b;padding:3rem 0;">
-          <div style="font-size:2rem;margin-block-end:0.5rem;">📍</div>
-          <p style="font-size:0.88rem;">{{ 'map.selectStationPrompt' | translate }}</p>
-        </div>
+        </ul>
       }
-    </aside>
+    </div>
+
+    @if (placing) {
+      <div class="mp-hint" role="status">{{ 'map.placingHint' | translate }}</div>
+    }
+
+    @if (isLoading) {
+      <div class="mp-state"><span class="mp-spinner"></span>{{ 'map.loadingState' | translate }}</div>
+    }
+    @if (!isLoading && errorMessage) {
+      <div class="mp-state mp-state-error" role="alert">
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="mp-btn mp-btn-solid" (click)="retry()">{{ 'map.retry' | translate }}</button>
+      </div>
+    }
   </div>
+
+  <!-- ================= Panel (side on desktop, bottom sheet on phones) ================= -->
+  <aside class="mp-panel" [class.open]="sheetOpen">
+    <button type="button" class="mp-handle" (click)="toggleSheet()" [attr.aria-expanded]="sheetOpen">
+      <span class="mp-handle-bar"></span>
+      <span>{{ 'map.panelHandle' | translate }}</span>
+    </button>
+
+    <div class="mp-scroll">
+      <!-- Legend -->
+      <section class="mp-sec">
+        <h3 class="mp-label">{{ 'map.legend' | translate }}</h3>
+        <ul class="mp-legend">
+          <li><svg class="flag" viewBox="0 0 16 20" aria-hidden="true" style="color:var(--sd-go)"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>{{ 'map.legendGreen' | translate }}</li>
+          <li><svg class="flag" viewBox="0 0 16 20" aria-hidden="true" style="color:var(--sd-warn)"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>{{ 'map.legendYellow' | translate }}</li>
+          <li><svg class="flag" viewBox="0 0 16 20" aria-hidden="true" style="color:var(--sd-stop)"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>{{ 'map.legendRed' | translate }}</li>
+        </ul>
+      </section>
+
+      <!-- Lifeguard tools: mark zones on the sea -->
+      @if (isLifeguard) {
+        <section class="mp-sec mp-tools">
+          <h3 class="mp-label"><ng-container *ngTemplateOutlet="ico; context: { n: 'buoy' }"></ng-container>{{ 'map.lifeguardTools' | translate }}</h3>
+          @if (myBeaches.length === 0) {
+            <p class="mp-note-warn">{{ 'map.lifeguardOnly' | translate }}</p>
+          } @else {
+            <label class="mp-field">
+              <span>{{ 'map.myBeach' | translate }}</span>
+              <select class="mp-input" [(ngModel)]="activeBeachSlug" (ngModelChange)="onMyBeachChange()">
+                @for (b of myBeaches; track b.slug) {
+                  <option [value]="b.slug">{{ getMyBeachName(b) }}</option>
+                }
+              </select>
+            </label>
+
+            <div class="mp-field">
+              <span>{{ 'map.zoneLevel' | translate }}</span>
+              <div class="mp-levels">
+                @for (lv of levels; track lv) {
+                  <button type="button" class="mp-level" [class.on]="placeLevel === lv" [style.--c]="zoneColor(lv)" (click)="placeLevel = lv">
+                    <i></i>{{ zoneKey(lv) | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+
+            <label class="mp-field">
+              <span>{{ 'map.zoneRadius' | translate }}: <b>{{ placeRadius }}</b></span>
+              <input type="range" min="20" max="500" step="10" [(ngModel)]="placeRadius" class="mp-range">
+            </label>
+
+            <label class="mp-field">
+              <span>{{ 'map.zoneNote' | translate }}</span>
+              <input type="text" class="mp-input" maxlength="300" [(ngModel)]="placeNote">
+            </label>
+
+            <button type="button" class="mp-btn" [class.mp-btn-solid]="!placing" [class.mp-btn-stop]="placing" (click)="togglePlacing()" [disabled]="saving">
+              {{ (placing ? 'map.stopPlacing' : 'map.startPlacing') | translate }}
+            </button>
+          }
+          @if (messageKey) {
+            <p class="mp-msg" [class.err]="messageIsError" role="status">{{ messageKey | translate }}</p>
+          }
+        </section>
+      }
+
+      <!-- Selected zone -->
+      @if (selectedZone) {
+        <section class="mp-sec">
+          <div class="mp-sec-head">
+            <h2 class="mp-title">{{ 'map.zoneDetails' | translate }}</h2>
+            <button type="button" class="mp-x" (click)="closePanel()" [attr.aria-label]="'map.closePanel' | translate"><ng-container *ngTemplateOutlet="ico; context: { n: 'x' }"></ng-container></button>
+          </div>
+          <p class="mp-sub">{{ getZoneBeachName(selectedZone) }}</p>
+          <div class="mp-levelrow" [style.color]="zoneColor(selectedZone.level)">
+            <svg class="flag lg" viewBox="0 0 16 20" aria-hidden="true"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>
+            <span>{{ zoneKey(selectedZone.level) | translate }}</span>
+          </div>
+          <dl class="mp-facts">
+            <div><dt>{{ 'map.zoneRadius' | translate }}</dt><dd>{{ selectedZone.radiusM }}</dd></div>
+          </dl>
+          @if (selectedZone.note) { <p class="mp-text">{{ selectedZone.note }}</p> }
+
+          @if (canEditZone(selectedZone)) {
+            <div class="mp-field">
+              <span>{{ 'map.changeLevel' | translate }}</span>
+              <div class="mp-levels">
+                @for (lv of levels; track lv) {
+                  <button type="button" class="mp-level" [class.on]="selectedZone.level === lv" [style.--c]="zoneColor(lv)" [disabled]="saving" (click)="changeZoneLevel(lv)">
+                    <i></i>{{ zoneKey(lv) | translate }}
+                  </button>
+                }
+              </div>
+            </div>
+            <button type="button" class="mp-btn mp-btn-danger" [disabled]="saving" (click)="deleteSelectedZone()">
+              <ng-container *ngTemplateOutlet="ico; context: { n: 'trash' }"></ng-container>{{ 'map.deleteZone' | translate }}
+            </button>
+          }
+        </section>
+      } @else if (selectedStation) {
+        <!-- Selected beach -->
+        <section class="mp-sec">
+          <div class="mp-sec-head">
+            <h2 class="mp-title">{{ getStationName(selectedStation) }}</h2>
+            <button type="button" class="mp-x" (click)="closePanel()" [attr.aria-label]="'map.closePanel' | translate"><ng-container *ngTemplateOutlet="ico; context: { n: 'x' }"></ng-container></button>
+          </div>
+
+          <div class="mp-levelrow" [style.color]="levelColor(selectedStation.level)">
+            <svg class="flag lg" viewBox="0 0 16 20" aria-hidden="true"><path d="M3 1v18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M3.8 2h9l-2.4 3.6L12.8 9H3.8z" fill="currentColor"/></svg>
+            <span>{{ levelKey(selectedStation.level) | translate }}</span>
+          </div>
+
+          @if (selectedStation.score !== null) {
+            <div class="mp-gauge">
+              <div class="mp-gauge-top"><span>{{ 'map.riskScore' | translate }}</span><b>{{ selectedStation.score | number:'1.0-0' }}<small>/100</small></b></div>
+              <div class="mp-meter" aria-hidden="true"><span [style.inline-size.%]="selectedStation.score" [style.background]="levelColor(selectedStation.level)"></span></div>
+            </div>
+          }
+          @if (selectedStation.confidence > 0) {
+            <dl class="mp-facts">
+              <div><dt>{{ 'map.confidence' | translate }}</dt><dd>{{ selectedStation.confidence * 100 | number:'1.0-0' }}%</dd></div>
+            </dl>
+          }
+          @if (selectedStation.stale) {
+            <p class="mp-note-warn">{{ 'map.staleData' | translate }}</p>
+          }
+
+          @if (getReasons(selectedStation).length > 0) {
+            <h3 class="mp-label">{{ 'map.reasons' | translate }}</h3>
+            <ul class="mp-reasons">
+              @for (reason of getReasons(selectedStation); track reason) { <li>{{ reason }}</li> }
+            </ul>
+          }
+
+          <h3 class="mp-label">{{ 'map.zonesTitle' | translate }}</h3>
+          @if (zonesFor(selectedStation).length === 0) {
+            <p class="mp-note">{{ 'map.noZonesHere' | translate }}</p>
+          } @else {
+            <ul class="mp-zonelist">
+              @for (z of zonesFor(selectedStation); track z.id) {
+                <li>
+                  <button type="button" (click)="selectZone(z)">
+                    <i [style.background]="zoneColor(z.level)"></i>
+                    <span>{{ zoneKey(z.level) | translate }}<small>{{ z.note || (z.radiusM + (lang.isRtl ? ' م' : ' m')) }}</small></span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      } @else {
+        <section class="mp-sec mp-idle">
+          <p class="mp-title">{{ 'map.emptyTitle' | translate }}</p>
+          <p class="mp-note">{{ 'map.selectStationPrompt' | translate }}</p>
+        </section>
+      }
+    </div>
+  </aside>
 </div>
+
+<ng-template #ico let-n="n">
+  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch (n) {
+      @case ('search') { <circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/> }
+      @case ('buoy') { <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.6"/><path d="M5.6 5.6l3.9 3.9M18.4 5.6l-3.9 3.9M5.6 18.4l3.9-3.9M18.4 18.4l-3.9-3.9"/> }
+      @case ('trash') { <path d="M4 7h16M10 3.5h4M6.5 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4l.8-12M10 11v6M14 11v6"/> }
+      @case ('x') { <path d="M6 6l12 12M18 6L6 18"/> }
+    }
+  </svg>
+</ng-template>

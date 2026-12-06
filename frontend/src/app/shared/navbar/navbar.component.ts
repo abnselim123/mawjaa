@@ -1,8 +1,9 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService, MawjaUser } from '../../core/services/auth.service';
+import { BeachService } from '../../core/services/beach.service';
 import { LangService } from '../../core/services/lang.service';
 import { LifeguardAlertService } from '../../core/services/lifeguard-alert.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -20,6 +21,8 @@ export class NavbarComponent implements OnInit {
   activeAlertCount = 0;
   isScrolled = false;
   mobileOpen = false;
+  /** Real conditions for the top ticker (highest risk first); empty until the API answers. */
+  readonly tickerItems = signal<{ name: string; tone: 'safe' | 'caution' | 'danger'; label: string }[]>([]);
 
   constructor(
     public auth: AuthService,
@@ -27,13 +30,36 @@ export class NavbarComponent implements OnInit {
     private lifeguardAlert: LifeguardAlertService,
     private toast: ToastService,
     private translate: TranslateService,
-    private router: Router
+    private router: Router,
+    private beachService: BeachService
   ) {}
 
   ngOnInit() {
     this.auth.user$.subscribe(u => this.user = u);
     this.lifeguardAlert.activeCount$.subscribe(count => this.activeAlertCount = count);
     this.lang.init();
+    this.loadTicker();
+  }
+
+  private loadTicker() {
+    const rtl = this.lang.isRtl;
+    this.beachService.getMapForecast({ lang: rtl ? 'ar' : 'en' }).subscribe({
+      next: (resp) => {
+        const toneOf = (level: string): 'safe' | 'caution' | 'danger' =>
+          level === 'red' ? 'danger' : level === 'yellow' || level === 'orange' ? 'caution' : 'safe';
+        const labels = rtl
+          ? { safe: 'آمن', caution: 'حذر', danger: 'خطر' }
+          : { safe: 'Safe', caution: 'Caution', danger: 'Danger' };
+        this.tickerItems.set(
+          [...resp.beaches]
+            .filter(b => b.level !== 'unknown')
+            .sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+            .slice(0, 8)
+            .map(b => ({ name: rtl ? b.beach.name.ar : b.beach.name.en, tone: toneOf(b.level), label: labels[toneOf(b.level)] }))
+        );
+      },
+      error: () => this.tickerItems.set([])
+    });
   }
 
   openLifeguardAlerts() {

@@ -1,7 +1,7 @@
 <div class="emergency-wrapper">
   <!-- SOS Banner -->
   <div class="sos-banner">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="#f87171"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#d2402f"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
     <div>
       <div class="banner-title">{{ 'emergency.bannerTitle' | translate }}</div>
       <div class="banner-text">{{ 'emergency.bannerText' | translate }}</div>
@@ -9,7 +9,7 @@
   </div>
 
   <h1 style="font-size:1.6rem;font-weight:800;margin-block-end:0.5rem;">{{ 'emergency.pageTitle' | translate }}</h1>
-  <p style="color:#94a3b8;margin-block-end:1.5rem;">{{ 'emergency.pageSubtitle' | translate }}</p>
+  <p style="color:var(--text-secondary);margin-block-end:1.5rem;">{{ 'emergency.pageSubtitle' | translate }}</p>
 
   @if (!submitted) {
     <!-- 2-Option Mode Switcher: Manual vs Voice SOS -->
@@ -117,7 +117,7 @@
             {{ gpsLoading ? '...' : ('emergency.useGpsBtn' | translate) }}
           </button>
           @if (gpsCoords) {
-            <span style="font-size:0.85rem;color:#34d399;margin-inline-start:0.75rem;">{{ 'emergency.gpsAcquired' | translate }} {{ gpsCoords }}</span>
+            <span style="font-size:0.85rem;color:#0e7a52;margin-inline-start:0.75rem;">{{ 'emergency.gpsAcquired' | translate }} {{ gpsCoords }}</span>
           }
         </div>
 
@@ -172,7 +172,7 @@
             </select>
           </div>
           <div style="display:flex;justify-content:flex-end;margin-block-start:1rem;">
-            <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!incidentType">Next →</button>
+            <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!incidentType">{{ 'common.next' | translate }}</button>
           </div>
         </div>
       }
@@ -195,12 +195,12 @@
               {{ gpsLoading ? '...' : ('emergency.useGpsBtn' | translate) }}
             </button>
             @if (gpsCoords) {
-              <div style="font-size:0.85rem;color:#34d399;">{{ 'emergency.gpsAcquired' | translate }} {{ gpsCoords }}</div>
+              <div style="font-size:0.85rem;color:#0e7a52;">{{ 'emergency.gpsAcquired' | translate }} {{ gpsCoords }}</div>
             }
           </div>
           <div style="display:flex;gap:0.75rem;justify-content:space-between;margin-block-start:1rem;">
             <button type="button" class="btn btn-outline" (click)="prevStep()">← {{ 'common.back' | translate }}</button>
-            <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!location && !gpsCoords">Next →</button>
+            <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!location && !gpsCoords">{{ 'common.next' | translate }}</button>
           </div>
         </div>
       }
@@ -224,7 +224,7 @@
           </div>
           <div style="display:flex;gap:0.75rem;justify-content:space-between;margin-block-start:1rem;">
             <button type="button" class="btn btn-outline" (click)="prevStep()">← {{ 'common.back' | translate }}</button>
-            <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!urgency">Next →</button>
+            <button type="button" class="btn btn-primary" (click)="nextStep()" [disabled]="!urgency">{{ 'common.next' | translate }}</button>
           </div>
         </div>
       }
@@ -256,12 +256,11 @@
     }
   } @else {
     <!-- Success State -->
-    <div class="glass-card" style="text-align:center;padding:3rem;border-color:rgba(16,185,129,0.4);">
+    <div class="glass-card" style="text-align:center;padding:3rem;border-color:rgba(22, 160, 107, 0.4);">
       <div style="font-size:4rem;margin-block-end:1rem;">✅</div>
-      <h2 style="font-weight:800;color:#34d399;margin-block-end:1rem;">{{ 'emergency.successModalTitle' | translate }}</h2>
-      <p style="color:#94a3b8;margin-block-end:1.5rem;">{{ 'emergency.successModalText' | translate }}</p>
-      <div style="font-size:0.9rem;color:#64748b;margin-block-end:1.5rem;">{{ 'emergency.dispatchId' | translate }} <strong style="color:#22d3ee;">{{ dispatchId }}</strong></div>
-      <div style="font-size:0.9rem;color:#64748b;margin-block-end:2rem;">{{ 'emergency.etaText' | translate }} <strong style="color:#fbbf24;">{{ 'emergency.etaVal' | translate }}</strong></div>
+      <h2 style="font-weight:800;color:#0e7a52;margin-block-end:1rem;">{{ 'emergency.successModalTitle' | translate }}</h2>
+      <p style="color:var(--text-secondary);margin-block-end:1.5rem;">{{ 'emergency.successModalText' | translate }}</p>
+      <div style="font-size:0.9rem;color:var(--text-secondary);margin-block-end:2rem;">{{ 'emergency.dispatchId' | translate }} <strong style="color:var(--sd-turq-deep);">{{ dispatchId }}</strong></div>
       <button type="button" class="btn btn-outline" (click)="reset()">{{ 'emergency.closeBtn' | translate }}</button>
     </div>
   }

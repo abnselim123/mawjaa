@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import { env } from '../../config/env.js';
 import { cache } from '../../middleware/cache.js';
 import { ApiError } from '../../middleware/errors.js';
 import { detectLanguage } from '../../middleware/language.js';
@@ -61,7 +62,7 @@ const slugSchema = z.object({
 });
 
 const expensiveLimit = createRateLimit({
-  max: 20,
+  max: env.NODE_ENV === 'production' ? 40 : 200,
   windowMs: 15 * 60 * 1000,
   prefix: 'rate-limit:expensive',
 });
@@ -76,9 +77,9 @@ router.use(detectLanguage);
 
 router.get(
   '/forecast',
-  expensiveLimit,
   validate(forecastQuerySchema, 'query'),
   cache(900),
+  expensiveLimit,
   asyncRoute(async (req, res) => {
     const data = await publicService.getMapForecast(req.validated.query);
     res.json({ language: req.language, ...data });
@@ -97,9 +98,9 @@ router.get(
 
 router.get(
   '/beaches/safest',
-  expensiveLimit,
   validate(safestQuerySchema, 'query'),
   cache(900),
+  expensiveLimit,
   asyncRoute(async (req, res) => {
     const { limit, ...coordinates } = req.validated.query;
     const result = await publicService.getSafestBeaches({ ...coordinates, limit });

@@ -1,17 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService, UserRole } from '../../core/services/auth.service';
-import { Beach, BeachService, FALLBACK_BEACHES } from '../../core/services/beach.service';
+import { Beach, BeachService, FALLBACK_BEACHES, sortBeachesForDisplay } from '../../core/services/beach.service';
 import { ToastService } from '../../core/services/toast.service';
 import { LangService } from '../../core/services/lang.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
@@ -48,11 +48,12 @@ export class LoginComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.beachService.getBeachList({ limit: 100 }).subscribe({
-      next: (resp) => {
-        if (resp.data && resp.data.length > 0) {
-          this.beaches = resp.data;
+    this.beachService.getAllBeaches().subscribe({
+      next: (all) => {
+        if (all.length > 0) {
+          this.beaches = all;
         }
+        this.beaches = sortBeachesForDisplay(this.beaches, this.lang.isRtl);
       },
       error: () => {
         // Keep FALLBACK_BEACHES
