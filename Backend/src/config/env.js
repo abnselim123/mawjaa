@@ -15,6 +15,7 @@ const envSchema = z.object({
 
   REDIS_URL: z.string().default('redis://redis:6379'),
   CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+  GRID_STALE_THRESHOLD_MINUTES: z.coerce.number().int().positive().default(90),
   SNAPSHOT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(90),
   RISK_REFRESH_SCHEDULE_ENABLED: z
     .enum(['true', 'false'])

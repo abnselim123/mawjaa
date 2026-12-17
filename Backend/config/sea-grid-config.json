@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "coastalSpacingKm": 20,
+  "beachDenseSpacingKm": 8,
+  "beachDenseRadiusKm": 6,
+  "offshoreDistancesKm": [1, 8, 20],
+  "coastalRibbonKm": 0.3,
+  "shoreStripWidthM": 300,
+  "seaHaloWidthM": 2000,
+  "seaFieldOpacity": 0.12,
+  "beachSnapThresholdM": 150,
+  "tileGridDeg": 0.5,
+  "maxOffshoreDistanceKm": 25,
+  "inwardLandBufferKm": 0.01,
+  "lagoonBridgeWidthKm": 1.0,
+  "minOpenSeaAreaKm2": 5000,
+  "excludedWaterBodies": [
+    { "name": "Bardawil", "bbox": [32.65, 31.02, 33.48, 31.23] },
+    { "name": "Manzala", "bbox": [31.72, 31.04, 32.32, 31.54] },
+    { "name": "Burullus", "bbox": [30.52, 31.36, 31.14, 31.59] },
+    { "name": "Mariout", "bbox": [29.75, 31.08, 29.98, 31.21] }
+  ],
+  "maxGapFillDistanceKm": 150,
+  "shoreBlendKm": 2,
+  "offshoreFade": {
+    "fadeDistanceKm": 25,
+    "opacitySteps": [
+      { "maxKm": 5, "opacity": 0.45 },
+      { "maxKm": 15, "opacity": 0.28 },
+      { "maxKm": 25, "opacity": 0.14 }
+    ]
+  },
+  "surfaceGrid": {
+    "coastalStepDeg": 0.03,
+    "offshoreStepDeg": 0.16,
+    "coastalBandKm": 5
+  },
+  "snapResolutionDeg": 0.28,
+  "modelResolutions": {
+    "marineDeg": 0.08,
+    "forecastDeg": 0.1
+  },
+  "openMeteoFreeTierDailyLimit": 10000,
+  "dailyBudgetLimit": 8000,
+  "gridRefreshCron": "0 * * * *",
+  "cacheTtlSeconds": 3600,
+  "simplifyTolerance": {
+    "overview": 0.012,
+    "detailed": 0.002
+  },
+  "payloadTargets": {
+    "overviewMaxGzipBytes": 153600,
+    "detailedMaxGzipBytes": 512000
+  }
+}

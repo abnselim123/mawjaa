@@ -8,9 +8,11 @@
 - **Rip current is an estimate.** Its boolean result is a heuristic from wave,
   current, and wind forecast signals. It is not a direct detection, current
   measurement, or an assurance that a rip current is absent.
-- **Nearshore resolution is limited.** Global forecast grid cells can smooth
-  narrow bays, reefs, harbors, and surf-zone effects. A beach coordinate is
-  not a point observation for the entire shoreline.
+- **Nearshore resolution is limited.** Map values come from model cells several
+  kilometres wide and describe forecast conditions near each beach, not
+  measured surf-zone conditions. Global forecast grid cells can smooth narrow
+  bays, reefs, harbors, and surf-zone effects. Users must follow lifeguard
+  instructions and local flags.
 - **Open-Meteo free access is non-commercial.** Confirm current provider terms
   and eligibility before a commercial deployment. Obtain/use a commercial plan
   or another licensed data source when required; do not assume the optional API

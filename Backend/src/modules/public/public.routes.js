@@ -6,6 +6,8 @@ import { ApiError } from '../../middleware/errors.js';
 import { detectLanguage } from '../../middleware/language.js';
 import { createRateLimit } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
+import { getSeaGridForecast } from '../ingestion/seaGrid.js';
+import { mapFieldService } from '../mapField/mapField.service.js';
 import { publicService } from './public.service.js';
 
 const router = Router();
@@ -28,6 +30,39 @@ const forecastQuerySchema = z.object({
   governorate: z.string().trim().min(1).max(100).optional(),
   hour: z.coerce.number().int().min(0).max(72).default(0),
   lang: languageSchema,
+});
+const riskFieldQuerySchema = z.object({
+  hour: z.coerce.number().int().min(0).max(72).default(0),
+  bbox: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value, ctx) => {
+      if (value === undefined) return null;
+      const parts = value.split(',').map((n) => Number(n.trim()));
+      if (
+        parts.length !== 4 ||
+        value.split(',').some((part) => part.trim() === '') ||
+        parts.some((n) => !Number.isFinite(n)) ||
+        parts[0] < -180 ||
+        parts[2] > 180 ||
+        parts[1] < -90 ||
+        parts[3] > 90 ||
+        parts[0] >= parts[2] ||
+        parts[1] >= parts[3]
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'bbox must be four comma-separated numbers: minLng,minLat,maxLng,maxLat',
+        });
+        return z.NEVER;
+      }
+      return parts;
+    })
+    .refine(
+      (bbox) => bbox === null || (bbox[0] < bbox[2] && bbox[1] < bbox[3]),
+      'bbox west and south must be less than east and north',
+    ),
 });
 const safestQuerySchema = z
   .object({
@@ -82,6 +117,46 @@ router.get(
   expensiveLimit,
   asyncRoute(async (req, res) => {
     const data = await publicService.getMapForecast(req.validated.query);
+    res.json({ language: req.language, ...data });
+  }),
+);
+
+router.get(
+  '/forecast/sea-grid',
+  validate(forecastQuerySchema, 'query'),
+  cache(900),
+  expensiveLimit,
+  asyncRoute(async (req, res) => {
+    const { hour, sea } = req.validated.query;
+    const data = await getSeaGridForecast({ hour, sea });
+    res.json({ language: req.language, ...data });
+  }),
+);
+
+router.get(
+  '/map/risk-field',
+  validate(riskFieldQuerySchema, 'query'),
+  cache(900, {
+    staleTtlSeconds: 60,
+    staleAfterMinutes: env.GRID_STALE_THRESHOLD_MINUTES,
+  }),
+  expensiveLimit,
+  asyncRoute(async (req, res) => {
+    const { hour, bbox } = req.validated.query;
+    const data = await mapFieldService.getRiskField({ hour, bbox });
+    res.json({ language: req.language, ...data });
+  }),
+);
+
+router.get(
+  '/map/risk-field/meta',
+  cache(300, {
+    staleTtlSeconds: 60,
+    staleAfterMinutes: env.GRID_STALE_THRESHOLD_MINUTES,
+    timestampField: 'lastRefreshTime',
+  }),
+  asyncRoute(async (req, res) => {
+    const data = await mapFieldService.getRiskFieldMeta();
     res.json({ language: req.language, ...data });
   }),
 );

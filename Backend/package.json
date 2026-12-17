@@ -7,11 +7,13 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
+    "test:docker": "docker compose -f docker-compose.yml -f docker-compose.test.yml run --rm api-test",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint src tests",
     "format": "prettier --write \"{src,tests}/**/*.{js,json}\"",
     "migrate": "knex migrate:latest",
     "seed": "knex seed:run",
+    "grid:build": "node scripts/build-sea-grid.js",
     "import:public-safety": "node scripts/import-public-safety.js",
     "demo:data": "node scripts/generate-demo-data.js"
   },
@@ -20,6 +22,8 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.39.0",
+    "@turf/bbox-clip": "^7.5.1",
+    "@turf/turf": "^7.5.1",
     "bcryptjs": "^3.0.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",

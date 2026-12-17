@@ -111,6 +111,180 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/ServerError' }
+  /map/risk-field:
+    get:
+      tags: [Forecast]
+      summary: Coastline-following sea-risk GeoJSON field
+      description: Returns open-sea OSM-shoreline shore_strip, sea_halo, and sea_field GeoJSON layers plus in-water label anchors and snapped beachMarkers. The optional bbox is west,south,east,north; features are clipped to it. Feature source and distance metadata identify model-cell estimates, not surf-zone measurements. Shoreline data © OpenStreetMap contributors (osmdata.openstreetmap.de land-polygons, ODbL-1.0).
+      parameters:
+        - name: hour
+          in: query
+          schema: { type: integer, minimum: 0, maximum: 72, default: 0 }
+        - name: bbox
+          in: query
+          description: Optional four-number bounding box (west,south,east,north). West must be less than east and south less than north; returned GeoJSON features are clipped to the box.
+          schema:
+            type: string
+            example: '29.5,30.5,32.0,32.0'
+        - $ref: '#/components/parameters/Language'
+      responses:
+        '200':
+          description: GeoJSON FeatureCollection of sea-risk layers
+          headers:
+            Cache-Control: { schema: { type: string } }
+            ETag: { schema: { type: string } }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, hour, stale, type, features, labels, beachMarkers]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  hour: { type: integer }
+                  stale: { type: boolean }
+                  dataTime: { type: string, format: date-time, nullable: true }
+                  type: { type: string, enum: [FeatureCollection] }
+                  features:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type: { type: string, enum: [Feature] }
+                        properties:
+                          type: object
+                          properties:
+                            layer: { type: string, enum: [shore_strip, sea_halo, sea_field] }
+                            level: { type: string, enum: [green, yellow, orange, red, unknown] }
+                            score: { type: number, nullable: true }
+                            estimated: { type: boolean }
+                            source: { type: string, enum: [model_cell] }
+                            cell_distance_km: { type: number, nullable: true, description: Distance to the nearest model cell, in kilometres. }
+                            distance_from_coast: { type: number }
+                            fade_distance_km: { type: number }
+                            fill_opacity: { type: number, nullable: true }
+                            nearest_beach_slug: { type: string, nullable: true }
+                            beach_name_ar: { type: string, nullable: true }
+                            beach_name_en: { type: string, nullable: true }
+                            wave_height_m: { type: number, nullable: true }
+                            wind_speed_kmh: { type: number, nullable: true }
+                            wind_gust_kmh: { type: number, nullable: true }
+                            wind_dir_deg: { type: number, nullable: true }
+                            current_speed_ms: { type: number, nullable: true }
+                            reasons_ar: { type: array, items: { type: string } }
+                            reasons_en: { type: array, items: { type: string } }
+                            data_time: { type: string, format: date-time, nullable: true }
+                        geometry: { type: object }
+                  labels:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        lat: { type: number }
+                        lng: { type: number }
+                        priority: { type: number }
+                        level: { type: string }
+                        score: { type: number, nullable: true }
+                        estimated: { type: boolean }
+                        source: { type: string, enum: [model_cell] }
+                        cell_distance_km: { type: number, nullable: true, description: Distance to the nearest model cell, in kilometres. }
+                        nearest_beach_slug: { type: string, nullable: true }
+                        beach_name_ar: { type: string, nullable: true }
+                        beach_name_en: { type: string, nullable: true }
+                        wave_height_m: { type: number, nullable: true }
+                        wind_speed_kmh: { type: number, nullable: true }
+                        wind_gust_kmh: { type: number, nullable: true }
+                        wind_dir_deg: { type: number, nullable: true }
+                        current_speed_ms: { type: number, nullable: true }
+                        reasons_ar: { type: array, items: { type: string } }
+                        reasons_en: { type: array, items: { type: string } }
+                  beachMarkers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        slug: { type: string }
+                        level: { type: string }
+                        score: { type: number, nullable: true }
+                        storedLat: { type: number }
+                        storedLng: { type: number }
+                        drawnLat: { type: number }
+                        drawnLng: { type: number }
+                        shoreDistanceM: { type: number }
+                        snappedToShore: { type: boolean }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '503':
+          description: The hourly risk-field geometry is not available in cache yet.
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /map/risk-field/meta:
+    get:
+      tags: [Forecast]
+      summary: Sea-risk field metadata and request budget summary
+      description: Returns the grid geometry and model resolutions, refresh freshness, interpolation method, data-source note, and payload targets used by GET /map/risk-field.
+      parameters:
+        - $ref: '#/components/parameters/Language'
+      responses:
+        '200':
+          description: Sea-risk field grid and refresh metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [language, gridSpacing, gridStats, modelResolution, lastRefreshTime, stale, reducedDensity, maxRingKm, requestBudgetUsed, interpolationMethod, dataSourceNote, payloadTargets]
+                properties:
+                  language: { $ref: '#/components/schemas/LanguageCode' }
+                  gridSpacing:
+                    type: object
+                    properties:
+                      coastalKm: { type: number }
+                      beachDenseKm: { type: number }
+                      offshoreRingsKm: { type: array, items: { type: number } }
+                      coastalRibbonKm: { type: number }
+                      maxOffshoreDistanceKm: { type: number }
+                  gridStats:
+                    type: object
+                    description: Counts of coastal, raw offshore, and deduplicated model-fetch points.
+                    properties:
+                      coastalPoints: { type: integer }
+                      rawOffshorePoints: { type: integer }
+                      uniqueFetchPoints: { type: integer }
+                  modelResolution:
+                    type: object
+                    properties:
+                      marineDeg: { type: number }
+                      forecastDeg: { type: number }
+                      snapResolutionDeg: { type: number }
+                  lastRefreshTime: { type: string, format: date-time, nullable: true }
+                  stale: { type: boolean }
+                  reducedDensity: { type: boolean }
+                  maxRingKm: { type: number, nullable: true }
+                  requestBudgetUsed:
+                    type: object
+                    description: Current daily Open-Meteo request-budget usage and limit.
+                    additionalProperties: true
+                  interpolationMethod: { type: string, enum: [conservative-max-preserving-idw] }
+                  dataSourceNote: { type: string }
+                  payloadTargets:
+                    type: object
+                    properties:
+                      overviewMaxGzipBytes: { type: integer }
+                      detailedMaxGzipBytes: { type: integer }
+        '500': { $ref: '#/components/responses/ServerError' }
+  /admin/ingestion/budget:
+    get:
+      tags: [Admin]
+      summary: Daily Open-Meteo call-weight budget usage
+      security: [{ BearerAuth: [] }]
+      responses:
+        '200':
+          description: Daily budget usage and remaining allowance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: object }
   /beaches:
     get:
       tags: [Beaches]
@@ -535,6 +709,8 @@ paths:
                 password: { type: string, minLength: 12, maxLength: 128 }
                 display_name: { type: string, minLength: 1, maxLength: 150 }
                 lang: { $ref: '#/components/schemas/LanguageCode' }
+                first_name: { type: string, minLength: 1, maxLength: 80 }
+                last_name: { type: string, minLength: 1, maxLength: 80 }
       responses:
         '202':
           description: Generic registration response; verification email may be queued

@@ -32,25 +32,12 @@ const registerSchema = z
   .object({
     email: emailSchema,
     password: passwordSchema,
-    first_name: z.string().trim().min(1).max(80),
-    last_name: z.string().trim().min(1).max(80),
-    national_id: z.string().trim().regex(/^\d{14}$/, 'National ID must be 14 digits'),
-    phone: z.string().trim().regex(/^\+?[0-9]{10,15}$/, 'Valid phone number is required'),
-    display_name: z.string().trim().min(1).max(150).optional(),
+    first_name: z.string().trim().min(1).max(80).optional(),
+    last_name: z.string().trim().min(1).max(80).optional(),
+    display_name: z.string().trim().min(1).max(150),
     lang: z.enum(['ar', 'en']),
-    role: z.enum(['citizen', 'lifeguard', 'admin']).default('citizen'),
-    beach_slug: z.string().trim().min(1).max(100).optional(),
   })
-  .strict()
-  .superRefine((value, ctx) => {
-    if (value.role === 'lifeguard' && !value.beach_slug) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'A lifeguard must select an assigned coastal zone',
-        path: ['beach_slug'],
-      });
-    }
-  });
+  .strict();
 const loginSchema = z
   .object({
     email: emailSchema,
@@ -174,12 +161,8 @@ router.post(
       password: req.body.password,
       first_name: req.body.first_name,
       last_name: req.body.last_name,
-      national_id: req.body.national_id,
-      phone: req.body.phone,
       display_name: req.body.display_name,
       lang: req.body.lang,
-      role: req.body.role,
-      beach_slug: req.body.beach_slug,
     });
     res.status(202).json({
       message: {

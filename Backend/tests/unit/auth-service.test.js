@@ -70,10 +70,13 @@ describe('AuthService privacy and account lifecycle', () => {
       call.sql.includes('INSERT INTO email_verification_tokens'),
     );
     expect(userInsert.sql).toContain("'citizen'");
+    expect(userInsert.sql).toContain('NULL, 1, 0');
     expect(userInsert.values).toEqual([
       'person@example.com',
       'bcrypt:StrongPassword12',
       'Person',
+      null,
+      null,
       'en',
     ]);
     expect(tokenInsert.values[1]).toMatch(/^[a-f0-9]{64}$/);
@@ -87,9 +90,7 @@ describe('AuthService privacy and account lifecycle', () => {
   it('returns the same registration result for duplicate addresses', async () => {
     const database = fakeDatabase({
       transactionExecute: async (sql) => {
-        if (sql.includes('INSERT INTO users')) {
-          throw Object.assign(new Error('duplicate key'), { code: 'ER_DUP_ENTRY' });
-        }
+        if (sql.includes('SELECT id FROM users')) return [[{ id: 21 }], []];
         return [{ affectedRows: 1 }, []];
       },
     });
@@ -103,7 +104,11 @@ describe('AuthService privacy and account lifecycle', () => {
         lang: 'en',
       }),
     ).resolves.toEqual({ accepted: true });
-    expect(database.connection.rollback).toHaveBeenCalledOnce();
+    expect(database.connection.commit).toHaveBeenCalledOnce();
+    expect(database.connection.execute).not.toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO users'),
+      expect.anything(),
+    );
   });
 
   it('uses the same login error for unknown, invalid, locked, and unverified accounts', async () => {

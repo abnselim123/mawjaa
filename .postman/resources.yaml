@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: ""
+
+localResources:
+  collections:
+    - ../Backend/postman/Mawja.postman_collection.json
+  specs:
+    - ../Backend/docs/openapi.yaml

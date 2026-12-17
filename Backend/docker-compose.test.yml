@@ -1,0 +1,38 @@
+services:
+  api-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: test
+    environment:
+      NODE_ENV: test
+      DB_HOST: mysql-test
+      DB_PORT: 3306
+      DB_NAME: mawja_test
+      DB_USER: ${DB_USER:-mawja}
+      DB_PASSWORD: ${DB_PASSWORD:-change-me}
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysql-test:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: mawja_test
+      MYSQL_USER: ${DB_USER:-mawja}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change-me}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root-change-me}
+    volumes:
+      - mysql_test_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  mysql_test_data:

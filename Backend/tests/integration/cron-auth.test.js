@@ -2,10 +2,19 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import request from 'supertest';
 import { env } from '../../src/config/env.js';
 
-const cron = vi.hoisted(() => ({ run: vi.fn() }));
+const cron = vi.hoisted(() => ({ run: vi.fn(), grid: vi.fn(), clear: vi.fn() }));
 
 vi.mock('../../src/modules/alerts/refresh.service.js', () => ({
   runRefreshCycle: cron.run,
+}));
+
+vi.mock('../../src/modules/ingestion/gridIngestion.service.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, refreshGridTelemetry: cron.grid };
+});
+
+vi.mock('../../src/modules/mapField/mapFieldCache.js', () => ({
+  clearRiskFieldCaches: cron.clear,
 }));
 
 vi.mock('../../src/db/connection.js', () => ({
@@ -33,6 +42,10 @@ beforeEach(() => {
   env.CRON_SECRET = 'c'.repeat(32);
   cron.run.mockReset();
   cron.run.mockResolvedValue({ beaches: { processed: 1, failed: 0 } });
+  cron.grid.mockReset();
+  cron.grid.mockResolvedValue({ ok: 12, partial: false });
+  cron.clear.mockReset();
+  cron.clear.mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -51,6 +64,8 @@ describe('external risk refresh endpoint', () => {
     expect(disabled.status).toBe(503);
     expect(invalid.status).toBe(401);
     expect(cron.run).not.toHaveBeenCalled();
+    expect(cron.grid).not.toHaveBeenCalled();
+    expect(cron.clear).not.toHaveBeenCalled();
   });
 
   it('accepts a matching secret and reports refresh failures through the central error handler', async () => {
@@ -61,7 +76,13 @@ describe('external risk refresh endpoint', () => {
     expect(accepted.body).toMatchObject({
       accepted: true,
       result: { beaches: { processed: 1, failed: 0 } },
+      gridResult: { ok: 12, partial: false },
     });
+    expect(cron.grid).toHaveBeenCalledOnce();
+    expect(cron.clear).toHaveBeenCalledOnce();
+    expect(cron.clear.mock.invocationCallOrder[0]).toBeGreaterThan(
+      cron.grid.mock.invocationCallOrder[0],
+    );
 
     cron.run.mockRejectedValueOnce(new Error('database connection unavailable'));
     const failed = await request(app)

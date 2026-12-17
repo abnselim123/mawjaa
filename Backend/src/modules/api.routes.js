@@ -25,8 +25,8 @@ router.use(aiRoutes);
 router.use(alertsRoutes);
 router.use(cronRoutes);
 router.use(citizenRoutes);
-router.use(incidentsRoutes);
 router.use(lifeguardRoutes);
+router.use(incidentsRoutes);
 router.use(dangerZonesRoutes);
 router.use(adminRoutes);
 

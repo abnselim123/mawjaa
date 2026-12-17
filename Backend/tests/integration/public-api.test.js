@@ -137,6 +137,14 @@ describe('public API routes', () => {
     expect(response.body.error.code).toBe('VALIDATION_ERROR');
   });
 
+  it('rejects invalid risk-field bounding boxes', async () => {
+    const response = await request(app).get(
+      '/api/v1/map/risk-field?bbox=33.85,31.10,33.75,31.17',
+    );
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
   it('returns a generic server error when a slow database query times out', async () => {
     publicService.getMapForecast.mockImplementationOnce(async () => {
       await new Promise((resolve) => setTimeout(resolve, 20));

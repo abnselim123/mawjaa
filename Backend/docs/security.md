@@ -22,18 +22,22 @@ with timing-safe checks. This is not an unsigned double-submit token.
 
 Passwords use bcrypt cost 12 and must be at least 12 characters with letters
 and digits. Verification and password-reset tokens are random, single-use,
-expiring values; only SHA-256 hashes are stored. Failed-login counts and
-lockout timestamps are persisted. Production rejects the development JWT
-secret and now requires `API_BASE_URL` to use HTTPS, protecting verification
-and reset links.
+expiring values; only SHA-256 hashes are stored. New registrations remain
+unverified until the emailed verification token is redeemed; its default
+expiry is 24 hours. Failed-login counts and lockout timestamps are persisted.
+Production rejects the development JWT secret and now requires `API_BASE_URL`
+to use HTTPS, protecting verification and reset links.
 
 ## Authorization, privacy, and auditability
 
-The only roles are `admin`, `citizen`, and `lifeguard`. Registration's strict
-schema rejects extra fields and the service hard-codes new accounts to
-`citizen`; client-supplied role and user IDs are never trusted. Email
-verification is required before favorites or account-linked subscriptions can
-be saved.
+The only roles are `admin`, `citizen`, and `lifeguard`. Registration requires
+`email`, `password`, `display_name`, and `lang`; `first_name` and `last_name`
+are optional. Its strict schema rejects extra fields, including a supplied
+role, and the service hard-codes new accounts to `citizen`; client-supplied
+role and user IDs are never trusted. Existing email addresses and concurrent
+duplicate inserts receive the same generic `202` response as new registrations;
+duplicates do not enqueue another verification email. Email verification is
+required before favorites or account-linked subscriptions can be saved.
 
 Lifeguard API access and Socket.io room joins check current
 `lifeguard_assignments`; an unassigned beach is not accessible. Public beach

@@ -92,14 +92,24 @@ export function normalizeBeachSeries(beach, chunkIndex, marineResponse, forecast
       time: cairoTimeToUtcIso(localTime),
       waveHeight: mIndex === undefined ? null : preserve(marine.wave_height?.[mIndex]),
       wavePeriod: mIndex === undefined ? null : preserve(marine.wave_period?.[mIndex]),
+      wavePeakPeriod: mIndex === undefined ? null : preserve(marine.wave_peak_period?.[mIndex]),
       waveDir: mIndex === undefined ? null : preserve(marine.wave_direction?.[mIndex]),
+      windWaveHeight: mIndex === undefined ? null : preserve(marine.wind_wave_height?.[mIndex]),
+      windWavePeriod: mIndex === undefined ? null : preserve(marine.wind_wave_period?.[mIndex]),
+      windWavePeakPeriod:
+        mIndex === undefined ? null : preserve(marine.wind_wave_peak_period?.[mIndex]),
+      windWaveDir: mIndex === undefined ? null : preserve(marine.wind_wave_direction?.[mIndex]),
       swellHeight: mIndex === undefined ? null : preserve(marine.swell_wave_height?.[mIndex]),
       swellPeriod: mIndex === undefined ? null : preserve(marine.swell_wave_period?.[mIndex]),
+      swellPeakPeriod:
+        mIndex === undefined ? null : preserve(marine.swell_wave_peak_period?.[mIndex]),
       swellDir: mIndex === undefined ? null : preserve(marine.swell_wave_direction?.[mIndex]),
       currentVelocity:
         mIndex === undefined ? null : preserve(marine.ocean_current_velocity?.[mIndex]),
       currentDir: mIndex === undefined ? null : preserve(marine.ocean_current_direction?.[mIndex]),
       sst: mIndex === undefined ? null : preserve(marine.sea_surface_temperature?.[mIndex]),
+      seaLevelHeightMsl:
+        mIndex === undefined ? null : preserve(marine.sea_level_height_msl?.[mIndex]),
       windSpeed: fIndex === undefined ? null : preserve(forecast.wind_speed_10m?.[fIndex]),
       windGust: fIndex === undefined ? null : preserve(forecast.wind_gusts_10m?.[fIndex]),
       windDir: fIndex === undefined ? null : preserve(forecast.wind_direction_10m?.[fIndex]),

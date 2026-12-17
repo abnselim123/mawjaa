@@ -2,6 +2,11 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const defaultConfig = require('../../../config/risk-weights.json');
+const cairoHourFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Africa/Cairo',
+  hour: '2-digit',
+  hourCycle: 'h23',
+});
 
 function isNumber(value) {
   return typeof value === 'number' && Number.isFinite(value);
@@ -56,11 +61,7 @@ function localHourNumber(localHour) {
   const date = localHour instanceof Date ? localHour : new Date(localHour);
   if (Number.isNaN(date.getTime()))
     throw new TypeError('localHour must be a local hour or valid date');
-  const hour = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Africa/Cairo',
-    hour: '2-digit',
-    hourCycle: 'h23',
-  }).format(date);
+  const hour = cairoHourFormatter.format(date);
   return Number(hour);
 }
 

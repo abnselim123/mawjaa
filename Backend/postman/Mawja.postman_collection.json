@@ -45,6 +45,30 @@
           }
         },
         {
+          "name": "GET /map/risk-field",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/map/risk-field?hour=0&bbox=29.5,30.5,32.0,32.0&lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns the public sea-risk GeoJSON field for forecast hour 0, including shore_strip, sea_halo, and sea_field layers. The optional bbox is minLng,minLat,maxLng,maxLat. Feature and label properties include source, cell_distance_km, and estimated."
+          }
+        },
+        {
+          "name": "GET /map/risk-field/meta",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/map/risk-field/meta?lang=en",
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns grid spacing and statistics, model resolutions, last refresh time and stale state, density/ring settings, request-budget usage, interpolation method, data-source note, and payload targets."
+          }
+        },
+        {
           "name": "GET /beaches",
           "request": {
             "method": "GET",
@@ -247,7 +271,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Role is always citizen. A role field is rejected. Duplicate email responses are generic.",
+            "description": "Required: email, password, display_name, and lang. Optional: first_name and last_name. Role is always citizen; extra fields (including role) are rejected. Duplicate emails receive the same generic 202 response.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"email\": \"citizen@example.test\",\n  \"password\": \"ReplaceWithStrongPassword12\",\n  \"display_name\": \"Sample Citizen\",\n  \"lang\": \"en\"\n}",

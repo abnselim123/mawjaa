@@ -10,6 +10,7 @@ import { validate } from '../../middleware/validate.js';
 import { aiAdvisoryService } from '../ai/ai.service.js';
 import { briefService } from '../ai/brief.service.js';
 import { authService } from '../auth/auth.service.js';
+import { gridIngestionService } from '../ingestion/gridIngestion.service.js';
 import { calculateRisk } from '../risk/riskEngine.js';
 import { riskConfigSchema } from './riskConfigSchema.js';
 
@@ -847,6 +848,14 @@ router.get(
   }),
 );
 
+router.get(
+  '/admin/ingestion/budget',
+  asyncRoute(async (_req, res) => {
+    const budget = await gridIngestionService.getBudgetStatus();
+    res.json({ data: budget });
+  }),
+);
+
 router.post(
   '/admin/announcements',
   validate(announcementSchema),
@@ -1010,6 +1019,14 @@ router.get(
   }),
 );
 
+router.get(
+  '/admin/ingestion/budget',
+  asyncRoute(async (_req, res) => {
+    const budget = await gridIngestionService.getBudgetStatus();
+    res.json({ data: budget });
+  }),
+);
+
 router.put(
   '/admin/risk-config',
   validate(riskConfigSchema),
@@ -1058,6 +1075,14 @@ router.get(
         hasMore: offset + rows.length < Number(count[0].total),
       },
     });
+  }),
+);
+
+router.get(
+  '/admin/ingestion/budget',
+  asyncRoute(async (_req, res) => {
+    const budget = await gridIngestionService.getBudgetStatus();
+    res.json({ data: budget });
   }),
 );
 

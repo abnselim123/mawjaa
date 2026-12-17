@@ -34,6 +34,23 @@ export async function del(key) {
   }
 }
 
+export async function delByPrefix(prefix) {
+  if (!prefix) throw new TypeError('Cache key prefix is required');
+  await connectRedis();
+  if (!redis.isReady) throw new Error('Redis is unavailable while clearing cache keys');
+
+  const keys = [];
+  let deleted = 0;
+  for await (const key of redis.scanIterator({ MATCH: `${prefix}*`, COUNT: 100 })) {
+    keys.push(key);
+    if (keys.length === 100) {
+      deleted += await redis.del(keys.splice(0));
+    }
+  }
+  if (keys.length > 0) deleted += await redis.del(keys);
+  return deleted;
+}
+
 export async function wrap(key, ttlSeconds, loader) {
   const cached = await get(key);
   if (cached !== null) return cached;

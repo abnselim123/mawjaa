@@ -3,13 +3,20 @@ import { env } from '../../config/env.js';
 const MARINE_VARIABLES = [
   'wave_height',
   'wave_period',
+  'wave_peak_period',
   'wave_direction',
+  'wind_wave_height',
+  'wind_wave_period',
+  'wind_wave_peak_period',
+  'wind_wave_direction',
   'swell_wave_height',
   'swell_wave_period',
+  'swell_wave_peak_period',
   'swell_wave_direction',
   'ocean_current_velocity',
   'ocean_current_direction',
   'sea_surface_temperature',
+  'sea_level_height_msl',
 ];
 
 const FORECAST_VARIABLES = [
@@ -37,20 +44,23 @@ export class OpenMeteoClient {
   }
 
   async requestMarine(coordinates) {
-    return this.request(env.OPEN_METEO_MARINE_URL, coordinates, MARINE_VARIABLES);
+    return this.request(env.OPEN_METEO_MARINE_URL, coordinates, MARINE_VARIABLES, {
+      cell_selection: 'sea',
+    });
   }
 
   async requestForecast(coordinates) {
     return this.request(env.OPEN_METEO_FORECAST_URL, coordinates, FORECAST_VARIABLES);
   }
 
-  async request(baseUrl, coordinates, variables) {
+  async request(baseUrl, coordinates, variables, extraParams = {}) {
     const params = new URLSearchParams({
       latitude: coordinates.map((item) => item.lat).join(','),
       longitude: coordinates.map((item) => item.lng).join(','),
       hourly: variables.join(','),
       timezone: env.OPEN_METEO_TIMEZONE,
       forecast_days: '7',
+      ...extraParams,
     });
     if (env.OPEN_METEO_API_KEY) params.set('apikey', env.OPEN_METEO_API_KEY);
 

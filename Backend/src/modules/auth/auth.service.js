@@ -45,8 +45,6 @@ function profile(user, assignedBeaches = undefined) {
     display_name: user.display_name,
     first_name: user.first_name || null,
     last_name: user.last_name || null,
-    national_id: user.national_id || null,
-    phone: user.phone || null,
     preferred_lang: user.preferred_lang,
     default_user_type: user.default_user_type,
     email_verified: Boolean(user.email_verified_at),
@@ -162,98 +160,44 @@ export class AuthService {
     password,
     first_name = '',
     last_name = '',
-    national_id = null,
-    phone = null,
     display_name,
     lang,
-    role = 'citizen',
-    beach_slug = null,
   }) {
     const normalizedEmail = email.trim().toLowerCase();
-    const allowedRoles = ['citizen', 'lifeguard', 'admin'];
-    const assignedRole = allowedRoles.includes(role) ? role : 'citizen';
     const cleanFirst = first_name.trim();
     const cleanLast = last_name.trim();
     const fullName = (display_name && display_name.trim()) || `${cleanFirst} ${cleanLast}`.trim();
-    const cleanNationalId = national_id ? national_id.trim() : null;
-    const cleanPhone = phone ? phone.trim() : null;
-    const cleanBeachSlug = beach_slug ? beach_slug.trim().toLowerCase() : null;
-    if (assignedRole === 'lifeguard' && !cleanBeachSlug) {
-      throw new ApiError(400, 'BEACH_REQUIRED', 'Please select an assigned coastal zone for the lifeguard');
-    }
     const passwordHash = await this.passwordHasher.hash(password, BCRYPT_COST);
-    const autoVerify = env.NODE_ENV !== 'production' && !env.SMTP_HOST;
     try {
       await transaction(this.database, async (connection) => {
-        let assignedBeachId = null;
-        if (assignedRole === 'lifeguard') {
-          const [beaches] = await connection.execute(
-            'SELECT id FROM beaches WHERE slug = ? AND is_active = 1 LIMIT 1',
-            [cleanBeachSlug],
-          );
-          if (!beaches.length) {
-            throw new ApiError(400, 'INVALID_BEACH', 'Selected coastal zone is not available');
-          }
-          assignedBeachId = beaches[0].id;
-        }
-
         const [existing] = await connection.execute(
-          `SELECT email, national_id, phone FROM users
-           WHERE email = ? OR (? IS NOT NULL AND national_id = ?) OR (? IS NOT NULL AND phone = ?)
-           LIMIT 1`,
-          [normalizedEmail, cleanNationalId, cleanNationalId, cleanPhone, cleanPhone],
+          'SELECT id FROM users WHERE email = ? LIMIT 1',
+          [normalizedEmail],
         );
         if (existing.length) {
-          const row = existing[0];
-          if (row.email === normalizedEmail) {
-            throw new ApiError(409, 'DUPLICATE_EMAIL', 'This email is already registered');
-          }
-          if (cleanNationalId && row.national_id === cleanNationalId) {
-            throw new ApiError(409, 'DUPLICATE_NATIONAL_ID', 'This National ID is already registered');
-          }
-          if (cleanPhone && row.phone === cleanPhone) {
-            throw new ApiError(409, 'DUPLICATE_PHONE', 'This phone number is already registered');
-          }
+          return;
         }
 
         const [result] = await connection.execute(
           `INSERT INTO users
-           (email, password_hash, role, display_name, first_name, last_name, national_id, phone,
+           (email, password_hash, role, display_name, first_name, last_name,
             preferred_lang, default_user_type, email_verified_at, is_active, failed_login_count)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'swimmer', ${autoVerify ? 'UTC_TIMESTAMP()' : 'NULL'}, 1, 0)`,
-          [
-            normalizedEmail,
-            passwordHash,
-            assignedRole,
-            fullName,
-            cleanFirst || null,
-            cleanLast || null,
-            cleanNationalId,
-            cleanPhone,
-            lang,
-          ],
+           VALUES (?, ?, 'citizen', ?, ?, ?, ?, 'swimmer', NULL, 1, 0)`,
+          [normalizedEmail, passwordHash, fullName, cleanFirst || null, cleanLast || null, lang],
         );
-        if (assignedRole === 'lifeguard' && assignedBeachId) {
-          await connection.execute(
-            'INSERT INTO lifeguard_assignments (user_id, beach_id) VALUES (?, ?)',
-            [result.insertId, assignedBeachId],
-          );
-        }
-        if (!autoVerify) {
-          await this.queueToken(connection, {
-            user: {
-              id: result.insertId,
-              email: normalizedEmail,
-              display_name: fullName,
-            },
-            table: 'email_verification_tokens',
-            purpose: 'verify',
-          });
-        }
+        await this.queueToken(connection, {
+          user: {
+            id: result.insertId,
+            email: normalizedEmail,
+            display_name: fullName,
+          },
+          table: 'email_verification_tokens',
+          purpose: 'verify',
+        });
       });
     } catch (error) {
       if (error.code === 'ER_DUP_ENTRY') {
-        throw new ApiError(409, 'DUPLICATE_ACCOUNT', 'Email, National ID, or phone is already registered');
+        return { accepted: true };
       }
       throw error;
     }

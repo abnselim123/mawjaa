@@ -1,0 +1,6 @@
+{
+  "type": "FeatureCollection",
+  "name": "egypt-coastline-overrides",
+  "description": "Optional manual coastline corrections merged on top of egypt-coastline.geojson",
+  "features": []
+}

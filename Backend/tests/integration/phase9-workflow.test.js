@@ -89,7 +89,14 @@ const workflow = vi.hoisted(() => {
       return tuple(state.beaches.filter((item) => item.is_active));
     }
     if (query.startsWith('INSERT INTO users')) {
-      const [email, passwordHash, displayName, language] = params;
+      const [
+        email,
+        passwordHash,
+        displayName,
+        firstName,
+        lastName,
+        language,
+      ] = params;
       const id = state.nextUserId++;
       state.users.set(id, {
         id,
@@ -97,6 +104,8 @@ const workflow = vi.hoisted(() => {
         password_hash: passwordHash,
         role: 'citizen',
         display_name: displayName,
+        first_name: firstName,
+        last_name: lastName,
         preferred_lang: language,
         default_user_type: 'swimmer',
         email_verified_at: null,
@@ -528,6 +537,7 @@ describe('Phase 9 end-to-end operational workflow', () => {
       role: 'admin',
     });
     expect(registration.status).toBe(400);
+    expect(workflow.state.users.has(3)).toBe(false);
 
     const acceptedRegistration = await request(app).post('/api/v1/auth/register').send({
       email: 'citizen@example.test',
@@ -536,6 +546,7 @@ describe('Phase 9 end-to-end operational workflow', () => {
       lang: 'en',
     });
     expect(acceptedRegistration.status).toBe(202);
+    expect(workflow.state.users.get(3)?.role).toBe('citizen');
     const verificationEmail = workflow.state.emailQueue.find(
       (row) => row.to === 'citizen@example.test',
     );

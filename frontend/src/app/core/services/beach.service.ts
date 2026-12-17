@@ -104,6 +104,35 @@ export interface MapForecastResponse {
   beaches: BeachRiskItem[];
 }
 
+export interface SeaGridPoint {
+  id: string;
+  name: BeachName;
+  sea: string;
+  requestedLocation: { lat: number; lng: number };
+  gridLocation: { lat: number; lng: number };
+  forecastTime: string | null;
+  score: number | null;
+  level: 'green' | 'yellow' | 'orange' | 'red' | 'unknown';
+  confidence: number;
+  waveHeight: number | null;
+  wavePeriod: number | null;
+  windSpeed: number | null;
+  currentVelocity: number | null;
+  sst: number | null;
+  reasons_ar: string[];
+  reasons_en: string[];
+}
+
+export interface SeaGridResponse {
+  language: string;
+  source: string;
+  cellSelection: string;
+  fetchedAt: string;
+  cached: boolean;
+  hour: number;
+  points: SeaGridPoint[];
+}
+
 export interface BeachListResponse {
   language: string;
   data: Beach[];
@@ -181,6 +210,14 @@ export class BeachService {
     if (params.hour !== undefined) httpParams = httpParams.set('hour', String(params.hour));
     if (params.lang) httpParams = httpParams.set('lang', params.lang);
     return this.http.get<MapForecastResponse>(`${this.base}/forecast`, { params: httpParams });
+  }
+
+  getSeaGridForecast(params: { sea?: string; hour?: number; lang?: string } = {}): Observable<SeaGridResponse> {
+    let httpParams = new HttpParams();
+    if (params.sea) httpParams = httpParams.set('sea', params.sea);
+    if (params.hour !== undefined) httpParams = httpParams.set('hour', String(params.hour));
+    if (params.lang) httpParams = httpParams.set('lang', params.lang);
+    return this.http.get<SeaGridResponse>(`${this.base}/forecast/sea-grid`, { params: httpParams });
   }
 
   getBeachList(params: { limit?: number; offset?: number; sea?: string; lang?: string } = {}): Observable<BeachListResponse> {

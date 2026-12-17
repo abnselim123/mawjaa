@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { timingSafeEqual } from 'node:crypto';
 import { env } from '../../config/env.js';
+import { refreshGridAndRiskField } from '../../jobs/refreshGridAndRiskField.js';
 import { runRefreshCycle } from './refresh.service.js';
 
 const router = Router();
@@ -34,8 +35,17 @@ function requireCronSecret(req, res, next) {
 
 router.post('/cron/refresh', requireCronSecret, async (req, res, next) => {
   try {
-    const result = await runRefreshCycle();
-    return res.status(202).json({ accepted: true, result });
+    const [refreshResult, gridResult] = await Promise.allSettled([
+      Promise.resolve().then(runRefreshCycle),
+      Promise.resolve().then(refreshGridAndRiskField),
+    ]);
+    if (refreshResult.status === 'rejected') throw refreshResult.reason;
+    if (gridResult.status === 'rejected') throw gridResult.reason;
+    return res.status(202).json({
+      accepted: true,
+      result: refreshResult.value,
+      gridResult: gridResult.value,
+    });
   } catch (error) {
     return next(error);
   }
