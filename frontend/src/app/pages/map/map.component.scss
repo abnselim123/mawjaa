@@ -39,13 +39,13 @@
 
 .mp-brand { display: flex; align-items: center; gap: 0.7rem; flex: none; }
 .mp-brand-logo {
-  display: grid; place-items: center;
+  display: grid; place-items: center; overflow: hidden;
   inline-size: 2.35rem; block-size: 2.35rem;
   border-radius: 10px;
-  background: rgba(56, 189, 248, 0.14);
+  background: var(--sd-foam, #fffcf5);
   border: 1px solid rgba(56, 189, 248, 0.32);
   color: var(--sm-accent);
-  svg { inline-size: 1.5rem; block-size: 1.5rem; }
+  svg, img { inline-size: 100%; block-size: 100%; object-fit: cover; mix-blend-mode: multiply; }
 }
 .mp-brand-text {
   display: flex; flex-direction: column; line-height: 1.2;

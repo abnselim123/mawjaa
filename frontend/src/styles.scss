@@ -96,23 +96,23 @@ img { max-width: 100%; }
 }
 
 .brand-icon-wrapper {
-  width: 40px; height: 40px;
+  width: 44px; height: 44px;
   border-radius: 12px;
+  background: var(--sd-foam, #fffcf5);
   display: flex; align-items: center; justify-content: center;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 14px rgba(10, 122, 127, 0.35);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: transform var(--transition-fast);
 
   &:hover {
     transform: scale(1.05);
-    box-shadow: 0 6px 18px rgba(10, 122, 127, 0.5);
   }
 
   .brand-logo-img, svg {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    mix-blend-mode: multiply;
     display: block;
   }
 }
