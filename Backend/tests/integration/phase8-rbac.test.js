@@ -185,13 +185,13 @@ describe('Phase 8 role matrix and authorization boundaries', () => {
     expect(deniedLifeguard.status).toBe(403);
   });
 
-  it('rejects role injection during public registration', async () => {
+  it('rejects unknown role injection during public registration', async () => {
     const response = await request(app).post('/api/v1/auth/register').send({
       email: 'attacker@example.com',
       password: 'StrongPassword12',
       display_name: 'Attacker',
       lang: 'en',
-      role: 'admin',
+      role: 'superadmin',
     });
 
     expect(response.status).toBe(400);

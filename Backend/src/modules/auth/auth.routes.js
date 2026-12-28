@@ -34,10 +34,18 @@ const registerSchema = z
     password: passwordSchema,
     first_name: z.string().trim().min(1).max(80).optional(),
     last_name: z.string().trim().min(1).max(80).optional(),
+    national_id: z.string().trim().regex(/^\d{14}$/).optional(),
+    phone: z.string().trim().regex(/^\+?[0-9]{10,15}$/).optional(),
     display_name: z.string().trim().min(1).max(150),
     lang: z.enum(['ar', 'en']),
+    role: z.enum(['citizen', 'lifeguard', 'admin']).optional().default('citizen'),
+    beach_slug: z.string().trim().min(1).max(120).optional(),
   })
-  .strict();
+  .strict()
+  .refine((data) => data.role !== 'lifeguard' || Boolean(data.beach_slug), {
+    message: 'beach_slug is required for lifeguard registration',
+    path: ['beach_slug'],
+  });
 const loginSchema = z
   .object({
     email: emailSchema,
@@ -161,8 +169,12 @@ router.post(
       password: req.body.password,
       first_name: req.body.first_name,
       last_name: req.body.last_name,
+      national_id: req.body.national_id,
+      phone: req.body.phone,
       display_name: req.body.display_name,
       lang: req.body.lang,
+      role: req.body.role,
+      beach_slug: req.body.beach_slug,
     });
     res.status(202).json({
       message: {

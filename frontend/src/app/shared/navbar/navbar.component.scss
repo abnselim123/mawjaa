@@ -117,6 +117,163 @@
   100% { box-shadow: 0 0 0 0 rgba(210, 64, 47, 0); }
 }
 
+.nav-bell-wrap {
+  position: relative;
+}
+
+.nav-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  width: min(360px, 90vw);
+  background: #fff;
+  color: var(--text-primary, #0b3947);
+  border: 1px solid rgba(11, 57, 71, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(8, 34, 44, 0.2);
+  z-index: 1200;
+  overflow: hidden;
+}
+
+.notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(11, 57, 71, 0.1);
+  background: rgba(11, 57, 71, 0.03);
+  font-size: 0.9rem;
+}
+
+.notif-refresh-btn {
+  background: transparent;
+  border: 1px solid rgba(11, 57, 71, 0.2);
+  border-radius: 8px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: inherit;
+
+  &:hover:not(:disabled) {
+    background: rgba(11, 57, 71, 0.07);
+  }
+}
+
+.notif-body {
+  max-height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-lifeguard-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: start;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-bottom: 1px solid rgba(210, 64, 47, 0.2);
+  background: rgba(210, 64, 47, 0.1);
+  color: #a92718;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.notif-item {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid rgba(11, 57, 71, 0.08);
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(10, 122, 127, 0.06);
+  }
+}
+
+.notif-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.notif-beach,
+.notif-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.notif-time {
+  font-size: 0.74rem;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+.notif-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.notif-lvl {
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.72rem;
+
+  &.lvl-green { background: rgba(22, 160, 107, 0.15); color: #0e7a52; }
+  &.lvl-yellow { background: rgba(227, 160, 8, 0.18); color: #946200; }
+  &.lvl-orange { background: rgba(230, 126, 34, 0.18); color: #a95108; }
+  &.lvl-red { background: rgba(210, 64, 47, 0.16); color: #b52b1d; }
+}
+
+.notif-score {
+  opacity: 0.7;
+}
+
+.notif-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(10, 122, 127, 0.12);
+  color: #0a7a7f;
+}
+
+.notif-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.84rem;
+  opacity: 0.65;
+}
+
+.notif-footer {
+  padding: 0.55rem 1rem;
+  border-top: 1px solid rgba(11, 57, 71, 0.1);
+  text-align: center;
+}
+
+.notif-map-link {
+  background: transparent;
+  border: 0;
+  color: #0a7a7f;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .nav-user-profile {
   display: flex;
   align-items: center;
@@ -331,6 +488,163 @@
   0% { box-shadow: 0 0 0 0 rgba(210, 64, 47, 0.6); }
   70% { box-shadow: 0 0 0 7px rgba(210, 64, 47, 0); }
   100% { box-shadow: 0 0 0 0 rgba(210, 64, 47, 0); }
+}
+
+.nav-bell-wrap {
+  position: relative;
+}
+
+.nav-notif-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  width: min(360px, 90vw);
+  background: #fff;
+  color: var(--text-primary, #0b3947);
+  border: 1px solid rgba(11, 57, 71, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(8, 34, 44, 0.2);
+  z-index: 1200;
+  overflow: hidden;
+}
+
+.notif-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(11, 57, 71, 0.1);
+  background: rgba(11, 57, 71, 0.03);
+  font-size: 0.9rem;
+}
+
+.notif-refresh-btn {
+  background: transparent;
+  border: 1px solid rgba(11, 57, 71, 0.2);
+  border-radius: 8px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: inherit;
+
+  &:hover:not(:disabled) {
+    background: rgba(11, 57, 71, 0.07);
+  }
+}
+
+.notif-body {
+  max-height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.notif-lifeguard-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: start;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-bottom: 1px solid rgba(210, 64, 47, 0.2);
+  background: rgba(210, 64, 47, 0.1);
+  color: #a92718;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.notif-item {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid rgba(11, 57, 71, 0.08);
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: rgba(10, 122, 127, 0.06);
+  }
+}
+
+.notif-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.notif-beach,
+.notif-title {
+  font-weight: 700;
+  font-size: 0.86rem;
+}
+
+.notif-time {
+  font-size: 0.74rem;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+.notif-sub {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+
+.notif-lvl {
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  font-size: 0.72rem;
+
+  &.lvl-green { background: rgba(22, 160, 107, 0.15); color: #0e7a52; }
+  &.lvl-yellow { background: rgba(227, 160, 8, 0.18); color: #946200; }
+  &.lvl-orange { background: rgba(230, 126, 34, 0.18); color: #a95108; }
+  &.lvl-red { background: rgba(210, 64, 47, 0.16); color: #b52b1d; }
+}
+
+.notif-score {
+  opacity: 0.7;
+}
+
+.notif-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: rgba(10, 122, 127, 0.12);
+  color: #0a7a7f;
+}
+
+.notif-empty {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.84rem;
+  opacity: 0.65;
+}
+
+.notif-footer {
+  padding: 0.55rem 1rem;
+  border-top: 1px solid rgba(11, 57, 71, 0.1);
+  text-align: center;
+}
+
+.notif-map-link {
+  background: transparent;
+  border: 0;
+  color: #0a7a7f;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .nav-user-profile {

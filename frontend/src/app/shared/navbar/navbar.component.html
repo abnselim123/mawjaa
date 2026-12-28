@@ -85,20 +85,85 @@
                 title="تحويل واجهة الموقع إلى اللغة العربية">AR</button>
       </div>
 
-      <!-- Lifeguard Alert Bell -->
-      @if (user?.role === 'lifeguard') {
+      <!-- Notifications Bell (All users) -->
+      <div class="nav-bell-wrap">
         <button
           type="button"
           class="nav-bell-btn"
-          [class.has-alerts]="activeAlertCount > 0"
-          (click)="openLifeguardAlerts()"
+          [class.has-alerts]="totalBadgeCount > 0"
+          [attr.aria-expanded]="notifOpen"
+          (click)="toggleNotifications($event)"
           [title]="'nav.notifications' | translate">
           <span>🔔</span>
-          @if (activeAlertCount > 0) {
-            <span class="bell-badge">{{ activeAlertCount }}</span>
+          @if (totalBadgeCount > 0) {
+            <span class="bell-badge">{{ totalBadgeCount > 9 ? '9+' : totalBadgeCount }}</span>
           }
         </button>
-      }
+
+        @if (notifOpen) {
+          <div class="nav-notif-dropdown" role="dialog" [attr.aria-label]="'nav.notifications' | translate">
+            <div class="notif-header">
+              <strong>{{ lang.isRtl ? 'الإشعارات والتنبيهات' : 'Notifications & Alerts' }}</strong>
+              <button type="button" class="notif-refresh-btn" (click)="loadNotifications(true)" [disabled]="notifLoading">
+                {{ notifLoading ? '...' : (lang.isRtl ? 'تحديث' : 'Refresh') }}
+              </button>
+            </div>
+
+            <div class="notif-body">
+              @if (user?.role === 'lifeguard' && activeAlertCount > 0) {
+                <button type="button" class="notif-lifeguard-banner" (click)="notifOpen = false; openLifeguardAlerts()">
+                  <span>🚨</span>
+                  <span>
+                    {{ lang.isRtl
+                      ? 'يوجد ' + activeAlertCount + ' بلاغ نشط في منطقتك — اضغط لفتح لوحة المنقذ'
+                      : activeAlertCount + ' active incident(s) in your zone — Open Dashboard' }}
+                  </span>
+                </button>
+              }
+
+              @for (ann of announcements; track ann.id) {
+                <div class="notif-item notif-announcement" (click)="goToMapFromNotif()">
+                  <div class="notif-item-top">
+                    <span class="notif-badge notif-sev-{{ ann.severity }}">
+                      {{ lang.isRtl ? 'إعلان رسمي' : 'Announcement' }}
+                    </span>
+                    <span class="notif-time">{{ formatTime(ann.createdAt) }}</span>
+                  </div>
+                  <div class="notif-title">{{ lang.isRtl ? ann.title.ar : ann.title.en }}</div>
+                  <div class="notif-sub">{{ lang.isRtl ? ann.body.ar : ann.body.en }}</div>
+                </div>
+              }
+
+              @for (item of alerts; track item.id) {
+                <div class="notif-item" (click)="goToMapFromNotif()">
+                  <div class="notif-item-top">
+                    <span class="notif-beach">{{ lang.isRtl ? item.beach.name.ar : item.beach.name.en }}</span>
+                    <span class="notif-time">{{ formatTime(item.createdAt) }}</span>
+                  </div>
+                  <div class="notif-sub">
+                    <span class="notif-lvl lvl-{{ item.fromLevel }}">{{ levelLabel(item.fromLevel) }}</span>
+                    <span>→</span>
+                    <span class="notif-lvl lvl-{{ item.toLevel }}">{{ levelLabel(item.toLevel) }}</span>
+                    <span class="notif-score">({{ item.score }}/100)</span>
+                  </div>
+                </div>
+              }
+
+              @if (!notifLoading && alerts.length === 0 && announcements.length === 0 && !(user?.role === 'lifeguard' && activeAlertCount > 0)) {
+                <div class="notif-empty">
+                  {{ lang.isRtl ? 'لا توجد إشعارات جديدة حالياً' : 'No new notifications right now' }}
+                </div>
+              }
+            </div>
+
+            <div class="notif-footer">
+              <button type="button" class="notif-map-link" (click)="goToMapFromNotif()">
+                {{ lang.isRtl ? 'عرض خريطة المخاطر' : 'View Risk Map' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
 
       <!-- Auth Section -->
       @if (user) {

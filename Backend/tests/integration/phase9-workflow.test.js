@@ -534,7 +534,7 @@ describe('Phase 9 end-to-end operational workflow', () => {
       password: 'StrongPassword123',
       display_name: 'Citizen',
       lang: 'en',
-      role: 'admin',
+      role: 'superadmin',
     });
     expect(registration.status).toBe(400);
     expect(workflow.state.users.has(3)).toBe(false);

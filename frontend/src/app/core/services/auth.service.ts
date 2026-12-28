@@ -168,7 +168,7 @@ export class AuthService {
     last_name: string;
     national_id: string;
     phone: string;
-    display_name?: string;
+    display_name: string;
     lang: 'ar' | 'en';
     role: UserRole;
     beach_slug?: string;
